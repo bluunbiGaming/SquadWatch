@@ -191,7 +191,36 @@ actionBtn.addEventListener('click',()=>{if(!started)return;if(!outside){
 }else{toastMsg('FOLLOW THE ROAD INTO THE RUINS')}});attackBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();attackHeld=true;if(attackBtn.setPointerCapture)attackBtn.setPointerCapture(e.pointerId)});['pointerup','pointercancel','pointerleave','lostpointercapture'].forEach(ev=>attackBtn.addEventListener(ev,e=>{e.preventDefault();e.stopPropagation();attackHeld=false}));attackBtn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation()});
 let stickPointer=null;function setStick(e){const r=stickArea.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=39,len=Math.hypot(dx,dy)||1;if(len>max){dx=dx/len*max;dy=dy/len*max}stick.style.transform='translate('+dx+'px,'+dy+'px)';moveX=dx/max;moveY=dy/max}
 stickArea.addEventListener('pointerdown',e=>{stickPointer=e.pointerId;stickArea.setPointerCapture(e.pointerId);setStick(e)});stickArea.addEventListener('pointermove',e=>{if(e.pointerId===stickPointer)setStick(e)});function resetStick(){stickPointer=null;moveX=0;moveY=0;stick.style.transform='translate(0,0)'}stickArea.addEventListener('pointerup',resetStick);stickArea.addEventListener('pointercancel',resetStick);
-let lastTouch=null;renderer.domElement.addEventListener('pointerdown',e=>{if(e.clientX>innerWidth*.35)lastTouch={x:e.clientX,y:e.clientY}});renderer.domElement.addEventListener('pointermove',e=>{if(lastTouch&&e.buttons){yaw+= (e.clientX-lastTouch.x)*.004;lastTouch={x:e.clientX,y:e.clientY}}});renderer.domElement.addEventListener('pointerup',()=>lastTouch=null);
+// Camera dragging is tracked independently from the attack and movement controls.
+let cameraPointer=null,lastTouch=null;
+renderer.domElement.addEventListener('pointerdown',e=>{
+  if(e.target!==renderer.domElement||e.clientX<=innerWidth*.35)return;
+  cameraPointer=e.pointerId;
+  lastTouch={x:e.clientX,y:e.clientY};
+  try{renderer.domElement.setPointerCapture(e.pointerId)}catch(_){}
+  e.preventDefault();
+});
+renderer.domElement.addEventListener('pointermove',e=>{
+  if(cameraPointer!==e.pointerId||!lastTouch)return;
+  const dx=e.clientX-lastTouch.x;
+  yaw=THREE.MathUtils.euclideanModulo(yaw+dx*.004+Math.PI,Math.PI*2)-Math.PI;
+  lastTouch={x:e.clientX,y:e.clientY};
+  e.preventDefault();
+});
+function endCameraDrag(e){
+  if(cameraPointer!==null&&(e.pointerId===undefined||e.pointerId===cameraPointer)){
+    cameraPointer=null;
+    lastTouch=null;
+  }
+}
+renderer.domElement.addEventListener('pointerup',endCameraDrag);
+renderer.domElement.addEventListener('pointercancel',endCameraDrag);
+renderer.domElement.addEventListener('lostpointercapture',endCameraDrag);
+window.addEventListener('blur',()=>{
+  endCameraDrag({});
+  attackHeld=false;
+  resetStick();
+});
 window.addEventListener('keydown',e=>{if(e.key==='w'||e.key==='ArrowUp')moveY=-1;if(e.key==='s'||e.key==='ArrowDown')moveY=1;if(e.key==='a'||e.key==='ArrowLeft')moveX=-1;if(e.key==='d'||e.key==='ArrowRight')moveX=1;if(e.key===' ')attackHeld=true});window.addEventListener('keyup',e=>{if(['w','s','ArrowUp','ArrowDown'].includes(e.key))moveY=0;if(['a','d','ArrowLeft','ArrowRight'].includes(e.key))moveX=0;if(e.key===' ')attackHeld=false});
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 updateHud();requestAnimationFrame(animate);
