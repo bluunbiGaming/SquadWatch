@@ -136,19 +136,38 @@ function buildHouse(){
   sphere(.07,mats.flame,-2.35,1.7,-1.1);
   box(.65,.12,.65,mats.wood,-1.8,.68,.05);box(.65,.12,.65,mats.wood,-1.8,1.12,.05);
   for(const xx of [-2.08,-1.52])box(.09,.75,.09,mats.wood,xx,.48,.05);
-  // Main gaming station sits directly in front of the seated mascot.
-  box(3.2,.18,1.15,mats.wood,0,1.22,2.15);
-  for(const xx of [-1.35,1.35])for(const zz of [1.75,2.55])box(.14,1.18,.14,mats.wood,xx,.59,zz);
-  box(.98,1.02,.12,mats.iron,-1.05,2.02,1.82);box(.98,1.02,.12,mats.iron,0,2.02,1.82);box(.98,1.02,.12,mats.iron,1.05,2.02,1.82);
+  // Premium wide gaming desk and three oversized always-on displays.
+  box(4.65,.2,1.3,mats.wood,0,1.22,2.15);
+  for(const xx of [-2.05,2.05])for(const zz of [1.68,2.62])box(.16,1.18,.16,mats.wood,xx,.59,zz);
   const monitorLabels=['SHOP','MY UNIVERSE','SETTINGS'];
+  const monitorDetails=[
+    ['BUY OUTFITS','Browse clothes, shoes, gear','and future room upgrades.','Spend coins on new items.'],
+    ['PLAYER PROFILE','Track your progress and stats.','View defeated enemies, coins,','and your owned collection.'],
+    ['GAME SETTINGS','Adjust camera sensitivity,','interface sound volume,','and player movement speed.']
+  ];
   for(let i=0;i<3;i++){
-    const mx=[-1.05,0,1.05][i];
-    const screen=box(.86,.84,.035,new THREE.MeshStandardMaterial({color:[0x183844,0x203b35,0x343746][i],emissive:[0x0c2630,0x102c22,0x202333][i],emissiveIntensity:.85,roughness:.3}),mx,2.04,1.755);
+    const mx=[-1.48,0,1.48][i];
+    // A live canvas display keeps each screen visibly powered on even before it is tapped.
+    const canvas=document.createElement('canvas');canvas.width=640;canvas.height=480;
+    const ctx=canvas.getContext('2d');
+    const accent=['#69d9ed','#80e2ad','#b9b4ff'][i];
+    const gradient=ctx.createLinearGradient(0,0,640,480);gradient.addColorStop(0,['#102b38','#102d27','#24243c'][i]);gradient.addColorStop(1,'#080f18');
+    ctx.fillStyle=gradient;ctx.fillRect(0,0,640,480);
+    ctx.fillStyle=accent;ctx.fillRect(0,0,640,13);
+    ctx.fillStyle='#dff5fa';ctx.font='bold 34px Arial';ctx.fillText('BLUUNBI // '+monitorLabels[i],34,68);
+    ctx.fillStyle=accent;ctx.font='bold 20px Arial';ctx.fillText(['01  STORE','02  PROFILE','03  OPTIONS'][i],36,116);
+    ctx.strokeStyle=accent;ctx.globalAlpha=.7;ctx.lineWidth=2;ctx.strokeRect(30,142,580,258);ctx.globalAlpha=1;
+    ctx.fillStyle='#ffffff';ctx.font='bold 25px Arial';ctx.fillText(monitorDetails[i][0],56,194);
+    ctx.fillStyle='#c4d4dc';ctx.font='21px Arial';
+    monitorDetails[i].slice(1).forEach((line,j)=>ctx.fillText(line,56,245+j*43));
+    ctx.fillStyle=accent;ctx.font='bold 17px Arial';ctx.fillText('● POWER ON     TAP SCREEN TO OPEN',36,446);
+    const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
+    const frame=box(1.38,1.08,.14,mats.iron,mx,2.18,1.78);
+    const screen=box(1.27,.96,.035,new THREE.MeshBasicMaterial({map:texture,toneMapped:false}),mx,2.19,1.695,false);
     screen.userData.monitorIndex=i;monitorScreens.push(screen);
-    // Small luminous title strip makes each workstation display recognizable.
-    box(.42,.035,.012,new THREE.MeshBasicMaterial({color:[0x5fc7d8,0x77d6a0,0xa9a9ff][i]}),mx,2.31,1.731,false);
+    box(.22,.32,.2,mats.iron,mx,1.55,1.83);
+    box(.68,.075,.42,mats.iron,mx,1.37,2.18);
   }
-  for(const mx of [-1.05,0,1.05])box(.18,.28,.18,mats.iron,mx,1.52,1.82);
   box(.68,.07,.34,mats.iron,0,1.34,2.6);
   box(.13,.045,.18,mats.gold,.62,1.34,2.59);
   // Padded gaming chair with a tall back, central post and five-spoke base.
