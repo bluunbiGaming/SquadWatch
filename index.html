@@ -2,39 +2,30 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SquadWatch — Playable Preview</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#090d0c">
+<title>SquadWatch — The Forgotten House</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <div class="logo">SW</div>
-  <div><b>SQUADWATCH</b><small>DARK FANTASY TACTICAL RUNNER · PLAYABLE BUILD</small></div>
-  <span class="pill">PROTOTYPE 0.2</span>
-</header>
-<main>
-  <section class="game">
-    <div class="hud"><span>PROLOGUE · THE FORGOTTEN HOUSE</span><span id="stats">SQUAD 3 · KILLS 0 · COINS 0</span></div>
-    <canvas id="game" width="900" height="620"></canvas>
-    <div class="controls"><button id="left">◀</button><button id="start">LEAVE THE HOUSE</button><button id="right">▶</button></div>
-    <p class="hint">Your journey begins in a forgotten house. Step beyond its doorway to enter the battlefield.</p>
-  </section>
-  <aside>
-    <h2>THE FORGOTTEN HOUSE</h2>
-    <p>You awaken in a weathered stone refuge at the edge of a ruined kingdom. The fire is dying. Something waits beyond the door.</p>
-    <div class="objective"><small>YOUR FIRST TASK</small><b id="objective">Leave the house and begin your journey</b></div>
-    <h3>SQUAD UPGRADES</h3>
-    <p>🔵 <b>Recruit +1</b> — add a squad member</p>
-    <p>🟡 <b>Rapid Fire</b> — shoot faster</p>
-    <p>🟢 <b>Repair</b> — restore squad health</p>
-    <h3>CAMPAIGN</h3>
-    <div class="level active">01　The Forgotten House <em>START</em></div>
-    <div class="level">02　Desert Breakthrough <em>AVAILABLE</em></div>
-    <div class="level">03　Jungle Ambush <em>LOCKED</em></div>
-    <div class="level">04　Frozen Front <em>LOCKED</em></div>
-    <p class="note">The house is your prologue. More explorable locations, missions, weapons, bosses, and progression are planned.</p>
-  </aside>
-</main>
-<script src="game.js"></script>
+<div id="gameRoot">
+  <div id="scene"></div>
+  <div class="topHud"><div class="brand">SQUADWATCH <span>· THE FORGOTTEN HOUSE</span></div><div id="stats">SQUAD 3 · KILLS 0 · COINS 0</div></div>
+  <div id="objective">You awaken in a forgotten refuge.</div>
+  <div id="startScreen" class="screen">
+    <div class="eyebrow">A DARK FANTASY SQUAD ADVENTURE</div>
+    <h1>THE FORGOTTEN<br>HOUSE</h1>
+    <p>A kingdom has fallen. Your journey begins here.</p>
+    <button id="start">ENTER THE WORLD</button>
+    <small>TURN YOUR PHONE SIDEWAYS FOR THE BEST EXPERIENCE</small>
+  </div>
+  <div id="rotateNotice"><div class="phoneIcon">▰</div><h2>TURN YOUR PHONE</h2><p>SquadWatch is designed to be played in landscape mode.</p></div>
+  <div id="controls" class="hidden">
+    <div id="stickArea"><div id="stick"></div></div>
+    <div class="rightControls"><button id="action">LEAVE HOUSE</button><button id="attack">ATTACK</button></div>
+  </div>
+  <div id="toast"></div>
+</div>
+<script type="module" src="game.js"></script>
 </body>
 </html>
