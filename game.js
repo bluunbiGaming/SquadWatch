@@ -197,27 +197,46 @@ function movePerson(obj,dt){
   if(v.lengthSq()>1)v.normalize();
   const speed=outside?4.4:3.2;
   player.position.addScaledVector(v,speed*dt);
-  // Turn the character smoothly to face the same direction the camera is looking.
+  // The full character tracks camera yaw continuously, including while standing still.
   const angleDiff=Math.atan2(Math.sin(yaw-player.rotation.y),Math.cos(yaw-player.rotation.y));
-  player.rotation.y+=angleDiff*Math.min(1,dt*9);
+  const turnAmount=Math.min(1,Math.abs(angleDiff)*1.8);
+  player.rotation.y+=angleDiff*Math.min(1,dt*13);
   player.position.x=THREE.MathUtils.clamp(player.position.x,-6.3,6.3);
   if(!outside){player.position.z=THREE.MathUtils.clamp(player.position.z,-8.2,8.2)}
   else{player.position.z=Math.min(5,player.position.z+0);if(player.position.z<-65)player.position.z=-65}
-  // Alternating leg stride, opposite arm swing, and a subtle body bounce.
   const rig=player.userData;
-  if(seated){setSeatedPose();player.position.y=0;}
-  else if(inputAmount>.04){
+  if(seated){
+    setSeatedPose();
+    player.position.y=0;
+  }else if(inputAmount>.04){
+    // Walking stride with opposing arms and a little body bounce.
     rig.walkPhase+=dt*(outside?10.5:8.5)*(.45+inputAmount*.55);
     const stride=Math.sin(rig.walkPhase)*.52*inputAmount;
     rig.leftLeg.rotation.x=stride;
     rig.rightLeg.rotation.x=-stride;
-    rig.leftArm.rotation.x=-stride*.62;
-    rig.rightArm.rotation.x=stride*.62;
+    rig.leftArm.rotation.x=-stride*.72;
+    rig.rightArm.rotation.x=stride*.72;
     player.position.y=Math.abs(Math.sin(rig.walkPhase*2))*.045*inputAmount;
+  }else if(turnAmount>.025){
+    // Step in place as the camera turns: feet alternate and arms counter-swing.
+    rig.walkPhase+=dt*(5+turnAmount*5);
+    const turnStep=Math.sin(rig.walkPhase)*.32*turnAmount;
+    const sideBias=Math.sign(angleDiff)*.10*turnAmount;
+    rig.leftLeg.rotation.x=turnStep;
+    rig.rightLeg.rotation.x=-turnStep;
+    rig.leftLeg.rotation.z=sideBias;
+    rig.rightLeg.rotation.z=-sideBias;
+    rig.leftArm.rotation.x=-turnStep*.9;
+    rig.rightArm.rotation.x=turnStep*.9;
+    rig.leftArm.rotation.z=-sideBias*.7;
+    rig.rightArm.rotation.z=sideBias*.7;
+    player.position.y=Math.abs(Math.sin(rig.walkPhase*2))*.018*turnAmount;
   }else{
     const settle=Math.min(1,dt*10);
     rig.leftLeg.rotation.x*=1-settle;rig.rightLeg.rotation.x*=1-settle;
+    rig.leftLeg.rotation.z*=1-settle;rig.rightLeg.rotation.z*=1-settle;
     rig.leftArm.rotation.x*=1-settle;rig.rightArm.rotation.x*=1-settle;
+    rig.leftArm.rotation.z*=1-settle;rig.rightArm.rotation.z*=1-settle;
     player.position.y*=1-settle;
   }
 }
