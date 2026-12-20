@@ -14,7 +14,73 @@ const mats={stone:new THREE.MeshStandardMaterial({color:0x48443b,roughness:1}),d
 function box(w,h,d,mat,x,y,z,shadow=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=shadow;m.receiveShadow=true;scene.add(m);return m}
 function cylinder(rt,rb,h,mat,x,y,z,seg=12){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),mat);m.position.set(x,y,z);m.castShadow=true;scene.add(m);return m}
 function sphere(r,mat,x,y,z){const m=new THREE.Mesh(new THREE.SphereGeometry(r,12,10),mat);m.position.set(x,y,z);m.castShadow=true;scene.add(m);return m}
-function makePerson(color=0x293b43){const g=new THREE.Group();const tunic=new THREE.MeshStandardMaterial({color,roughness:1});const body=new THREE.Mesh(new THREE.CapsuleGeometry(.28,.55,4,8),tunic);body.position.y=1.05;body.castShadow=true;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.19,12,10),mats.skin);head.position.y=1.65;head.castShadow=true;g.add(head);const hood=new THREE.Mesh(new THREE.SphereGeometry(.205,12,8,0,Math.PI*2,0,Math.PI*.55),mats.iron);hood.position.y=1.72;g.add(hood);const legs=new THREE.Mesh(new THREE.BoxGeometry(.38,.55,.3),mats.iron);legs.position.y=.38;legs.castShadow=true;g.add(legs);const sword=new THREE.Mesh(new THREE.BoxGeometry(.07,.8,.09),mats.gold);sword.position.set(.4,1.05,.12);sword.rotation.z=-.25;g.add(sword);scene.add(g);return g}
+function makePerson(){
+  const g=new THREE.Group();
+  const mat=(color,roughness=.85,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+  const skin=mat(0x87543a),skinLight=mat(0xa66b4d),shirt=mat(0x8d292b),pants=mat(0x20252b),shoe=mat(0x111316),cap=mat(0x101316),capText=mat(0xe6e5df),gold=mat(0xf2c21c,.55),glass=mat(0x111820,.35,.25),white=mat(0xd8e2e8,.25),hair=mat(0x171311),beard=mat(0x211814);
+  function part(geo,material,x,y,z,rz=0){const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.rotation.z=rz;m.castShadow=true;m.receiveShadow=true;g.add(m);return m}
+  // Legs and sneakers
+  part(new THREE.CylinderGeometry(.105,.13,.63,10),pants,-.13,.48,0);
+  part(new THREE.CylinderGeometry(.105,.13,.63,10),pants,.13,.48,0);
+  part(new THREE.BoxGeometry(.23,.16,.39),shoe,-.13,.13,-.075);
+  part(new THREE.BoxGeometry(.23,.16,.39),shoe,.13,.13,-.075);
+  // Red graphic tee and shoulders
+  part(new THREE.CapsuleGeometry(.34,.48,5,12),shirt,0,1.13,0);
+  part(new THREE.SphereGeometry(.19,12,10),shirt,-.39,1.42,0);
+  part(new THREE.SphereGeometry(.19,12,10),shirt,.39,1.42,0);
+  // Arms, hands and short sleeves
+  part(new THREE.CylinderGeometry(.105,.12,.52,10),shirt,-.46,1.15,0,-.12);
+  part(new THREE.CylinderGeometry(.105,.12,.52,10),shirt,.46,1.15,0,.12);
+  part(new THREE.CylinderGeometry(.075,.08,.39,10),skin,-.51,.72,-.015,-.08);
+  part(new THREE.CylinderGeometry(.075,.08,.39,10),skin,.51,.72,-.015,.08);
+  part(new THREE.SphereGeometry(.09,10,8),skin,-.52,.49,-.02);
+  part(new THREE.SphereGeometry(.09,10,8),skin,.52,.49,-.02);
+  // Large yellow circular shirt emblem
+  part(new THREE.CylinderGeometry(.205,.205,.035,32),gold,0,1.17,-.302,Math.PI/2);
+  part(new THREE.CylinderGeometry(.155,.155,.04,32),mat(0xe8b71b,.65),0,1.17,-.329,Math.PI/2);
+  // Neck and head
+  part(new THREE.CylinderGeometry(.105,.12,.19,12),skin,0,1.61,0);
+  part(new THREE.SphereGeometry(.235,20,16),skin,0,1.88,-.015);
+  // Ears
+  part(new THREE.SphereGeometry(.055,10,8),skinLight,-.235,1.88,-.015);
+  part(new THREE.SphereGeometry(.055,10,8),skinLight,.235,1.88,-.015);
+  // Hair at sides/back and short locs
+  part(new THREE.SphereGeometry(.24,16,12),hair,0,2.02,.055);
+  for(let i=0;i<5;i++){
+    const x=-.2+i*.1;
+    part(new THREE.CylinderGeometry(.025,.03,.22,7),hair,x,1.87,.18,(i-2)*.08);
+  }
+  for(let i=0;i<5;i++){
+    const x=-.22+i*.11;
+    const loc=part(new THREE.CylinderGeometry(.022,.027,.2,7),hair,x,1.83,.19,(i-2)*.08);
+    loc.rotation.x=-.25;
+  }
+  // Face: brows, eyes, nose, moustache and goatee
+  part(new THREE.BoxGeometry(.105,.025,.025),beard,-.095,1.96,-.222,-.06);
+  part(new THREE.BoxGeometry(.105,.025,.025),beard,.095,1.96,-.222,.06);
+  part(new THREE.SphereGeometry(.027,8,8),beard,-.09,1.91,-.231);
+  part(new THREE.SphereGeometry(.027,8,8),beard,.09,1.91,-.231);
+  part(new THREE.BoxGeometry(.055,.11,.045),skinLight,0,1.84,-.24);
+  part(new THREE.BoxGeometry(.16,.045,.045),beard,0,1.78,-.235);
+  part(new THREE.ConeGeometry(.07,.16,8),beard,0,1.69,-.19);
+  // Glasses: two dark rims, bridge and pale lenses
+  for(const x of [-.105,.105]){
+    part(new THREE.BoxGeometry(.16,.105,.025),glass,x,1.91,-.245);
+    part(new THREE.BoxGeometry(.125,.075,.018),white,x,1.91,-.263);
+    part(new THREE.BoxGeometry(.13,.012,.018),capText,x,1.91,-.276);
+  }
+  part(new THREE.BoxGeometry(.055,.018,.025),glass,0,1.92,-.255);
+  part(new THREE.BoxGeometry(.12,.018,.025),glass,-.255,1.93,-.22);
+  part(new THREE.BoxGeometry(.12,.018,.025),glass,.255,1.93,-.22);
+  // Black baseball cap, crown, curved brim and front lettering
+  part(new THREE.SphereGeometry(.255,20,12,0,Math.PI*2,0,Math.PI*.52),cap,0,2.12,.015);
+  part(new THREE.BoxGeometry(.49,.045,.31),cap,0,2.08,-.09);
+  part(new THREE.BoxGeometry(.25,.045,.012),capText,0,2.16,-.242);
+  // small light lettering mark to evoke the Hartford cap
+  part(new THREE.BoxGeometry(.17,.018,.012),capText,0,2.18,-.249);
+  g.userData={mascot:true};
+  scene.add(g);return g;
+}
 const player=makePerson(0x293a42);player.position.set(0,0,2.7);
 let yaw=0,moveX=0,moveY=0,started=true,outside=false,attackHeld=false,coins=0,kills=0,health=100,lastShot=0,fireTime=0,gameTime=0;
 const enemies=[],projectiles=[];let doorTarget=new THREE.Vector3(0,0,-7.5);
