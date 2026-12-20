@@ -387,6 +387,38 @@ document.getElementById('gameRoot').appendChild(desktop);
 const desktopContent=desktop.querySelector('#desktopContent');
 let desktopTab=0;
 const ownedItems=[];
+const shopCatalog=[
+{name:'Field Jacket',price:35,description:'A rugged outfit for the road.',category:'Gear'},
+{name:'Explorer Boots',price:25,description:'Built for long journeys.',category:'Gear'},
+{name:'Silver Emblem',price:50,description:'A new look for your gear.',category:'Gear'},
+{name:'Luxury Gaming Chair',price:120,description:'A premium padded chair for your setup.',category:'Chairs',kind:'chair'},
+{name:'Red Racing Chair',price:95,description:'A bold racing-style seat.',category:'Chairs',kind:'chair'},
+{name:'Gold Executive Chair',price:160,description:'A high-end executive chair.',category:'Chairs',kind:'chair'},
+{name:'Modern Sofa',price:140,description:'A comfortable sofa for your home base.',category:'Furniture',kind:'sofa'},
+{name:'Coffee Table',price:65,description:'A stylish table for your room.',category:'Furniture',kind:'table'},
+{name:'Designer Floor Lamp',price:55,description:'Warm lighting for your space.',category:'Furniture',kind:'lamp'},
+{name:'Indoor Plant',price:40,description:'Add a little greenery to the room.',category:'Furniture',kind:'plant'},
+{name:'Friendly Dog',price:180,description:'A loyal companion for your base.',category:'Pets',kind:'dog'},
+{name:'Playful Cat',price:150,description:'A curious companion for your room.',category:'Pets',kind:'cat'},
+{name:'Pet Rabbit',price:110,description:'A small, fluffy friend for your room.',category:'Pets',kind:'rabbit'}
+];
+let shopCategory='All';
+function placePurchasedItem(item){
+if(!item.kind)return;
+const g=new THREE.Group();
+const fabric=new THREE.MeshStandardMaterial({color:item.name.includes('Red')?0x9e2929:item.name.includes('Gold')?0xb08a43:0x344c58,roughness:.8});
+const dark=new THREE.MeshStandardMaterial({color:0x252b30,metalness:.45,roughness:.45});
+const wood=new THREE.MeshStandardMaterial({color:0x765137,roughness:.8});
+const add=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;g.add(m);return m};
+if(item.kind==='chair'){add(new THREE.BoxGeometry(.95,.18,.88),fabric,0,.75,0);add(new THREE.BoxGeometry(.95,1.15,.18),fabric,0,1.35,.36);for(const x of [-.48,.48])add(new THREE.BoxGeometry(.12,.12,.65),dark,x,.88,0);add(new THREE.CylinderGeometry(.07,.09,.58,12),dark,0,.36,0);for(let i=0;i<5;i++){const a=i*Math.PI*2/5;add(new THREE.BoxGeometry(.55,.07,.1),dark,Math.cos(a)*.25,.08,Math.sin(a)*.25)}}
+else if(item.kind==='sofa'){add(new THREE.BoxGeometry(2.1,.48,.85),fabric,0,.48,0);add(new THREE.BoxGeometry(2.1,.85,.2),fabric,0,.95,.33);for(const x of [-.95,.95])add(new THREE.BoxGeometry(.22,.65,.85),fabric,x,.7,0)}
+else if(item.kind==='table'){add(new THREE.BoxGeometry(1.5,.13,.85),wood,0,.65,0);for(const x of [-.62,.62])for(const z of [-.3,.3])add(new THREE.BoxGeometry(.1,.62,.1),dark,x,.31,z)}
+else if(item.kind==='lamp'){add(new THREE.CylinderGeometry(.22,.28,.08,16),dark,0,.05,0);add(new THREE.CylinderGeometry(.035,.045,1.45,12),dark,0,.78,0);add(new THREE.ConeGeometry(.3,.35,16),new THREE.MeshStandardMaterial({color:0xd6b778,emissive:0x6b4a18}),0,1.62,0)}
+else if(item.kind==='plant'){add(new THREE.CylinderGeometry(.28,.22,.38,12),wood,0,.19,0);for(let i=0;i<6;i++){const leaf=add(new THREE.SphereGeometry(.16,10,8),new THREE.MeshStandardMaterial({color:0x36784a}),Math.sin(i)*.2,.55+Math.cos(i*2)*.18,Math.cos(i)*.2);leaf.scale.set(.65,1.8,.65)}}
+else{const fur=new THREE.MeshStandardMaterial({color:item.kind==='cat'?0x777b82:item.kind==='rabbit'?0xe2ddd1:0x9b704b,roughness:1});add(new THREE.SphereGeometry(item.kind==='rabbit'?.24:.32,14,12),fur,0,.35,0);add(new THREE.SphereGeometry(.22,14,12),fur,0,.68,-.2);if(item.kind==='rabbit'){for(const x of [-.1,.1])add(new THREE.CapsuleGeometry(.045,.32,4,8),fur,x,.98,-.2)}else{for(const x of [-.14,.14])add(new THREE.ConeGeometry(.09,.2,8),fur,x,.88,-.2)}for(const x of [-.17,.17])add(new THREE.SphereGeometry(.055,8,8),dark,x,.7,-.39);add(new THREE.SphereGeometry(.06,8,8),new THREE.MeshStandardMaterial({color:0x171717}),0,.57,.23)}
+const slot=ownedItems.filter(n=>shopCatalog.some(it=>it.name===n&&it.kind)).length-1;
+g.position.set(3.65+(slot%3)*.8,.03,2.7+Math.floor(slot/3)*1.15);scene.add(g);g.userData.shopItem=item.name;
+}
 function playUiTone(freq=520){
   if(audioVolume<=0)return;
   try{audioContext=audioContext||new (window.AudioContext||window.webkitAudioContext)();if(audioContext.state==='suspended')audioContext.resume();const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.frequency.value=freq;gain.gain.setValueAtTime(.045*audioVolume,audioContext.currentTime);gain.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+.12);osc.connect(gain);gain.connect(audioContext.destination);osc.start();osc.stop(audioContext.currentTime+.13)}catch(_){}
@@ -395,9 +427,11 @@ function showDesktop(tab){
   desktopTab=tab;desktop.classList.add('open');desktop.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',Number(b.dataset.tab)===tab));
   const names=['SHOP','MY UNIVERSE','SETTINGS'];desktop.querySelector('#desktopTitle').textContent='SQUADWATCH / '+names[tab];
   if(tab===0){
-    const items=[['Field Jacket',35,'A rugged outfit for the road.'],['Explorer Boots',25,'Built for long journeys.'],['Silver Emblem',50,'A new look for your gear.']];
-    desktopContent.innerHTML='<div class="desktopRow"><strong>FIELD SHOP</strong><span>COINS: '+coins+'</span></div>'+items.map((it,i)=>'<div class="desktopCard"><div class="desktopRow"><div><strong>'+it[0]+'</strong><div>'+it[2]+'</div></div><button class="desktopAction" data-buy="'+i+'" '+(ownedItems.includes(it[0])?'disabled':'')+'>'+(ownedItems.includes(it[0])?'OWNED':'BUY · '+it[1]+' COINS')+'</button></div></div>').join('')+'<div class="desktopHint">Items bought here are added to your collection. More stock will arrive as the world expands.</div>';
-    desktopContent.querySelectorAll('[data-buy]').forEach(btn=>btn.addEventListener('click',()=>{const it=items[Number(btn.dataset.buy)];if(coins<it[1]){toastMsg('NOT ENOUGH COINS');playUiTone(180);return}coins-=it[1];ownedItems.push(it[0]);updateHud();playUiTone(720);showDesktop(0)}));
+    const categories=['All','Chairs','Furniture','Pets','Gear'];
+    const visible=shopCatalog.filter(it=>shopCategory==='All'||it.category===shopCategory);
+    desktopContent.innerHTML='<div class="desktopRow"><strong>HOME & GEAR SHOP</strong><span>COINS: '+coins+'</span></div><p>Buy chairs, furniture, pets and gear for your home base.</p><div id="shopCategories" class="desktopTabs">'+categories.map(cat=>'<button data-category="'+cat+'" class="'+(shopCategory===cat?'active':'')+'">'+cat+'</button>').join('')+'</div>'+visible.map(it=>'<div class="desktopCard"><div class="desktopRow"><div><strong>'+it.name+'</strong><div>'+it.description+'</div><div class="desktopHint">'+it.category+'</div></div><button class="desktopAction" data-buy="'+shopCatalog.indexOf(it)+'" '+(ownedItems.includes(it.name)?'disabled':'')+'>'+(ownedItems.includes(it.name)?'OWNED':'BUY · '+it.price+' COINS')+'</button></div></div>').join('')+'<div class="desktopHint">Furniture and pets appear in your home base after purchase. Your owned items are listed in MY UNIVERSE.</div>';
+    desktopContent.querySelectorAll('[data-category]').forEach(btn=>btn.addEventListener('click',()=>{shopCategory=btn.dataset.category;showDesktop(0)}));
+    desktopContent.querySelectorAll('[data-buy]').forEach(btn=>btn.addEventListener('click',()=>{const it=shopCatalog[Number(btn.dataset.buy)];if(coins<it.price){toastMsg('NOT ENOUGH COINS');playUiTone(180);return}coins-=it.price;ownedItems.push(it.name);placePurchasedItem(it);updateHud();playUiTone(720);showDesktop(0)}));
   }else if(tab===1){
     desktopContent.innerHTML='<div class="desktopCard"><strong>MY UNIVERSE</strong><p>Your personal space between adventures.</p><div class="desktopRow"><span>Enemies defeated</span><strong>'+kills+'</strong></div><div class="desktopRow"><span>Coins collected</span><strong>'+coins+'</strong></div><div class="desktopRow"><span>Collection items</span><strong>'+ownedItems.length+'</strong></div></div><div class="desktopCard"><strong>YOUR COLLECTION</strong><p>'+(ownedItems.length?ownedItems.join(' · '):'Your collection is empty. Visit the Shop to get started.')+'</p></div><div class="desktopCard"><strong>HOME BASE</strong><p>Your refuge is your starting point. Explore outside to discover more of your universe.</p></div>';
   }else{
