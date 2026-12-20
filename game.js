@@ -201,10 +201,10 @@ function movePerson(obj,dt){
   if(!seated)player.position.addScaledVector(v,speed*dt);
   // The full character tracks camera yaw continuously, including while standing still.
   const angleDiff=Math.atan2(Math.sin(yaw-player.rotation.y),Math.cos(yaw-player.rotation.y));
-  const turnAmount=Math.min(1,Math.abs(angleDiff)*1.8);
-  // Sitting locks the mascot's facing direction toward the computer.
-  // The camera yaw remains free to rotate independently.
-  if(!seated)player.rotation.y+=angleDiff*Math.min(1,dt*13);
+  const turnAmount=Math.min(1,Math.abs(angleDiff)*2.2);
+  // The whole character follows the camera's facing direction with a quick,
+  // smooth full-body turn. While seated, keep the character facing the monitors.
+  if(!seated)player.rotation.y+=angleDiff*Math.min(1,dt*18);
   player.position.x=THREE.MathUtils.clamp(player.position.x,-5.3,5.3);
   if(!outside){player.position.z=THREE.MathUtils.clamp(player.position.z,-7.2,7.2)}
   else{player.position.z=Math.min(5,player.position.z+0);if(player.position.z<-65)player.position.z=-65}
@@ -218,9 +218,17 @@ function movePerson(obj,dt){
     const stride=Math.sin(rig.walkPhase)*.52*inputAmount;
     rig.leftLeg.rotation.x=stride;
     rig.rightLeg.rotation.x=-stride;
-    rig.leftArm.rotation.x=-stride*.72;
-    rig.rightArm.rotation.x=stride*.72;
-    player.position.y=Math.abs(Math.sin(rig.walkPhase*2))*.045*inputAmount;
+    // Natural counter-swing through the shoulders and arms.
+    rig.leftArm.rotation.x=-stride*.82;
+    rig.rightArm.rotation.x=stride*.82;
+    // Small side lean while strafing and a forward lean while walking.
+    const targetRoll=-moveX*.13;
+    const targetPitch=moveY*.075;
+    player.rotation.z+=(targetRoll-player.rotation.z)*Math.min(1,dt*8);
+    player.rotation.x+=(targetPitch-player.rotation.x)*Math.min(1,dt*8);
+    rig.leftLeg.rotation.z=-moveX*.035;
+    rig.rightLeg.rotation.z=-moveX*.035;
+    player.position.y=Math.abs(Math.sin(rig.walkPhase*2))*.055*inputAmount;
   }else if(turnAmount>.025){
     // Step in place as the camera turns: feet alternate and arms counter-swing.
     rig.walkPhase+=dt*(5+turnAmount*5);
@@ -234,7 +242,10 @@ function movePerson(obj,dt){
     rig.rightArm.rotation.x=turnStep*.9;
     rig.leftArm.rotation.z=-sideBias*.7;
     rig.rightArm.rotation.z=sideBias*.7;
-    player.position.y=Math.abs(Math.sin(rig.walkPhase*2))*.018*turnAmount;
+    // Shoulders and hips subtly follow the turn rather than sliding like a mannequin.
+    player.rotation.z+=(Math.sign(angleDiff)*.055-player.rotation.z)*Math.min(1,dt*7);
+    player.rotation.x+=(0-player.rotation.x)*Math.min(1,dt*7);
+    player.position.y=Math.abs(Math.sin(rig.walkPhase*2))*.025*turnAmount;
   }else{
     const settle=Math.min(1,dt*10);
     rig.leftLeg.rotation.x*=1-settle;rig.rightLeg.rotation.x*=1-settle;
@@ -242,6 +253,8 @@ function movePerson(obj,dt){
     rig.leftArm.rotation.x*=1-settle;rig.rightArm.rotation.x*=1-settle;
     rig.leftArm.rotation.z*=1-settle;rig.rightArm.rotation.z*=1-settle;
     player.position.y*=1-settle;
+    player.rotation.x*=1-settle;
+    player.rotation.z*=1-settle;
   }
 }
 function enterOutside(){outside=true;scene.background=new THREE.Color(0xf0a06f);scene.fog=new THREE.Fog(0xd58b69,28,100);buildOutside();player.position.set(0,0,-1);yaw=0;actionBtn.textContent='EXPLORE';objective.textContent='The ruined road stretches into the dark. Stay alert.';toastMsg('YOU HAVE LEFT THE FORGOTTEN HOUSE')}
