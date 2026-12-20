@@ -19,22 +19,29 @@ function makePerson(){
   const mat=(color,roughness=.85,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
   const skin=mat(0x87543a),skinLight=mat(0xa66b4d),shirt=mat(0x8d292b),pants=mat(0x20252b),shoe=mat(0x111316),cap=mat(0x101316),capText=mat(0xe6e5df),gold=mat(0xf2c21c,.55),glass=mat(0x111820,.35,.25),white=mat(0xd8e2e8,.25),hair=mat(0x171311),beard=mat(0x211814);
   function part(geo,material,x,y,z,rz=0){const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.rotation.z=rz;m.castShadow=true;m.receiveShadow=true;g.add(m);return m}
-  // Legs and sneakers
-  part(new THREE.CylinderGeometry(.105,.13,.63,10),pants,-.13,.48,0);
-  part(new THREE.CylinderGeometry(.105,.13,.63,10),pants,.13,.48,0);
-  part(new THREE.BoxGeometry(.23,.16,.39),shoe,-.13,.13,-.075);
-  part(new THREE.BoxGeometry(.23,.16,.39),shoe,.13,.13,-.075);
+  // Hip pivots let the legs swing naturally while walking.
+  const leftLeg=new THREE.Group();leftLeg.position.set(-.13,.79,0);g.add(leftLeg);
+  const rightLeg=new THREE.Group();rightLeg.position.set(.13,.79,0);g.add(rightLeg);
+  const legGeo=new THREE.CylinderGeometry(.105,.13,.63,10);
+  const leftLegMesh=new THREE.Mesh(legGeo,pants);leftLegMesh.position.y=-.30;leftLeg.add(leftLegMesh);
+  const rightLegMesh=new THREE.Mesh(legGeo,pants);rightLegMesh.position.y=-.30;rightLeg.add(rightLegMesh);
+  const leftShoe=new THREE.Mesh(new THREE.BoxGeometry(.23,.16,.39),shoe);leftShoe.position.set(0,-.65,-.075);leftLeg.add(leftShoe);
+  const rightShoe=new THREE.Mesh(new THREE.BoxGeometry(.23,.16,.39),shoe);rightShoe.position.set(0,-.65,-.075);rightLeg.add(rightShoe);
+  [leftLegMesh,rightLegMesh,leftShoe,rightShoe].forEach(m=>{m.castShadow=true;m.receiveShadow=true});
   // Red graphic tee and shoulders
   part(new THREE.CapsuleGeometry(.34,.48,5,12),shirt,0,1.13,0);
   part(new THREE.SphereGeometry(.19,12,10),shirt,-.39,1.42,0);
   part(new THREE.SphereGeometry(.19,12,10),shirt,.39,1.42,0);
-  // Arms, hands and short sleeves
-  part(new THREE.CylinderGeometry(.105,.12,.52,10),shirt,-.46,1.15,0,-.12);
-  part(new THREE.CylinderGeometry(.105,.12,.52,10),shirt,.46,1.15,0,.12);
-  part(new THREE.CylinderGeometry(.075,.08,.39,10),skin,-.51,.72,-.015,-.08);
-  part(new THREE.CylinderGeometry(.075,.08,.39,10),skin,.51,.72,-.015,.08);
-  part(new THREE.SphereGeometry(.09,10,8),skin,-.52,.49,-.02);
-  part(new THREE.SphereGeometry(.09,10,8),skin,.52,.49,-.02);
+  // Shoulder pivots swing opposite the legs for a relaxed human walk.
+  const leftArm=new THREE.Group();leftArm.position.set(-.39,1.42,0);g.add(leftArm);
+  const rightArm=new THREE.Group();rightArm.position.set(.39,1.42,0);g.add(rightArm);
+  function armPart(parent,geo,material,x,y,z){const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+  armPart(leftArm,new THREE.CylinderGeometry(.105,.12,.52,10),shirt,-.07,-.26,0);
+  armPart(rightArm,new THREE.CylinderGeometry(.105,.12,.52,10),shirt,.07,-.26,0);
+  armPart(leftArm,new THREE.CylinderGeometry(.075,.08,.39,10),skin,-.12,-.69,-.015);
+  armPart(rightArm,new THREE.CylinderGeometry(.075,.08,.39,10),skin,.12,-.69,-.015);
+  armPart(leftArm,new THREE.SphereGeometry(.09,10,8),skin,-.13,-.88,-.02);
+  armPart(rightArm,new THREE.SphereGeometry(.09,10,8),skin,.13,-.88,-.02);
   // Large yellow circular shirt emblem
   const emblemOuter=part(new THREE.CylinderGeometry(.205,.205,.035,32),gold,0,1.17,-.302);emblemOuter.rotation.x=Math.PI/2;
   const emblemInner=part(new THREE.CylinderGeometry(.155,.155,.04,32),mat(0xe8b71b,.65),0,1.17,-.329);emblemInner.rotation.x=Math.PI/2;
@@ -78,7 +85,7 @@ function makePerson(){
   part(new THREE.BoxGeometry(.25,.045,.012),capText,0,2.16,-.242);
   // small light lettering mark to evoke the Hartford cap
   part(new THREE.BoxGeometry(.17,.018,.012),capText,0,2.18,-.249);
-  g.userData={mascot:true};
+  g.userData={mascot:true,leftLeg,rightLeg,leftArm,rightArm,walkPhase:0};
   scene.add(g);return g;
 }
 const player=makePerson(0x293a42);player.position.set(0,0,2.7);
@@ -164,7 +171,37 @@ function shoot(){const origin=player.position.clone().add(new THREE.Vector3(0,1.
 function toastMsg(s){toast.textContent=s;clearTimeout(toastMsg.t);toastMsg.t=setTimeout(()=>toast.textContent='',2300)}
 function updateHud(){stats.textContent='KILLS '+kills+' · COINS '+coins}
 function startGame(){started=true;controls.classList.remove('hidden');actionBtn.textContent='LEAVE HOUSE';objective.textContent='Explore the refuge. Find the open doorway.';toastMsg('THE FIRE IS FADING…')}
-function movePerson(obj,dt){const forward=new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,Math.sin(yaw));const v=forward.clone().multiplyScalar(-moveY).add(right.multiplyScalar(moveX));if(v.lengthSq()>1)v.normalize();const speed=outside?4.4:3.2;player.position.addScaledVector(v,speed*dt);player.rotation.y=yaw;player.position.x=THREE.MathUtils.clamp(player.position.x,-6.3,6.3);if(!outside){player.position.z=THREE.MathUtils.clamp(player.position.z,-8.2,8.2)}else{player.position.z=Math.min(5,player.position.z+0);if(player.position.z<-65)player.position.z=-65}}
+function movePerson(obj,dt){
+  const forward=new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw));
+  const right=new THREE.Vector3(Math.cos(yaw),0,Math.sin(yaw));
+  const v=forward.clone().multiplyScalar(-moveY).add(right.multiplyScalar(moveX));
+  const inputAmount=Math.min(1,v.length());
+  if(v.lengthSq()>1)v.normalize();
+  const speed=outside?4.4:3.2;
+  player.position.addScaledVector(v,speed*dt);
+  // Turn the character smoothly to face the same direction the camera is looking.
+  const angleDiff=Math.atan2(Math.sin(yaw-player.rotation.y),Math.cos(yaw-player.rotation.y));
+  player.rotation.y+=angleDiff*Math.min(1,dt*9);
+  player.position.x=THREE.MathUtils.clamp(player.position.x,-6.3,6.3);
+  if(!outside){player.position.z=THREE.MathUtils.clamp(player.position.z,-8.2,8.2)}
+  else{player.position.z=Math.min(5,player.position.z+0);if(player.position.z<-65)player.position.z=-65}
+  // Alternating leg stride, opposite arm swing, and a subtle body bounce.
+  const rig=player.userData;
+  if(inputAmount>.04){
+    rig.walkPhase+=dt*(outside?10.5:8.5)*(.45+inputAmount*.55);
+    const stride=Math.sin(rig.walkPhase)*.52*inputAmount;
+    rig.leftLeg.rotation.x=stride;
+    rig.rightLeg.rotation.x=-stride;
+    rig.leftArm.rotation.x=-stride*.62;
+    rig.rightArm.rotation.x=stride*.62;
+    player.position.y=Math.abs(Math.sin(rig.walkPhase*2))*.045*inputAmount;
+  }else{
+    const settle=Math.min(1,dt*10);
+    rig.leftLeg.rotation.x*=1-settle;rig.rightLeg.rotation.x*=1-settle;
+    rig.leftArm.rotation.x*=1-settle;rig.rightArm.rotation.x*=1-settle;
+    player.position.y*=1-settle;
+  }
+}
 function enterOutside(){outside=true;scene.background=new THREE.Color(0x111820);scene.fog=new THREE.Fog(0x111820,18,65);buildOutside();player.position.set(0,0,-1);yaw=0;actionBtn.textContent='EXPLORE';objective.textContent='The ruined road stretches into the dark. Stay alert.';toastMsg('YOU HAVE LEFT THE FORGOTTEN HOUSE')}
 function updateEnemies(dt){if(!outside)return;if(gameTime>4&&enemies.length<8&&Math.random()<dt*.35)spawnEnemy(kills%5===4);for(let i=enemies.length-1;i>=0;i--){const e=enemies[i],to=player.position.clone().sub(e.position);to.y=0;const dist=to.length();if(dist>1.45)e.position.addScaledVector(to.normalize(),e.userData.speed*dt);else{health-=dt*5;if(health<=0){health=100;kills=Math.max(0,kills-1);e.position.z-=5;toastMsg('YOU FALL BACK')}}e.lookAt(player.position.x,0,player.position.z);if(e.position.z>player.position.z+13){scene.remove(e);enemies.splice(i,1)}}}
 function updateShots(dt){for(let i=projectiles.length-1;i>=0;i--){const p=projectiles[i];p.mesh.position.addScaledVector(p.velocity,dt);p.life-=dt;let hit=false;for(let j=enemies.length-1;j>=0;j--){const e=enemies[j];if(p.mesh.position.distanceTo(e.position.clone().add(new THREE.Vector3(0,1,0)))<.85){e.userData.hp--;hit=true;if(e.userData.hp<=0){scene.remove(e);enemies.splice(j,1);kills++;coins+=10;updateHud()}break}}if(hit||p.life<=0){scene.remove(p.mesh);projectiles.splice(i,1)}}}
