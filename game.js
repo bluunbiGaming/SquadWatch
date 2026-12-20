@@ -177,9 +177,13 @@ function buildHouse(){
     const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
     const frame=box(1.38,1.08,.14,mats.iron,mx,2.18,1.78);
     const screen=box(1.27,.96,.035,new THREE.MeshBasicMaterial({map:texture,toneMapped:false}),mx,2.19,1.695,false);
+    // Turn the complete display around so its active face points toward the seated player.
+    frame.rotation.y=Math.PI;
+    screen.rotation.y=Math.PI;
     screen.userData.monitorIndex=i;monitorScreens.push(screen);
-    box(.22,.32,.2,mats.iron,mx,1.55,1.83);
-    box(.68,.075,.42,mats.iron,mx,1.37,2.18);
+    const monitorNeck=box(.22,.32,.2,mats.iron,mx,1.55,1.83);
+    const monitorFoot=box(.68,.075,.42,mats.iron,mx,1.37,2.18);
+    monitorNeck.rotation.y=Math.PI;monitorFoot.rotation.y=Math.PI;
   }
   box(.68,.07,.34,mats.iron,0,1.34,2.6);
   box(.13,.045,.18,mats.gold,.62,1.34,2.59);
