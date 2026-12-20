@@ -159,7 +159,7 @@ function buildHouse(){
     ['GAME SETTINGS','Adjust camera sensitivity,','interface sound volume,','and player movement speed.']
   ];
   for(let i=0;i<3;i++){
-    const mx=[-1.48,0,1.48][i];
+    const mx=[-1.68,0,1.68][i];
     // A live canvas display keeps each screen visibly powered on even before it is tapped.
     const canvas=document.createElement('canvas');canvas.width=640;canvas.height=480;
     const ctx=canvas.getContext('2d');
@@ -175,17 +175,50 @@ function buildHouse(){
     monitorDetails[i].slice(1).forEach((line,j)=>ctx.fillText(line,56,245+j*43));
     ctx.fillStyle=accent;ctx.font='bold 17px Arial';ctx.fillText('● POWER ON     TAP SCREEN TO OPEN',36,446);
     const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
-    const frame=box(1.38,1.08,.14,mats.iron,mx,2.18,1.78);
-    const screen=box(1.27,.96,.035,new THREE.MeshBasicMaterial({map:texture,toneMapped:false}),mx,2.19,1.695,false);
+    const frame=box(1.62,1.28,.16,mats.iron,mx,2.28,1.78);
+    const screen=box(1.49,1.15,.04,new THREE.MeshBasicMaterial({map:texture,toneMapped:false}),mx,2.29,1.685,false);
     // Keep the display faces aimed toward the seated player at z=4.45.
     // The player sits on the positive-Z side of the desk, so the screen's
     // front face must point toward positive Z (no 180-degree flip).
     screen.userData.monitorIndex=i;monitorScreens.push(screen);
-    const monitorNeck=box(.22,.32,.2,mats.iron,mx,1.55,1.83);
-    const monitorFoot=box(.68,.075,.42,mats.iron,mx,1.37,2.18);
+    const monitorNeck=box(.24,.38,.22,mats.iron,mx,1.58,1.83);
+    const monitorFoot=box(.76,.08,.46,mats.iron,mx,1.37,2.18);
   }
   box(.68,.07,.34,mats.iron,0,1.34,2.6);
   box(.13,.045,.18,mats.gold,.62,1.34,2.59);
+  // Network hardware: a premium modem/router pair with visible status lights and antennas.
+  const modemMat=new THREE.MeshStandardMaterial({color:0x161e27,metalness:.55,roughness:.3});
+  const modemTop=new THREE.MeshStandardMaterial({color:0x283746,metalness:.45,roughness:.35});
+  box(.82,.16,.52,modemMat,2.02,1.36,2.48);
+  box(.72,.025,.42,modemTop,2.02,1.455,2.48,false);
+  for(let i=0;i<4;i++){
+    const antenna=cylinder(.018,.022,.58,mats.iron,1.72+i*.2,1.72,2.65,8);
+    antenna.rotation.z=(i-1.5)*-.12;
+  }
+  for(let i=0;i<5;i++){
+    const led=sphere(.025,new THREE.MeshBasicMaterial({color:[0x39e58c,0x39e58c,0x42baff,0x42baff,0xf5d36c][i]}),1.76+i*.13,1.48,2.205);
+  }
+  // A second compact modem sits on the side shelf, with status LEDs.
+  box(.62,.14,.42,modemMat,-2.12,1.0,-1.1);
+  box(.52,.02,.32,modemTop,-2.12,1.08,-1.1,false);
+  for(let i=0;i<3;i++)sphere(.022,new THREE.MeshBasicMaterial({color:0x48dc9a}),-2.28+i*.14,1.095,-.88);
+  // Flexible visible cables run from all three displays into the router and down the desk.
+  const cableMat=new THREE.MeshStandardMaterial({color:0x080d12,roughness:.72});
+  const cableAccent=new THREE.MeshStandardMaterial({color:0x303c46,roughness:.55});
+  function addCable(points,material=cableMat,radius=.025){
+    const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));
+    const tube=new THREE.Mesh(new THREE.TubeGeometry(curve,32,radius,7,false),material);
+    tube.castShadow=true;scene.add(tube);return tube;
+  }
+  for(const mx of [-1.68,0,1.68]){
+    addCable([[mx,1.38,2.12],[mx,1.28,2.55],[mx*.65,1.22,2.88],[1.92,1.25,2.68]],cableMat,.022);
+  }
+  addCable([[1.92,1.27,2.68],[2.05,.95,2.95],[2.55,.48,3.05],[2.75,.12,3.25]],cableMat,.03);
+  addCable([[2.75,.12,3.25],[2.9,.08,2.2],[2.8,.08,1.2],[2.2,.1,.7]],cableAccent,.022);
+  addCable([[-2.12,1.0,-1.1],[-1.75,.82,-.75],[-1.45,.25,-.1],[-.9,.08,.55]],cableMat,.022);
+  // A few bundled power/network leads are clipped neatly along the back of the desk.
+  addCable([[-2.25,1.13,2.78],[-1.2,1.12,2.92],[0,1.12,2.94],[1.2,1.12,2.92],[2.25,1.13,2.78]],cableAccent,.018);
+
   // Padded gaming chair is a single pivoting rig. It turns with the seated player
   // so the seat, backrest, armrests and base stay aligned under the character.
   const chairRig=new THREE.Group();chairRig.position.set(0,0,4.45);scene.add(chairRig);
