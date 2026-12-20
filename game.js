@@ -458,12 +458,12 @@ desktop.querySelector('#desktopClose').addEventListener('click',()=>{desktop.cla
 
 let previous=performance.now();
 function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-previous)/1000,.04);previous=now;if(started){gameTime+=dt;movePerson(player,dt);updateEnemies(dt);updateShots(dt);if(!outside)updateRoomActionPrompt();if(outside&&attackHeld&&now-lastShot>650){shoot();lastShot=now}fireTime+=dt;fireLight.intensity=3.5+Math.sin(now*.012)*.45}
-  const camOffset=new THREE.Vector3(-Math.sin(yaw)*5,3.2,Math.cos(yaw)*5.5);const desired=player.position.clone().add(camOffset);
+  const camOffset=new THREE.Vector3(Math.sin(yaw)*5,3.2,Math.cos(yaw)*5.5);const desired=player.position.clone().add(camOffset);
   // Keep the indoor follow camera inside the room instead of letting it pass through walls.
   if(!outside){desired.x=THREE.MathUtils.clamp(desired.x,-5.85,5.85);desired.z=THREE.MathUtils.clamp(desired.z,-7.85,7.85);}
   camera.position.lerp(desired,.14);
   if(!outside){camera.position.x=THREE.MathUtils.clamp(camera.position.x,-5.85,5.85);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-7.85,7.85);}
-  const look=player.position.clone().add(new THREE.Vector3(0,1.35,-Math.cos(yaw)*2));camera.lookAt(look);renderer.render(scene,camera)}
+  const look=player.position.clone().add(new THREE.Vector3(-Math.sin(yaw)*2,1.35,-Math.cos(yaw)*2));camera.lookAt(look);renderer.render(scene,camera)}
 buildHouse();gameRoot.classList.add('prestart');controls.classList.remove('hidden');objective.textContent='';camera.position.set(0,3.0,8.2);camera.lookAt(0,1.2,1.2);
 function nearestRestSpot(){if(outside)return null;let nearest=null,best=Infinity;for(const item of restFurniture){const d=player.position.distanceTo(item.position);if(d<item.radius&&d<best){best=d;nearest=item}}return nearest;}
 function nearestRoomInteractable(){
