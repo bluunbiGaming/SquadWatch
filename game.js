@@ -2,7 +2,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 
 const host=document.getElementById('scene'),stats=document.getElementById('stats'),objective=document.getElementById('objective');
 const controls=document.getElementById('controls'),gameRoot=document.getElementById('gameRoot');
-const actionBtn=document.getElementById('action'),attackBtn=document.getElementById('attack'),stickArea=document.getElementById('stickArea'),stick=document.getElementById('stick'),toast=document.getElementById('toast');
+const actionBtn=document.getElementById('action'),getUpBtn=document.getElementById('getUp'),attackBtn=document.getElementById('attack'),stickArea=document.getElementById('stickArea'),stick=document.getElementById('stick'),toast=document.getElementById('toast');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x8b9caa);scene.fog=new THREE.Fog(0x8b9caa,18,58);
 const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,150);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
@@ -232,7 +232,7 @@ function spawnEnemy(big=false){const g=new THREE.Group();const material=new THRE
 function shoot(){const origin=player.position.clone().add(new THREE.Vector3(0,1.4,0));const direction=new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw));const mesh=sphere(.09,new THREE.MeshBasicMaterial({color:0xffd47b}),origin.x,origin.y,origin.z);scene.add(mesh);projectiles.push({mesh,velocity:direction.multiplyScalar(22),life:2})}
 function toastMsg(s){toast.textContent=s;clearTimeout(toastMsg.t);toastMsg.t=setTimeout(()=>toast.textContent='',2300)}
 function updateHud(){stats.textContent='KILLS '+kills+' · COINS '+coins}
-function startGame(){started=true;gameRoot.classList.remove('prestart');controls.classList.remove('hidden');actionBtn.textContent='GET UP';objective.textContent='You are seated at your computer. Press GET UP when you are ready to move.';toastMsg('WELCOME TO SQUADWATCH')}
+function startGame(){started=true;seated=true;setSeatedPose();gameRoot.classList.remove('prestart');controls.classList.remove('hidden');getUpBtn.style.display='inline-block';actionBtn.style.display='none';objective.textContent='You are seated at your computer. Press GET UP when you are ready to move.';toastMsg('WELCOME TO SQUADWATCH')}
 let seated=true;
 function setSeatedPose(){const rig=player.userData;rig.leftLeg.rotation.x=1.38;rig.rightLeg.rotation.x=1.38;rig.leftLeg.rotation.z=0;rig.rightLeg.rotation.z=0;rig.leftArm.rotation.x=1.18;rig.rightArm.rotation.x=1.18;rig.leftArm.rotation.z=0;rig.rightArm.rotation.z=0;}
 setSeatedPose();
@@ -385,10 +385,10 @@ function nearestRoomInteractable(){
 function updateRoomActionPrompt(){
   const item=nearestRoomInteractable();
   const nearDoor=player.position.distanceTo(new THREE.Vector3(0,0,-7.35))<2.15;
-  actionBtn.textContent=seated?'GET UP':(item?'USE '+item.name:(nearDoor?'LEAVE HOUSE':'GO TO DOOR'));
+  actionBtn.textContent=item?'USE '+item.name:(nearDoor?'LEAVE HOUSE':'GO TO DOOR');
 }
+getUpBtn.addEventListener('click',()=>{if(!started||outside||!seated)return;seated=false;getUpBtn.style.display='none';actionBtn.style.display='inline-block';updateRoomActionPrompt();objective.textContent='You are standing in your room. Walk to the doorway to explore outside.';toastMsg('YOU GOT UP FROM THE CHAIR')});
 actionBtn.addEventListener('click',()=>{if(!started){startGame();return;}if(!outside){
-  if(seated){seated=false;toastMsg('READY WHEN YOU ARE');return;}
   const item=nearestRoomInteractable();
   if(item){toastMsg(item.message);return}
   if(player.position.distanceTo(new THREE.Vector3(0,0,-8.35))<2.15){enterOutside();return}
