@@ -12,34 +12,13 @@
   <div id="scene"></div>
   <div class="topHud"><div class="brand">SQUADWATCH <span>· THE FORGOTTEN HOUSE</span></div><div id="stats">SQUAD 3 · KILLS 0 · COINS 0</div></div>
   <div id="objective">You awaken in a forgotten refuge.</div>
-  <div id="startScreen" class="screen">
-    <div class="eyebrow">A DARK FANTASY SQUAD ADVENTURE</div>
-    <h1>THE FORGOTTEN<br>HOUSE</h1>
-    <p>A kingdom has fallen. Your journey begins here.</p>
-    <button id="start">ENTER THE WORLD</button>
-    <small>TURN YOUR PHONE SIDEWAYS FOR THE BEST EXPERIENCE</small>
-  </div>
   <div id="rotateNotice"><div class="phoneIcon">▰</div><h2>TURN YOUR PHONE</h2><p>SquadWatch is designed to be played in landscape mode.</p></div>
-  <div id="controls" class="hidden">
+  <div id="controls">
     <div id="stickArea"><div id="stick"></div></div>
     <div class="rightControls"><button id="action">LEAVE HOUSE</button><button id="attack">ATTACK</button></div>
   </div>
   <div id="toast"></div>
 </div>
-<script>
-(function(){
- const b=document.getElementById('start'),screen=document.getElementById('startScreen'),controls=document.getElementById('controls'),objective=document.getElementById('objective'),toast=document.getElementById('toast');
- b.addEventListener('click',function(){
-   screen.classList.add('hide');
-   controls.classList.remove('hidden');
-   objective.textContent='Explore the refuge. Find the open doorway.';
-   toast.textContent='THE FIRE IS FADING…';
-   setTimeout(function(){toast.textContent=''},2400);
-   try{if(document.documentElement.requestFullscreen&&!document.fullscreenElement)document.documentElement.requestFullscreen().catch(function(){});}catch(e){}
-   try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(function(){});}catch(e){}
- });
-})();
-</script>
 <script type="module" src="game.js"></script>
 </body>
 </html>
