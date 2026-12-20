@@ -511,7 +511,7 @@ renderer.domElement.addEventListener('pointerdown',e=>{
 renderer.domElement.addEventListener('pointermove',e=>{
   if(cameraPointer!==e.pointerId||!lastTouch)return;
   const dx=e.clientX-lastTouch.x;
-  yaw=THREE.MathUtils.euclideanModulo(yaw+dx*.004*cameraSensitivity+Math.PI,Math.PI*2)-Math.PI;
+  yaw=THREE.MathUtils.euclideanModulo(yaw-dx*.004*cameraSensitivity+Math.PI,Math.PI*2)-Math.PI;
   lastTouch={x:e.clientX,y:e.clientY};
   e.preventDefault();
 });
