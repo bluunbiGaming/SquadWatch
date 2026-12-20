@@ -111,35 +111,10 @@ function buildHouse(){
   // cold moonlit world beyond the open door
   const sky=new THREE.Mesh(new THREE.PlaneGeometry(5,4.8),new THREE.MeshBasicMaterial({color:0x526a77}));sky.position.set(0,2.45,-8.72);scene.add(sky);
   for(let i=0;i<9;i++){const tree=cylinder(.03,.16,2.8,mats.darkStone,-4.2+i*1.05,1.25,-13-Math.random()*2,5);tree.rotation.z=(Math.random()-.5)*.3}
-  // fireplace and flickering fire
-  box(2.8,2.5,.8,mats.darkStone,-4.7,1.25,-3.7);box(3.1,.22,1,mats.wood,-4.7,2.55,-3.7);box(2.5,.18,1,mats.wood,-4.7,.15,-3.7);
-  const flame=sphere(.48,mats.flame,-4.7,.85,-3.35);flame.scale.set(.8,1.5,.7);
-  cylinder(.08,.1,.9,mats.wood,-4.8,.35,-3.4);cylinder(.08,.1,.9,mats.wood,-4.5,.35,-3.4).rotation.z=1.1;
-  // wooden table, stools, bed, shelves
-  box(2.5,.18,1.2,mats.wood,4.5,1.3,-1.8);for(const xx of [3.5,5.5])for(const zz of [-2.2,-1.4])box(.16,1.3,.16,mats.wood,xx,.65,zz);
+  // Keep the room intentionally minimal: the workstation and bedroom bed are the only furniture.
   box(3,.45,2,mats.wood,4.5,.55,5.8);box(3.1,.25,2.1,mats.cloth,4.5,.9,5.8);
-  box(2.8,.2,.5,mats.wood,-4.8,3.3,2.5);for(let i=0;i<5;i++)box(.3,.45,.3,mats.gold,-5.8+i*.5,3.6,2.5);
-  // weapon rack
-  box(.2,2.4,.2,mats.wood,6.4,1.5,2);box(.2,2.4,.2,mats.wood,6.9,1.5,2);for(let i=0;i<3;i++){const blade=box(.07,1.8,.07,mats.iron,6.35+i*.3,1.7,2);blade.rotation.z=(i-1)*.18}
-  // hanging lanterns
-  for(const [lx,lz] of [[-1,-1],[3,4]]){cylinder(.025,.025,.7,mats.iron,lx,5.8,lz);const lamp=sphere(.12,new THREE.MeshStandardMaterial({color:0xffc46a,emissive:0xff9d34,emissiveIntensity:1.5}),lx,5.35,lz);const light=new THREE.PointLight(0xffbd68,1.3,6);light.position.set(lx,5.2,lz);scene.add(light)}
-  // Extra lived-in refuge furnishings: storage chest, writing desk, chair, rug and wall decor
-  const rug=new THREE.Mesh(new THREE.CircleGeometry(2.15,40),new THREE.MeshStandardMaterial({color:0x51402f,roughness:1}));
-  rug.rotation.x=-Math.PI/2;rug.position.set(0,.012,3.1);rug.receiveShadow=true;scene.add(rug);
-  box(2.1,.55,1.05,mats.wood,-2.8,.38,5.35);box(2.18,.16,1.12,mats.gold,-2.8,.73,5.35);
-  box(1.75,.12,.8,mats.wood,-2.8,.84,5.35);
-  // Chest bands and latch
-  for(const z of [4.83,5.85])box(1.9,.08,.09,mats.iron,-2.8,.48,z);
-  box(.16,.2,.08,mats.gold,-2.8,.55,4.78);
-  // Writing desk with open journal, candle and chair
-  box(2.15,.16,.9,mats.wood,-1.8,1.25,-1.1);
-  for(const xx of [-2.65,-.95])for(const zz of [-1.42,-.78])box(.13,1.22,.13,mats.wood,xx,.61,zz);
-  box(.7,.045,.48,mats.cloth,-1.65,1.36,-1.08);
-  box(.34,.055,.28,mats.gold,-1.65,1.4,-1.08);
-  cylinder(.035,.045,.24,mats.gold,-2.35,1.55,-1.1,8);
-  sphere(.07,mats.flame,-2.35,1.7,-1.1);
-  box(.65,.12,.65,mats.wood,-1.8,.68,.05);box(.65,.12,.65,mats.wood,-1.8,1.12,.05);
-  for(const xx of [-2.08,-1.52])box(.09,.75,.09,mats.wood,xx,.48,.05);
+  // Subtle ceiling lighting remains, without extra furniture.
+  for(const [lx,lz] of [[-1,-1],[3,4]]){const lamp=sphere(.12,new THREE.MeshStandardMaterial({color:0xffc46a,emissive:0xff9d34,emissiveIntensity:1.5}),lx,5.35,lz);const light=new THREE.PointLight(0xffbd68,1.0,6);light.position.set(lx,5.2,lz);scene.add(light)}
   // Luxury workstation: polished black marble/glass top, champagne-gold trim and sculpted metal supports.
   const workstationStart=scene.children.length;
   const deskTop=new THREE.MeshStandardMaterial({color:0x111820,metalness:.72,roughness:.2});
@@ -256,10 +231,6 @@ function buildHouse(){
   // Register nearby objects for physical walk-up interactions
   roomInteractables.length=0;
   registerRestFurniture('Bedroom Bed','bed',new THREE.Vector3(4.5,0,5.8),Math.PI);
-  addRoomInteractable('WRITING DESK',-1.8,-1.1,'A weathered journal and map. The road beyond the house is marked here.');
-  addRoomInteractable('STORAGE CHEST',-2.8,5.35,'Your storage chest is waiting for future equipment and collectibles.');
-  addRoomInteractable('FIREPLACE',-4.7,-3.7,'The fire keeps the old refuge warm.');
-  addRoomInteractable('WEAPON RACK',6.5,2,'Your weapon is ready. The ruins outside are waiting.');
   // room pillars
   for(const xx of [-6.8,6.8])for(const zz of [-7,7]){box(.6,6.1,.6,mats.darkStone,xx,3,zz);box(.9,.25,.9,mats.wood,xx,6.1,zz)}
 }
