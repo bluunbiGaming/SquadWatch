@@ -385,7 +385,7 @@ function nearestRoomInteractable(){
 function updateRoomActionPrompt(){
   const item=nearestRoomInteractable();
   const nearDoor=player.position.distanceTo(new THREE.Vector3(0,0,-7.35))<2.15;
-  actionBtn.textContent=seated?'GET UP':(item?'USE '+item.name:(nearDoor?'LEAVE HOUSE':'GO TO DOOR'));
+  actionBtn.textContent=seated?'START GAME':(item?'USE '+item.name:(nearDoor?'LEAVE HOUSE':'GO TO DOOR'));
 }
 actionBtn.addEventListener('click',()=>{if(!started)return;if(!outside){
   if(seated){seated=false;toastMsg('READY WHEN YOU ARE');return;}
