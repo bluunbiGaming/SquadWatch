@@ -201,7 +201,9 @@ function movePerson(obj,dt){
   // The full character tracks camera yaw continuously, including while standing still.
   const angleDiff=Math.atan2(Math.sin(yaw-player.rotation.y),Math.cos(yaw-player.rotation.y));
   const turnAmount=Math.min(1,Math.abs(angleDiff)*1.8);
-  player.rotation.y+=angleDiff*Math.min(1,dt*13);
+  // Sitting locks the mascot's facing direction toward the computer.
+  // The camera yaw remains free to rotate independently.
+  if(!seated)player.rotation.y+=angleDiff*Math.min(1,dt*13);
   player.position.x=THREE.MathUtils.clamp(player.position.x,-6.3,6.3);
   if(!outside){player.position.z=THREE.MathUtils.clamp(player.position.z,-8.2,8.2)}
   else{player.position.z=Math.min(5,player.position.z+0);if(player.position.z<-65)player.position.z=-65}
