@@ -191,12 +191,13 @@ setSeatedPose();
 function movePerson(obj,dt){
   const forward=new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw));
   const right=new THREE.Vector3(Math.cos(yaw),0,Math.sin(yaw));
-  const v=forward.clone().multiplyScalar(-moveY).add(right.multiplyScalar(moveX));
-  const inputAmount=Math.min(1,v.length());
-  if(inputAmount>.08&&seated){seated=false;toastMsg('YOU GET UP FROM THE COMPUTER');}
+  // While seated, joystick/keyboard movement is ignored. Only the GET UP
+  // action button is allowed to release the player from the chair.
+  const v=seated?new THREE.Vector3():forward.clone().multiplyScalar(-moveY).add(right.multiplyScalar(moveX));
+  const inputAmount=seated?0:Math.min(1,v.length());
   if(v.lengthSq()>1)v.normalize();
   const speed=outside?4.4:3.2;
-  player.position.addScaledVector(v,speed*dt);
+  if(!seated)player.position.addScaledVector(v,speed*dt);
   // The full character tracks camera yaw continuously, including while standing still.
   const angleDiff=Math.atan2(Math.sin(yaw-player.rotation.y),Math.cos(yaw-player.rotation.y));
   const turnAmount=Math.min(1,Math.abs(angleDiff)*1.8);
