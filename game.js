@@ -88,7 +88,7 @@ function makePerson(){
   g.userData={mascot:true,leftLeg,rightLeg,leftArm,rightArm,walkPhase:0};
   scene.add(g);return g;
 }
-const player=makePerson(0x293a42);player.position.set(0,0,3.85);player.rotation.y=Math.PI;
+const player=makePerson(0x293a42);player.position.set(0,0,4.35);player.rotation.y=0;
 let yaw=0,moveX=0,moveY=0,started=true,outside=false,attackHeld=false,coins=0,kills=0,health=100,lastShot=0,fireTime=0,gameTime=0;
 const enemies=[],projectiles=[];let doorTarget=new THREE.Vector3(0,0,-7.5);
 const roomInteractables=[];
@@ -96,16 +96,16 @@ function addRoomInteractable(name,x,z,message,radius=2.15){roomInteractables.pus
 function clearWorld(){while(scene.children.length){const o=scene.children[scene.children.length-1];scene.remove(o)}}
 function buildHouse(){
   // stone chamber and flagstone floor
-  box(15,.5,19,mats.floor,0,-.28,0);box(15,7,.5,mats.stone,0,3.25,-9.5);box(.5,7,19,mats.stone,-7.5,3.25,0);box(.5,7,19,mats.stone,7.5,3.25,0);
+  box(13,.5,17,mats.floor,0,-.28,0);box(13,7,.5,mats.stone,0,3.25,-8.5);box(.5,7,17,mats.stone,-6.5,3.25,0);box(.5,7,17,mats.stone,6.5,3.25,0);
   // back wall and heavy rafters
-  box(15,7,.5,mats.darkStone,0,3.25,9.5);box(15,.45,19,mats.wood,0,6.6,0);
-  for(let i=-3;i<=3;i++){const beam=box(.32,.38,19,mats.wood,i*2.05,6.25,0);beam.rotation.z=i*.025}
+  box(13,7,.5,mats.darkStone,0,3.25,8.5);box(13,.45,17,mats.wood,0,6.6,0);
+  for(let i=-3;i<=3;i++){const beam=box(.32,.38,17,mats.wood,i*1.8,6.25,0);beam.rotation.z=i*.025}
   // front wall split around the arched entrance
-  box(4.8,7,.5,mats.stone,-5.1,3.25,-9.5);box(4.8,7,.5,mats.stone,5.1,3.25,-9.5);box(5,2,.5,mats.stone,0,6,-9.5);
+  box(3.8,7,.5,mats.stone,-4.6,3.25,-8.5);box(3.8,7,.5,mats.stone,4.6,3.25,-8.5);box(5,2,.5,mats.stone,0,6,-8.5);
   // doorway frame
-  box(.28,4.8,.65,mats.wood,-2.6,2.4,-9.15);box(.28,4.8,.65,mats.wood,2.6,2.4,-9.15);box(5.3,.3,.7,mats.wood,0,4.85,-9.15);
+  box(.28,4.8,.65,mats.wood,-2.6,2.4,-8.15);box(.28,4.8,.65,mats.wood,2.6,2.4,-8.15);box(5.3,.3,.7,mats.wood,0,4.85,-8.15);
   // cold moonlit world beyond the open door
-  const sky=new THREE.Mesh(new THREE.PlaneGeometry(5,4.8),new THREE.MeshBasicMaterial({color:0x526a77}));sky.position.set(0,2.45,-9.72);scene.add(sky);
+  const sky=new THREE.Mesh(new THREE.PlaneGeometry(5,4.8),new THREE.MeshBasicMaterial({color:0x526a77}));sky.position.set(0,2.45,-8.72);scene.add(sky);
   for(let i=0;i<9;i++){const tree=cylinder(.03,.16,2.8,mats.darkStone,-4.2+i*1.05,1.25,-13-Math.random()*2,5);tree.rotation.z=(Math.random()-.5)*.3}
   // fireplace and flickering fire
   box(2.8,2.5,.8,mats.darkStone,-4.7,1.25,-3.7);box(3.1,.22,1,mats.wood,-4.7,2.55,-3.7);box(2.5,.18,1,mats.wood,-4.7,.15,-3.7);
@@ -137,19 +137,19 @@ function buildHouse(){
   box(.65,.12,.65,mats.wood,-1.8,.68,.05);box(.65,.12,.65,mats.wood,-1.8,1.12,.05);
   for(const xx of [-2.08,-1.52])box(.09,.75,.09,mats.wood,xx,.48,.05);
   // Main entrance: a gaming station and chair where the mascot begins seated.
-  box(3.2,.18,1.15,mats.wood,0,1.22,5.75);
-  for(const xx of [-1.35,1.35])for(const zz of [5.35,6.15])box(.14,1.18,.14,mats.wood,xx,.59,zz);
-  box(1.55,1.02,.12,mats.iron,0,2.02,6.12);
-  box(1.38,.84,.035,new THREE.MeshStandardMaterial({color:0x152c35,emissive:0x0b2530,emissiveIntensity:.65,roughness:.3}),0,2.04,6.045);
-  box(.18,.28,.18,mats.iron,0,1.52,6.12);
-  box(.68,.07,.34,mats.iron,0,1.34,5.35);
-  box(.13,.045,.18,mats.gold,.62,1.34,5.34);
+  box(3.2,.18,1.15,mats.wood,0,1.22,7.0);
+  for(const xx of [-1.35,1.35])for(const zz of [6.6,7.4])box(.14,1.18,.14,mats.wood,xx,.59,zz);
+  box(.98,1.02,.12,mats.iron,-1.05,2.02,7.32);box(.98,1.02,.12,mats.iron,0,2.02,7.32);box(.98,1.02,.12,mats.iron,1.05,2.02,7.32);
+  for(const mx of [-1.05,0,1.05])box(.86,.84,.035,new THREE.MeshStandardMaterial({color:0x152c35,emissive:0x0b2530,emissiveIntensity:.65,roughness:.3}),mx,2.04,7.245);
+  for(const mx of [-1.05,0,1.05])box(.18,.28,.18,mats.iron,mx,1.52,7.32);
+  box(.68,.07,.34,mats.iron,0,1.34,6.55);
+  box(.13,.045,.18,mats.gold,.62,1.34,6.54);
   // Padded gaming chair with a tall back, central post and five-spoke base.
-  box(1.05,.18,.92,mats.cloth,0,.82,3.9);
-  box(1.05,1.35,.2,mats.cloth,0,1.48,3.38);
-  for(const xx of [-.58,.58])box(.12,.12,.72,mats.iron,xx,.95,3.9);
-  cylinder(.09,.09,.62,mats.iron,0,.42,3.9);
-  for(let i=0;i<5;i++){const a=i*Math.PI*2/5;const leg=box(.65,.08,.1,mats.iron,Math.cos(a)*.28,.12,3.9+Math.sin(a)*.28);leg.rotation.y=-a;cylinder(.09,.09,.12,mats.iron,Math.cos(a)*.56,.08,3.9+Math.sin(a)*.56,10)}
+  box(1.05,.18,.92,mats.cloth,0,.82,4.45);
+  box(1.05,1.35,.2,mats.cloth,0,1.48,4.97);
+  for(const xx of [-.58,.58])box(.12,.12,.72,mats.iron,xx,.95,4.45);
+  cylinder(.09,.09,.62,mats.iron,0,.42,4.45);
+  for(let i=0;i<5;i++){const a=i*Math.PI*2/5;const leg=box(.65,.08,.1,mats.iron,Math.cos(a)*.28,.12,4.45+Math.sin(a)*.28);leg.rotation.y=-a;cylinder(.09,.09,.12,mats.iron,Math.cos(a)*.56,.08,4.45+Math.sin(a)*.56,10)}
   // Wall-mounted shield and framed map
   cylinder(.48,.48,.12,mats.gold,0,3.45,-9.12,12).rotation.x=Math.PI/2;
   cylinder(.37,.37,.13,mats.iron,0,3.45,-9.2,12).rotation.x=Math.PI/2;
@@ -204,8 +204,8 @@ function movePerson(obj,dt){
   // Sitting locks the mascot's facing direction toward the computer.
   // The camera yaw remains free to rotate independently.
   if(!seated)player.rotation.y+=angleDiff*Math.min(1,dt*13);
-  player.position.x=THREE.MathUtils.clamp(player.position.x,-6.3,6.3);
-  if(!outside){player.position.z=THREE.MathUtils.clamp(player.position.z,-8.2,8.2)}
+  player.position.x=THREE.MathUtils.clamp(player.position.x,-5.3,5.3);
+  if(!outside){player.position.z=THREE.MathUtils.clamp(player.position.z,-7.2,7.2)}
   else{player.position.z=Math.min(5,player.position.z+0);if(player.position.z<-65)player.position.z=-65}
   const rig=player.userData;
   if(seated){
@@ -258,7 +258,7 @@ function nearestRoomInteractable(){
 }
 function updateRoomActionPrompt(){
   const item=nearestRoomInteractable();
-  const nearDoor=player.position.distanceTo(new THREE.Vector3(0,0,-8.35))<2.15;
+  const nearDoor=player.position.distanceTo(new THREE.Vector3(0,0,-7.35))<2.15;
   actionBtn.textContent=seated?'GET UP':(item?'USE '+item.name:(nearDoor?'LEAVE HOUSE':'GO TO DOOR'));
 }
 actionBtn.addEventListener('click',()=>{if(!started)return;if(!outside){
