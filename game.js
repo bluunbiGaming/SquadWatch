@@ -136,27 +136,56 @@ function buildHouse(){
   sphere(.07,mats.flame,-2.35,1.7,-1.1);
   box(.65,.12,.65,mats.wood,-1.8,.68,.05);box(.65,.12,.65,mats.wood,-1.8,1.12,.05);
   for(const xx of [-2.08,-1.52])box(.09,.75,.09,mats.wood,xx,.48,.05);
-  // Main gaming station sits directly in front of the seated mascot.
-  box(3.2,.18,1.15,mats.wood,0,1.22,2.15);
-  for(const xx of [-1.35,1.35])for(const zz of [1.75,2.55])box(.14,1.18,.14,mats.wood,xx,.59,zz);
-  box(.98,1.02,.12,mats.iron,-1.05,2.02,1.82);box(.98,1.02,.12,mats.iron,0,2.02,1.82);box(.98,1.02,.12,mats.iron,1.05,2.02,1.82);
+  // Premium gaming station: dark walnut desk, brushed-gold edging and warm under-desk lighting.
+  const walnut=new THREE.MeshStandardMaterial({color:0x211a17,roughness:.3,metalness:.12});
+  const walnutEdge=new THREE.MeshStandardMaterial({color:0x8e693d,metalness:.72,roughness:.28});
+  const monitorCase=new THREE.MeshStandardMaterial({color:0x101820,metalness:.48,roughness:.25});
+  const displayMats=[
+    new THREE.MeshStandardMaterial({color:0x102c3a,emissive:0x0b5265,emissiveIntensity:1.05,roughness:.22,metalness:.12}),
+    new THREE.MeshStandardMaterial({color:0x102c24,emissive:0x0a5036,emissiveIntensity:1.05,roughness:.22,metalness:.12}),
+    new THREE.MeshStandardMaterial({color:0x211b3c,emissive:0x392a70,emissiveIntensity:1.05,roughness:.22,metalness:.12})
+  ];
+  box(3.55,.2,1.35,walnut,0,1.22,2.15);
+  box(3.58,.045,1.38,walnutEdge,0,1.105,2.15);
+  box(3.25,.035,.025,new THREE.MeshBasicMaterial({color:0xd5a85d}),0,1.095,2.15,false);
+  for(const xx of [-1.48,1.48])for(const zz of [1.68,2.62])box(.16,1.18,.16,walnut,xx,.59,zz);
+  // Three displays are angled slightly inward and their lit faces point toward the seated player (+Z).
   const monitorLabels=['SHOP','MY UNIVERSE','SETTINGS'];
   for(let i=0;i<3;i++){
-    const mx=[-1.05,0,1.05][i];
-    const screen=box(.86,.84,.035,new THREE.MeshStandardMaterial({color:[0x183844,0x203b35,0x343746][i],emissive:[0x0c2630,0x102c22,0x202333][i],emissiveIntensity:.85,roughness:.3}),mx,2.04,1.755);
+    const mx=[-1.08,0,1.08][i];
+    const frame=box(.98,1.04,.13,monitorCase,mx,2.03,1.82);
+    frame.rotation.y=i===0?-.10:(i===2?.10:0);
+    const screen=box(.86,.84,.018,displayMats[i],mx,2.04,1.895);
+    screen.rotation.y=frame.rotation.y;
     screen.userData.monitorIndex=i;monitorScreens.push(screen);
-    // Small luminous title strip makes each workstation display recognizable.
-    box(.42,.035,.012,new THREE.MeshBasicMaterial({color:[0x5fc7d8,0x77d6a0,0xa9a9ff][i]}),mx,2.31,1.731,false);
+    box(.42,.035,.012,new THREE.MeshBasicMaterial({color:[0x69d8ec,0x79e6b0,0xb5a4ff][i]}),mx,2.31,1.908,false);
+    // Premium monitor stands with metallic feet.
+    cylinder(.045,.055,.22,walnutEdge,mx,1.48,1.82,12);
+    box(.42,.045,.22,monitorCase,mx,1.365,1.82);
   }
-  for(const mx of [-1.05,0,1.05])box(.18,.28,.18,mats.iron,mx,1.52,1.82);
-  box(.68,.07,.34,mats.iron,0,1.34,2.6);
-  box(.13,.045,.18,mats.gold,.62,1.34,2.59);
-  // Padded gaming chair with a tall back, central post and five-spoke base.
-  box(1.05,.18,.92,mats.cloth,0,.82,4.45);
-  box(1.05,1.35,.2,mats.cloth,0,1.48,4.97);
-  for(const xx of [-.58,.58])box(.12,.12,.72,mats.iron,xx,.95,4.45);
+  // Full-size keyboard, leather desk mat, mouse and a small control dial.
+  box(1.48,.035,.43,new THREE.MeshStandardMaterial({color:0x101820,roughness:.72}),-.22,1.345,2.52);
+  for(let row=0;row<3;row++)for(let col=0;col<13;col++)box(.075,.012,.065,new THREE.MeshStandardMaterial({color:0x52616a,roughness:.6}),-.88+col*.11,1.369,2.38+row*.105,false);
+  box(.36,.035,.4,monitorCase,.92,1.345,2.52);
+  cylinder(.085,.085,.055,walnutEdge,.92,1.39,2.52,20);
+  box(.62,.055,.28,monitorCase,0,1.34,2.86);
+  // Subtle RGB accent beneath the desktop, kept elegant rather than overly neon.
+  const deskGlow=new THREE.PointLight(0x55b8c9,1.15,5);deskGlow.position.set(0,1.0,2.15);scene.add(deskGlow);
+  // A premium PC tower with a glass side panel and two softly lit fans.
+  box(.52,1.18,.72,monitorCase,2.18,.72,2.05);
+  box(.018,.92,.52,new THREE.MeshStandardMaterial({color:0x24434b,emissive:0x123b48,emissiveIntensity:.8,metalness:.25,roughness:.2}),2.45,.74,2.05,false);
+  for(let i=0;i<2;i++){const fan=sphere(.14,new THREE.MeshStandardMaterial({color:0x5bd5df,emissive:0x168da0,emissiveIntensity:1.25,metalness:.25}),2.44,.48+i*.34,2.05);fan.scale.set(.12,1,1)}
+  // Premium high-back chair with black leather upholstery, gold details and padded arms.
+  const chairLeather=new THREE.MeshStandardMaterial({color:0x171e24,roughness:.48,metalness:.08});
+  box(1.12,.2,1.0,chairLeather,0,.82,4.45);
+  box(1.12,1.42,.22,chairLeather,0,1.5,4.98);
+  box(.82,.055,.035,walnutEdge,0,1.72,4.855);
+  for(const xx of [-.61,.61]){
+    box(.14,.13,.76,monitorCase,xx,.96,4.45);
+    box(.16,.045,.42,walnutEdge,xx,.99,4.45);
+  }
   cylinder(.09,.09,.62,mats.iron,0,.42,4.45);
-  for(let i=0;i<5;i++){const a=i*Math.PI*2/5;const leg=box(.65,.08,.1,mats.iron,Math.cos(a)*.28,.12,4.45+Math.sin(a)*.28);leg.rotation.y=-a;cylinder(.09,.09,.12,mats.iron,Math.cos(a)*.56,.08,4.45+Math.sin(a)*.56,10)}
+  for(let i=0;i<5;i++){const a=i*Math.PI*2/5;const leg=box(.65,.08,.1,mats.iron,Math.cos(a)*.28,.12,4.45+Math.sin(a)*.28);leg.rotation.y=-a;cylinder(.09,.09,.12,walnutEdge,Math.cos(a)*.56,.08,4.45+Math.sin(a)*.56,10)}
   // Wall-mounted shield and framed map
   cylinder(.48,.48,.12,mats.gold,0,3.45,-9.12,12).rotation.x=Math.PI/2;
   cylinder(.37,.37,.13,mats.iron,0,3.45,-9.2,12).rotation.x=Math.PI/2;
