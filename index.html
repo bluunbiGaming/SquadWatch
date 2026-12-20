@@ -1,1 +1,40 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SquadWatch — Playable Preview</title><link rel="stylesheet" href="style.css"></head><body><header><div class="logo">SW</div><div><b>SQUADWATCH</b><small>TACTICAL SQUAD RUNNER · PLAYABLE BUILD</small></div><span class="pill">PROTOTYPE 0.1</span></header><main><section class="game"><div class="hud"><span>MISSION 01 · DESERT BREAKTHROUGH</span><span id="stats">SQUAD 3 · KILLS 0 · COINS 0</span></div><canvas id="game" width="900" height="620"></canvas><div class="controls"><button id="left">◀</button><button id="start">START MISSION</button><button id="right">▶</button></div><p class="hint">Move with ← → or A / D. Choose upgrade gates by steering through them. Your squad fires automatically.</p></section><aside><h2>MISSION BRIEF</h2><p>Lead your squad through the desert checkpoint. Recruit allies, boost firepower, and clear three enemy waves.</p><div class="objective"><small>OBJECTIVE</small><b id="objective">Defeat the enemy waves</b></div><h3>SQUAD UPGRADES</h3><p>🔵 <b>Recruit +1</b> — add a squad member</p><p>🟡 <b>Rapid Fire</b> — shoot faster</p><p>🟢 <b>Repair</b> — restore squad health</p><h3>CAMPAIGN</h3><div class="level active">01　Desert Breakthrough <em>AVAILABLE</em></div><div class="level">02　Jungle Ambush <em>LOCKED</em></div><div class="level">03　Frozen Front <em>LOCKED</em></div><div class="level">04　City of Steel <em>LOCKED</em></div><p class="note">Early playable prototype. More missions, weapons, bosses, and progression are planned.</p></aside></main><script src="game.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SquadWatch — Playable Preview</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="logo">SW</div>
+  <div><b>SQUADWATCH</b><small>DARK FANTASY TACTICAL RUNNER · PLAYABLE BUILD</small></div>
+  <span class="pill">PROTOTYPE 0.2</span>
+</header>
+<main>
+  <section class="game">
+    <div class="hud"><span>PROLOGUE · THE FORGOTTEN HOUSE</span><span id="stats">SQUAD 3 · KILLS 0 · COINS 0</span></div>
+    <canvas id="game" width="900" height="620"></canvas>
+    <div class="controls"><button id="left">◀</button><button id="start">LEAVE THE HOUSE</button><button id="right">▶</button></div>
+    <p class="hint">Your journey begins in a forgotten house. Step beyond its doorway to enter the battlefield.</p>
+  </section>
+  <aside>
+    <h2>THE FORGOTTEN HOUSE</h2>
+    <p>You awaken in a weathered stone refuge at the edge of a ruined kingdom. The fire is dying. Something waits beyond the door.</p>
+    <div class="objective"><small>YOUR FIRST TASK</small><b id="objective">Leave the house and begin your journey</b></div>
+    <h3>SQUAD UPGRADES</h3>
+    <p>🔵 <b>Recruit +1</b> — add a squad member</p>
+    <p>🟡 <b>Rapid Fire</b> — shoot faster</p>
+    <p>🟢 <b>Repair</b> — restore squad health</p>
+    <h3>CAMPAIGN</h3>
+    <div class="level active">01　The Forgotten House <em>START</em></div>
+    <div class="level">02　Desert Breakthrough <em>AVAILABLE</em></div>
+    <div class="level">03　Jungle Ambush <em>LOCKED</em></div>
+    <div class="level">04　Frozen Front <em>LOCKED</em></div>
+    <p class="note">The house is your prologue. More explorable locations, missions, weapons, bosses, and progression are planned.</p>
+  </aside>
+</main>
+<script src="game.js"></script>
+</body>
+</html>
