@@ -26,6 +26,20 @@
   </div>
   <div id="toast"></div>
 </div>
+<script>
+(function(){
+ const b=document.getElementById('start'),screen=document.getElementById('startScreen'),controls=document.getElementById('controls'),objective=document.getElementById('objective'),toast=document.getElementById('toast');
+ b.addEventListener('click',function(){
+   screen.classList.add('hide');
+   controls.classList.remove('hidden');
+   objective.textContent='Explore the refuge. Find the open doorway.';
+   toast.textContent='THE FIRE IS FADING…';
+   setTimeout(function(){toast.textContent=''},2400);
+   try{if(document.documentElement.requestFullscreen&&!document.fullscreenElement)document.documentElement.requestFullscreen().catch(function(){});}catch(e){}
+   try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(function(){});}catch(e){}
+ });
+})();
+</script>
 <script type="module" src="game.js"></script>
 </body>
 </html>
