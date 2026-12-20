@@ -206,12 +206,12 @@ function movePerson(obj,dt){
   if(v.lengthSq()>1)v.normalize();
   const speed=(outside?4.4:3.2)*moveSpeedMultiplier;
   if(!seated)player.position.addScaledVector(v,speed*dt);
-  // The full character tracks camera yaw continuously, including while standing still.
+  // Keep the camera behind the character and make the entire character face
+  // exactly where the camera is aimed, whether standing or seated. This turns
+  // the torso, glasses, eyes and head together toward doors and other targets.
   const angleDiff=Math.atan2(Math.sin(yaw-player.rotation.y),Math.cos(yaw-player.rotation.y));
   const turnAmount=Math.min(1,Math.abs(angleDiff)*2.2);
-  // The whole character follows the camera's facing direction with a quick,
-  // smooth full-body turn. While seated, keep the character facing the monitors.
-  if(!seated)player.rotation.y+=angleDiff*Math.min(1,dt*18);
+  player.rotation.y+=angleDiff*Math.min(1,dt*24);
   player.position.x=THREE.MathUtils.clamp(player.position.x,-5.3,5.3);
   if(!outside){player.position.z=THREE.MathUtils.clamp(player.position.z,-7.2,7.2)}
   else{player.position.z=Math.min(5,player.position.z+0);if(player.position.z<-65)player.position.z=-65}
