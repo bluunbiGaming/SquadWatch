@@ -88,7 +88,7 @@ function makePerson(){
   g.userData={mascot:true,leftLeg,rightLeg,leftArm,rightArm,walkPhase:0};
   scene.add(g);return g;
 }
-const player=makePerson(0x293a42);player.position.set(0,0,2.7);
+const player=makePerson(0x293a42);player.position.set(0,0,-3.85);
 let yaw=0,moveX=0,moveY=0,started=true,outside=false,attackHeld=false,coins=0,kills=0,health=100,lastShot=0,fireTime=0,gameTime=0;
 const enemies=[],projectiles=[];let doorTarget=new THREE.Vector3(0,0,-7.5);
 const roomInteractables=[];
@@ -136,6 +136,20 @@ function buildHouse(){
   sphere(.07,mats.flame,-2.35,1.7,-1.1);
   box(.65,.12,.65,mats.wood,-1.8,.68,.05);box(.65,.12,.65,mats.wood,-1.8,1.12,.05);
   for(const xx of [-2.08,-1.52])box(.09,.75,.09,mats.wood,xx,.48,.05);
+  // Main entrance: a gaming station and chair where the mascot begins seated.
+  box(3.2,.18,1.15,mats.wood,0,1.22,-5.75);
+  for(const xx of [-1.35,1.35])for(const zz of [-6.15,-5.35])box(.14,1.18,.14,mats.wood,xx,.59,zz);
+  box(1.55,1.02,.12,mats.iron,0,2.02,-6.12);
+  box(1.38,.84,.035,new THREE.MeshStandardMaterial({color:0x152c35,emissive:0x0b2530,emissiveIntensity:.65,roughness:.3}),0,2.04,-6.045);
+  box(.18,.28,.18,mats.iron,0,1.52,-6.12);
+  box(.68,.07,.34,mats.iron,0,1.34,-5.35);
+  box(.13,.045,.18,mats.gold,.62,1.34,-5.34);
+  // Padded gaming chair with a tall back, central post and five-spoke base.
+  box(1.05,.18,.92,mats.cloth,0,.82,-3.9);
+  box(1.05,1.35,.2,mats.cloth,0,1.48,-3.38);
+  for(const xx of [-.58,.58])box(.12,.12,.72,mats.iron,xx,.95,-3.9);
+  cylinder(.09,.09,.62,mats.iron,0,.42,-3.9);
+  for(let i=0;i<5;i++){const a=i*Math.PI*2/5;const leg=box(.65,.08,.1,mats.iron,Math.cos(a)*.28,.12,-3.9+Math.sin(a)*.28);leg.rotation.y=-a;cylinder(.09,.09,.12,mats.iron,Math.cos(a)*.56,.08,-3.9+Math.sin(a)*.56,10)}
   // Wall-mounted shield and framed map
   cylinder(.48,.48,.12,mats.gold,0,3.45,-9.12,12).rotation.x=Math.PI/2;
   cylinder(.37,.37,.13,mats.iron,0,3.45,-9.2,12).rotation.x=Math.PI/2;
@@ -171,11 +185,15 @@ function shoot(){const origin=player.position.clone().add(new THREE.Vector3(0,1.
 function toastMsg(s){toast.textContent=s;clearTimeout(toastMsg.t);toastMsg.t=setTimeout(()=>toast.textContent='',2300)}
 function updateHud(){stats.textContent='KILLS '+kills+' · COINS '+coins}
 function startGame(){started=true;controls.classList.remove('hidden');actionBtn.textContent='LEAVE HOUSE';objective.textContent='Explore the refuge. Find the open doorway.';toastMsg('THE FIRE IS FADING…')}
+let seated=true;
+function setSeatedPose(){const rig=player.userData;rig.leftLeg.rotation.x=1.02;rig.rightLeg.rotation.x=1.02;rig.leftArm.rotation.x=1.02;rig.rightArm.rotation.x=1.02;}
+setSeatedPose();
 function movePerson(obj,dt){
   const forward=new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw));
   const right=new THREE.Vector3(Math.cos(yaw),0,Math.sin(yaw));
   const v=forward.clone().multiplyScalar(-moveY).add(right.multiplyScalar(moveX));
   const inputAmount=Math.min(1,v.length());
+  if(inputAmount>.08&&seated){seated=false;toastMsg('YOU GET UP FROM THE COMPUTER');}
   if(v.lengthSq()>1)v.normalize();
   const speed=outside?4.4:3.2;
   player.position.addScaledVector(v,speed*dt);
@@ -187,7 +205,8 @@ function movePerson(obj,dt){
   else{player.position.z=Math.min(5,player.position.z+0);if(player.position.z<-65)player.position.z=-65}
   // Alternating leg stride, opposite arm swing, and a subtle body bounce.
   const rig=player.userData;
-  if(inputAmount>.04){
+  if(seated){setSeatedPose();player.position.y=0;}
+  else if(inputAmount>.04){
     rig.walkPhase+=dt*(outside?10.5:8.5)*(.45+inputAmount*.55);
     const stride=Math.sin(rig.walkPhase)*.52*inputAmount;
     rig.leftLeg.rotation.x=stride;
@@ -218,9 +237,10 @@ function nearestRoomInteractable(){
 function updateRoomActionPrompt(){
   const item=nearestRoomInteractable();
   const nearDoor=player.position.distanceTo(new THREE.Vector3(0,0,-8.35))<2.15;
-  actionBtn.textContent=item?'USE '+item.name:(nearDoor?'LEAVE HOUSE':'GO TO DOOR');
+  actionBtn.textContent=seated?'GET UP':(item?'USE '+item.name:(nearDoor?'LEAVE HOUSE':'GO TO DOOR'));
 }
 actionBtn.addEventListener('click',()=>{if(!started)return;if(!outside){
+  if(seated){seated=false;toastMsg('READY WHEN YOU ARE');return;}
   const item=nearestRoomInteractable();
   if(item){toastMsg(item.message);return}
   if(player.position.distanceTo(new THREE.Vector3(0,0,-8.35))<2.15){enterOutside();return}
