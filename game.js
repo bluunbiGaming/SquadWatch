@@ -84,6 +84,8 @@ function makePerson(){
 const player=makePerson(0x293a42);player.position.set(0,0,2.7);
 let yaw=0,moveX=0,moveY=0,started=true,outside=false,attackHeld=false,coins=0,kills=0,health=100,lastShot=0,fireTime=0,gameTime=0;
 const enemies=[],projectiles=[];let doorTarget=new THREE.Vector3(0,0,-7.5);
+const roomInteractables=[];
+function addRoomInteractable(name,x,z,message,radius=2.15){roomInteractables.push({name,position:new THREE.Vector3(x,0,z),message,radius});}
 function clearWorld(){while(scene.children.length){const o=scene.children[scene.children.length-1];scene.remove(o)}}
 function buildHouse(){
   // stone chamber and flagstone floor
@@ -110,6 +112,38 @@ function buildHouse(){
   box(.2,2.4,.2,mats.wood,6.4,1.5,2);box(.2,2.4,.2,mats.wood,6.9,1.5,2);for(let i=0;i<3;i++){const blade=box(.07,1.8,.07,mats.iron,6.35+i*.3,1.7,2);blade.rotation.z=(i-1)*.18}
   // hanging lanterns
   for(const [lx,lz] of [[-1,-1],[3,4]]){cylinder(.025,.025,.7,mats.iron,lx,5.8,lz);const lamp=sphere(.12,new THREE.MeshStandardMaterial({color:0xffc46a,emissive:0xff9d34,emissiveIntensity:1.5}),lx,5.35,lz);const light=new THREE.PointLight(0xffbd68,1.3,6);light.position.set(lx,5.2,lz);scene.add(light)}
+  // Extra lived-in refuge furnishings: storage chest, writing desk, chair, rug and wall decor
+  const rug=new THREE.Mesh(new THREE.CircleGeometry(2.15,40),new THREE.MeshStandardMaterial({color:0x51402f,roughness:1}));
+  rug.rotation.x=-Math.PI/2;rug.position.set(0,.012,3.1);rug.receiveShadow=true;scene.add(rug);
+  box(2.1,.55,1.05,mats.wood,-2.8,.38,5.35);box(2.18,.16,1.12,mats.gold,-2.8,.73,5.35);
+  box(1.75,.12,.8,mats.wood,-2.8,.84,5.35);
+  // Chest bands and latch
+  for(const z of [4.83,5.85])box(1.9,.08,.09,mats.iron,-2.8,.48,z);
+  box(.16,.2,.08,mats.gold,-2.8,.55,4.78);
+  // Writing desk with open journal, candle and chair
+  box(2.15,.16,.9,mats.wood,-1.8,1.25,-1.1);
+  for(const xx of [-2.65,-.95])for(const zz of [-1.42,-.78])box(.13,1.22,.13,mats.wood,xx,.61,zz);
+  box(.7,.045,.48,mats.cloth,-1.65,1.36,-1.08);
+  box(.34,.055,.28,mats.gold,-1.65,1.4,-1.08);
+  cylinder(.035,.045,.24,mats.gold,-2.35,1.55,-1.1,8);
+  sphere(.07,mats.flame,-2.35,1.7,-1.1);
+  box(.65,.12,.65,mats.wood,-1.8,.68,.05);box(.65,.12,.65,mats.wood,-1.8,1.12,.05);
+  for(const xx of [-2.08,-1.52])box(.09,.75,.09,mats.wood,xx,.48,.05);
+  // Wall-mounted shield and framed map
+  cylinder(.48,.48,.12,mats.gold,0,3.45,-9.12,12).rotation.x=Math.PI/2;
+  cylinder(.37,.37,.13,mats.iron,0,3.45,-9.2,12).rotation.x=Math.PI/2;
+  box(1.15,.9,.12,mats.wood,2.05,3.45,-9.12);
+  box(.92,.67,.025,new THREE.MeshStandardMaterial({color:0x9b825b,roughness:1}),2.05,3.45,-9.2);
+  // A few books and bottles make the shelves feel occupied
+  for(let i=0;i<4;i++)box(.18,.42,.24,[mats.gold,mats.cloth,mats.enemy,mats.iron][i],-5.7+i*.32,3.62,2.5);
+  cylinder(.09,.12,.34,mats.gold,5.9,1.1,-2.2,8);
+  // Register nearby objects for physical walk-up interactions
+  roomInteractables.length=0;
+  addRoomInteractable('BED',4.5,5.8,'A quiet place to rest. Your journey continues when you are ready.');
+  addRoomInteractable('WRITING DESK',-1.8,-1.1,'A weathered journal and map. The road beyond the house is marked here.');
+  addRoomInteractable('STORAGE CHEST',-2.8,5.35,'Your storage chest is waiting for future equipment and collectibles.');
+  addRoomInteractable('FIREPLACE',-4.7,-3.7,'The fire keeps the old refuge warm.');
+  addRoomInteractable('WEAPON RACK',6.5,2,'Your weapon is ready. The ruins outside are waiting.');
   // room pillars
   for(const xx of [-6.8,6.8])for(const zz of [-7,7]){box(.6,6.1,.6,mats.darkStone,xx,3,zz);box(.9,.25,.9,mats.wood,xx,6.1,zz)}
 }
@@ -136,10 +170,26 @@ function enterOutside(){outside=true;scene.background=new THREE.Color(0x111820);
 function updateEnemies(dt){if(!outside)return;if(gameTime>4&&enemies.length<8&&Math.random()<dt*.35)spawnEnemy(kills%5===4);for(let i=enemies.length-1;i>=0;i--){const e=enemies[i],to=player.position.clone().sub(e.position);to.y=0;const dist=to.length();if(dist>1.45)e.position.addScaledVector(to.normalize(),e.userData.speed*dt);else{health-=dt*5;if(health<=0){health=100;kills=Math.max(0,kills-1);e.position.z-=5;toastMsg('YOU FALL BACK')}}e.lookAt(player.position.x,0,player.position.z);if(e.position.z>player.position.z+13){scene.remove(e);enemies.splice(i,1)}}}
 function updateShots(dt){for(let i=projectiles.length-1;i>=0;i--){const p=projectiles[i];p.mesh.position.addScaledVector(p.velocity,dt);p.life-=dt;let hit=false;for(let j=enemies.length-1;j>=0;j--){const e=enemies[j];if(p.mesh.position.distanceTo(e.position.clone().add(new THREE.Vector3(0,1,0)))<.85){e.userData.hp--;hit=true;if(e.userData.hp<=0){scene.remove(e);enemies.splice(j,1);kills++;coins+=10;updateHud()}break}}if(hit||p.life<=0){scene.remove(p.mesh);projectiles.splice(i,1)}}}
 let previous=performance.now();
-function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-previous)/1000,.04);previous=now;if(started){gameTime+=dt;movePerson(player,dt);updateEnemies(dt);updateShots(dt);if(outside&&attackHeld&&now-lastShot>650){shoot();lastShot=now}fireTime+=dt;fireLight.intensity=3.5+Math.sin(now*.012)*.45}
+function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-previous)/1000,.04);previous=now;if(started){gameTime+=dt;movePerson(player,dt);updateEnemies(dt);updateShots(dt);if(!outside)updateRoomActionPrompt();if(outside&&attackHeld&&now-lastShot>650){shoot();lastShot=now}fireTime+=dt;fireLight.intensity=3.5+Math.sin(now*.012)*.45}
   const camOffset=new THREE.Vector3(-Math.sin(yaw)*5,3.2,Math.cos(yaw)*5.5);const desired=player.position.clone().add(camOffset);camera.position.lerp(desired,.09);const look=player.position.clone().add(new THREE.Vector3(0,1.35,-Math.cos(yaw)*2));camera.lookAt(look);renderer.render(scene,camera)}
 buildHouse();controls.classList.remove('hidden');objective.textContent='Explore the refuge. Find the open doorway.';camera.position.set(0,3.0,8.2);camera.lookAt(0,1.2,1.2);
-actionBtn.addEventListener('click',()=>{if(!started)return;if(!outside){enterOutside()}else{toastMsg('FOLLOW THE ROAD INTO THE RUINS')}});attackBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();attackHeld=true;if(attackBtn.setPointerCapture)attackBtn.setPointerCapture(e.pointerId)});['pointerup','pointercancel','pointerleave','lostpointercapture'].forEach(ev=>attackBtn.addEventListener(ev,e=>{e.preventDefault();e.stopPropagation();attackHeld=false}));attackBtn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation()});
+function nearestRoomInteractable(){
+  if(outside)return null;
+  let nearest=null,best=Infinity;
+  for(const item of roomInteractables){const d=player.position.distanceTo(item.position);if(d<item.radius&&d<best){best=d;nearest=item}}
+  return nearest;
+}
+function updateRoomActionPrompt(){
+  const item=nearestRoomInteractable();
+  const nearDoor=player.position.distanceTo(new THREE.Vector3(0,0,-8.35))<2.15;
+  actionBtn.textContent=item?'USE '+item.name:(nearDoor?'LEAVE HOUSE':'GO TO DOOR');
+}
+actionBtn.addEventListener('click',()=>{if(!started)return;if(!outside){
+  const item=nearestRoomInteractable();
+  if(item){toastMsg(item.message);return}
+  if(player.position.distanceTo(new THREE.Vector3(0,0,-8.35))<2.15){enterOutside();return}
+  toastMsg('Walk up to the object to use it, or head to the doorway to leave.');
+}else{toastMsg('FOLLOW THE ROAD INTO THE RUINS')}});attackBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();attackHeld=true;if(attackBtn.setPointerCapture)attackBtn.setPointerCapture(e.pointerId)});['pointerup','pointercancel','pointerleave','lostpointercapture'].forEach(ev=>attackBtn.addEventListener(ev,e=>{e.preventDefault();e.stopPropagation();attackHeld=false}));attackBtn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation()});
 let stickPointer=null;function setStick(e){const r=stickArea.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=39,len=Math.hypot(dx,dy)||1;if(len>max){dx=dx/len*max;dy=dy/len*max}stick.style.transform='translate('+dx+'px,'+dy+'px)';moveX=dx/max;moveY=dy/max}
 stickArea.addEventListener('pointerdown',e=>{stickPointer=e.pointerId;stickArea.setPointerCapture(e.pointerId);setStick(e)});stickArea.addEventListener('pointermove',e=>{if(e.pointerId===stickPointer)setStick(e)});function resetStick(){stickPointer=null;moveX=0;moveY=0;stick.style.transform='translate(0,0)'}stickArea.addEventListener('pointerup',resetStick);stickArea.addEventListener('pointercancel',resetStick);
 let lastTouch=null;renderer.domElement.addEventListener('pointerdown',e=>{if(e.clientX>innerWidth*.35)lastTouch={x:e.clientX,y:e.clientY}});renderer.domElement.addEventListener('pointermove',e=>{if(lastTouch&&e.buttons){yaw+= (e.clientX-lastTouch.x)*.004;lastTouch={x:e.clientX,y:e.clientY}}});renderer.domElement.addEventListener('pointerup',()=>lastTouch=null);
