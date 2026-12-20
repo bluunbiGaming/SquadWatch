@@ -36,8 +36,8 @@ function makePerson(){
   part(new THREE.SphereGeometry(.09,10,8),skin,-.52,.49,-.02);
   part(new THREE.SphereGeometry(.09,10,8),skin,.52,.49,-.02);
   // Large yellow circular shirt emblem
-  part(new THREE.CylinderGeometry(.205,.205,.035,32),gold,0,1.17,-.302,Math.PI/2);
-  part(new THREE.CylinderGeometry(.155,.155,.04,32),mat(0xe8b71b,.65),0,1.17,-.329,Math.PI/2);
+  const emblemOuter=part(new THREE.CylinderGeometry(.205,.205,.035,32),gold,0,1.17,-.302);emblemOuter.rotation.x=Math.PI/2;
+  const emblemInner=part(new THREE.CylinderGeometry(.155,.155,.04,32),mat(0xe8b71b,.65),0,1.17,-.329);emblemInner.rotation.x=Math.PI/2;
   // Neck and head
   part(new THREE.CylinderGeometry(.105,.12,.19,12),skin,0,1.61,0);
   part(new THREE.SphereGeometry(.235,20,16),skin,0,1.88,-.015);
