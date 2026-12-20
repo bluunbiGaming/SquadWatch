@@ -88,7 +88,7 @@ function makePerson(){
   g.userData={mascot:true,leftLeg,rightLeg,leftArm,rightArm,walkPhase:0};
   scene.add(g);return g;
 }
-const player=makePerson(0x293a42);player.position.set(0,0,4.35);player.rotation.y=0;
+const player=makePerson(0x293a42);player.position.set(0,.12,4.45);player.rotation.y=0;
 let yaw=0,moveX=0,moveY=0,started=true,outside=false,attackHeld=false,coins=0,kills=0,health=100,lastShot=0,fireTime=0,gameTime=0;
 const enemies=[],projectiles=[];const monitorScreens=[];let moveSpeedMultiplier=1,cameraSensitivity=1,audioVolume=.65,audioContext=null;let doorTarget=new THREE.Vector3(0,0,-7.5);
 const roomInteractables=[];
@@ -194,7 +194,7 @@ function toastMsg(s){toast.textContent=s;clearTimeout(toastMsg.t);toastMsg.t=set
 function updateHud(){stats.textContent='KILLS '+kills+' · COINS '+coins}
 function startGame(){started=true;controls.classList.remove('hidden');actionBtn.textContent='LEAVE HOUSE';objective.textContent='Explore the refuge. Find the open doorway.';toastMsg('THE FIRE IS FADING…')}
 let seated=true;
-function setSeatedPose(){const rig=player.userData;rig.leftLeg.rotation.x=1.02;rig.rightLeg.rotation.x=1.02;rig.leftArm.rotation.x=1.02;rig.rightArm.rotation.x=1.02;}
+function setSeatedPose(){const rig=player.userData;rig.leftLeg.rotation.x=1.38;rig.rightLeg.rotation.x=1.38;rig.leftLeg.rotation.z=0;rig.rightLeg.rotation.z=0;rig.leftArm.rotation.x=1.18;rig.rightArm.rotation.x=1.18;rig.leftArm.rotation.z=0;rig.rightArm.rotation.z=0;}
 setSeatedPose();
 function movePerson(obj,dt){
   const forward=new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw));
@@ -218,7 +218,8 @@ function movePerson(obj,dt){
   const rig=player.userData;
   if(seated){
     setSeatedPose();
-    player.position.y=0;
+    // Lift the seated rig so the hips rest on the chair cushion instead of clipping through it.
+    player.position.y=.12;
   }else if(inputAmount>.04){
     // Walking stride with opposing arms and a little body bounce.
     rig.walkPhase+=dt*(outside?10.5:8.5)*(.45+inputAmount*.55);
