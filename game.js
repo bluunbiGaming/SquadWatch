@@ -137,6 +137,7 @@ function buildHouse(){
   box(.65,.12,.65,mats.wood,-1.8,.68,.05);box(.65,.12,.65,mats.wood,-1.8,1.12,.05);
   for(const xx of [-2.08,-1.52])box(.09,.75,.09,mats.wood,xx,.48,.05);
   // Luxury workstation: polished black marble/glass top, champagne-gold trim and sculpted metal supports.
+  const workstationStart=scene.children.length;
   const deskTop=new THREE.MeshStandardMaterial({color:0x111820,metalness:.72,roughness:.2});
   const deskGold=new THREE.MeshStandardMaterial({color:0xc5a46a,metalness:.88,roughness:.22});
   const deskEdge=new THREE.MeshStandardMaterial({color:0x252d35,metalness:.82,roughness:.24});
@@ -219,6 +220,17 @@ function buildHouse(){
   // A few bundled power/network leads are clipped neatly along the back of the desk.
   addCable([[-2.25,1.13,2.78],[-1.2,1.12,2.92],[0,1.12,2.94],[1.2,1.12,2.92],[2.25,1.13,2.78]],cableAccent,.018);
 
+  // Rotate the entire workstation assembly as one unit so the monitor faces point toward the doorway.
+  const workstationParts=scene.children.splice(workstationStart);
+  const workstationRig=new THREE.Group();
+  workstationRig.position.set(0,0,2.15);
+  scene.add(workstationRig);
+  workstationParts.forEach(part=>{
+    scene.remove(part);
+    part.position.sub(workstationRig.position);
+    workstationRig.add(part);
+  });
+  workstationRig.rotation.y=Math.PI;
   // Padded gaming chair is a single pivoting rig. It turns with the seated player
   // so the seat, backrest, armrests and base stay aligned under the character.
   const chairRig=new THREE.Group();chairRig.position.set(0,0,4.45);scene.add(chairRig);
