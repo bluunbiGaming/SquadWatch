@@ -187,12 +187,16 @@ function buildHouse(){
   }
   box(.68,.07,.34,mats.iron,0,1.34,2.6);
   box(.13,.045,.18,mats.gold,.62,1.34,2.59);
-  // Padded gaming chair with a tall back, central post and five-spoke base.
-  box(1.05,.18,.92,mats.cloth,0,.82,4.45);
-  box(1.05,1.35,.2,mats.cloth,0,1.48,4.97);
-  for(const xx of [-.58,.58])box(.12,.12,.72,mats.iron,xx,.95,4.45);
-  cylinder(.09,.09,.62,mats.iron,0,.42,4.45);
-  for(let i=0;i<5;i++){const a=i*Math.PI*2/5;const leg=box(.65,.08,.1,mats.iron,Math.cos(a)*.28,.12,4.45+Math.sin(a)*.28);leg.rotation.y=-a;cylinder(.09,.09,.12,mats.iron,Math.cos(a)*.56,.08,4.45+Math.sin(a)*.56,10)}
+  // Padded gaming chair is a single pivoting rig. It turns with the seated player
+  // so the seat, backrest, armrests and base stay aligned under the character.
+  const chairRig=new THREE.Group();chairRig.position.set(0,0,4.45);scene.add(chairRig);
+  const chairPart=(w,h,d,mat,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;chairRig.add(m);return m};
+  const chairCylinder=(rt,rb,h,mat,x,y,z,seg=12)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),mat);m.position.set(x,y,z);m.castShadow=true;chairRig.add(m);return m};
+  chairPart(1.05,.18,.92,mats.cloth,0,.82,0);
+  chairPart(1.05,1.35,.2,mats.cloth,0,1.48,.52);
+  for(const xx of [-.58,.58])chairPart(.12,.12,.72,mats.iron,xx,.95,0);
+  chairCylinder(.09,.09,.62,mats.iron,0,.42,0);
+  for(let i=0;i<5;i++){const a=i*Math.PI*2/5;const leg=chairPart(.65,.08,.1,mats.iron,Math.cos(a)*.28,.12,Math.sin(a)*.28);leg.rotation.y=-a;chairCylinder(.09,.09,.12,mats.iron,Math.cos(a)*.56,.08,Math.sin(a)*.56,10)}
   // Wall-mounted shield and framed map
   cylinder(.48,.48,.12,mats.gold,0,3.45,-9.12,12).rotation.x=Math.PI/2;
   cylinder(.37,.37,.13,mats.iron,0,3.45,-9.2,12).rotation.x=Math.PI/2;
@@ -248,6 +252,8 @@ function movePerson(obj,dt){
   const angleDiff=Math.atan2(Math.sin(yaw-player.rotation.y),Math.cos(yaw-player.rotation.y));
   const turnAmount=Math.min(1,Math.abs(angleDiff)*2.2);
   player.rotation.y+=angleDiff*Math.min(1,dt*24);
+  // Keep the seat and its base directly aligned with the seated character's turn.
+  if(seated&&!outside)chairRig.rotation.y=player.rotation.y;
   player.position.x=THREE.MathUtils.clamp(player.position.x,-5.3,5.3);
   if(!outside){player.position.z=THREE.MathUtils.clamp(player.position.z,-7.2,7.2)}
   else{player.position.z=Math.min(5,player.position.z+0);if(player.position.z<-65)player.position.z=-65}
