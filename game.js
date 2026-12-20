@@ -17,7 +17,7 @@ function sphere(r,mat,x,y,z){const m=new THREE.Mesh(new THREE.SphereGeometry(r,1
 function makePerson(color=0x293b43){const g=new THREE.Group();const tunic=new THREE.MeshStandardMaterial({color,roughness:1});const body=new THREE.Mesh(new THREE.CapsuleGeometry(.28,.55,4,8),tunic);body.position.y=1.05;body.castShadow=true;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.19,12,10),mats.skin);head.position.y=1.65;head.castShadow=true;g.add(head);const hood=new THREE.Mesh(new THREE.SphereGeometry(.205,12,8,0,Math.PI*2,0,Math.PI*.55),mats.iron);hood.position.y=1.72;g.add(hood);const legs=new THREE.Mesh(new THREE.BoxGeometry(.38,.55,.3),mats.iron);legs.position.y=.38;legs.castShadow=true;g.add(legs);const sword=new THREE.Mesh(new THREE.BoxGeometry(.07,.8,.09),mats.gold);sword.position.set(.4,1.05,.12);sword.rotation.z=-.25;g.add(sword);scene.add(g);return g}
 const player=makePerson(0x293a42);player.position.set(0,0,2.7);
 const followers=[makePerson(0x465044),makePerson(0x3b4149)];followers[0].position.set(-1.1,0,3.9);followers[1].position.set(1.1,0,4.1);
-let yaw=0,moveX=0,moveY=0,started=false,outside=false,attackHeld=false,coins=0,kills=0,health=100,lastShot=0,fireTime=0,gameTime=0;
+let yaw=0,moveX=0,moveY=0,started=true,outside=false,attackHeld=false,coins=0,kills=0,health=100,lastShot=0,fireTime=0,gameTime=0;
 const enemies=[],projectiles=[];let doorTarget=new THREE.Vector3(0,0,-7.5);
 function clearWorld(){while(scene.children.length){const o=scene.children[scene.children.length-1];scene.remove(o)}}
 function buildHouse(){
@@ -74,8 +74,7 @@ function updateShots(dt){for(let i=projectiles.length-1;i>=0;i--){const p=projec
 let previous=performance.now();
 function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-previous)/1000,.04);previous=now;if(started){gameTime+=dt;movePerson(player,dt);updateFollowers(dt);updateEnemies(dt);updateShots(dt);if(outside&&attackHeld&&now-lastShot>650){shoot();lastShot=now}fireTime+=dt;fireLight.intensity=3.5+Math.sin(now*.012)*.45}
   const camOffset=new THREE.Vector3(Math.sin(yaw)*5,3.2,Math.cos(yaw)*5.5);const desired=player.position.clone().add(camOffset);camera.position.lerp(desired,.09);const look=player.position.clone().add(new THREE.Vector3(0,1.35,-Math.cos(yaw)*2));camera.lookAt(look);renderer.render(scene,camera)}
-buildHouse();camera.position.set(0,3.2,8.5);camera.lookAt(0,1,-3);
-startBtn.addEventListener('click',startGame);
+buildHouse();controls.classList.remove('hidden');objective.textContent='Explore the refuge. Find the open doorway.';camera.position.set(0,3.2,8.5);camera.lookAt(0,1,-3);
 actionBtn.addEventListener('click',()=>{if(!started)return;if(!outside){enterOutside()}else{toastMsg('FOLLOW THE ROAD INTO THE RUINS')}});attackBtn.addEventListener('pointerdown',()=>attackHeld=true);['pointerup','pointercancel','pointerleave'].forEach(ev=>attackBtn.addEventListener(ev,()=>attackHeld=false));
 let stickPointer=null;function setStick(e){const r=stickArea.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=39,len=Math.hypot(dx,dy)||1;if(len>max){dx=dx/len*max;dy=dy/len*max}stick.style.transform='translate('+dx+'px,'+dy+'px)';moveX=dx/max;moveY=dy/max}
 stickArea.addEventListener('pointerdown',e=>{stickPointer=e.pointerId;stickArea.setPointerCapture(e.pointerId);setStick(e)});stickArea.addEventListener('pointermove',e=>{if(e.pointerId===stickPointer)setStick(e)});function resetStick(){stickPointer=null;moveX=0;moveY=0;stick.style.transform='translate(0,0)'}stickArea.addEventListener('pointerup',resetStick);stickArea.addEventListener('pointercancel',resetStick);
