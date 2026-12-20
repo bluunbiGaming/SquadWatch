@@ -136,9 +136,22 @@ function buildHouse(){
   sphere(.07,mats.flame,-2.35,1.7,-1.1);
   box(.65,.12,.65,mats.wood,-1.8,.68,.05);box(.65,.12,.65,mats.wood,-1.8,1.12,.05);
   for(const xx of [-2.08,-1.52])box(.09,.75,.09,mats.wood,xx,.48,.05);
-  // Premium wide gaming desk and three oversized always-on displays.
-  box(4.65,.2,1.3,mats.wood,0,1.22,2.15);
-  for(const xx of [-2.05,2.05])for(const zz of [1.68,2.62])box(.16,1.18,.16,mats.wood,xx,.59,zz);
+  // Luxury workstation: polished black marble/glass top, champagne-gold trim and sculpted metal supports.
+  const deskTop=new THREE.MeshStandardMaterial({color:0x111820,metalness:.72,roughness:.2});
+  const deskGold=new THREE.MeshStandardMaterial({color:0xc5a46a,metalness:.88,roughness:.22});
+  const deskEdge=new THREE.MeshStandardMaterial({color:0x252d35,metalness:.82,roughness:.24});
+  box(4.75,.22,1.38,deskTop,0,1.22,2.15);
+  // Fine gold perimeter accents give the desktop a premium finished edge.
+  box(4.72,.035,.035,deskGold,0,1.105,1.47);
+  box(4.72,.035,.035,deskGold,0,1.105,2.83);
+  for(const xx of [-2.28,2.28])box(.035,.035,1.32,deskGold,xx,1.105,2.15);
+  // Two dark architectural pedestal legs with narrow gold detailing.
+  for(const xx of [-1.92,1.92]){
+    box(.22,1.08,.92,deskEdge,xx,.54,2.15);
+    box(.035,.94,.035,deskGold,xx-.13,.54,1.68);
+    box(.035,.94,.035,deskGold,xx+.13,.54,1.68);
+    box(.52,.08,1.02,deskGold,xx,.08,2.15);
+  }
   const monitorLabels=['SHOP','MY UNIVERSE','SETTINGS'];
   const monitorDetails=[
     ['BUY OUTFITS','Browse clothes, shoes, gear','and future room upgrades.','Spend coins on new items.'],
