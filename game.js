@@ -136,14 +136,14 @@ function buildHouse(){
   sphere(.07,mats.flame,-2.35,1.7,-1.1);
   box(.65,.12,.65,mats.wood,-1.8,.68,.05);box(.65,.12,.65,mats.wood,-1.8,1.12,.05);
   for(const xx of [-2.08,-1.52])box(.09,.75,.09,mats.wood,xx,.48,.05);
-  // Main entrance: a gaming station and chair where the mascot begins seated.
-  box(3.2,.18,1.15,mats.wood,0,1.22,7.0);
-  for(const xx of [-1.35,1.35])for(const zz of [6.6,7.4])box(.14,1.18,.14,mats.wood,xx,.59,zz);
-  box(.98,1.02,.12,mats.iron,-1.05,2.02,7.32);box(.98,1.02,.12,mats.iron,0,2.02,7.32);box(.98,1.02,.12,mats.iron,1.05,2.02,7.32);
-  for(const mx of [-1.05,0,1.05])box(.86,.84,.035,new THREE.MeshStandardMaterial({color:0x152c35,emissive:0x0b2530,emissiveIntensity:.65,roughness:.3}),mx,2.04,7.245);
-  for(const mx of [-1.05,0,1.05])box(.18,.28,.18,mats.iron,mx,1.52,7.32);
-  box(.68,.07,.34,mats.iron,0,1.34,6.55);
-  box(.13,.045,.18,mats.gold,.62,1.34,6.54);
+  // Main gaming station sits directly in front of the seated mascot.
+  box(3.2,.18,1.15,mats.wood,0,1.22,2.15);
+  for(const xx of [-1.35,1.35])for(const zz of [1.75,2.55])box(.14,1.18,.14,mats.wood,xx,.59,zz);
+  box(.98,1.02,.12,mats.iron,-1.05,2.02,1.82);box(.98,1.02,.12,mats.iron,0,2.02,1.82);box(.98,1.02,.12,mats.iron,1.05,2.02,1.82);
+  for(const mx of [-1.05,0,1.05])box(.86,.84,.035,new THREE.MeshStandardMaterial({color:0x152c35,emissive:0x0b2530,emissiveIntensity:.65,roughness:.3}),mx,2.04,1.755);
+  for(const mx of [-1.05,0,1.05])box(.18,.28,.18,mats.iron,mx,1.52,1.82);
+  box(.68,.07,.34,mats.iron,0,1.34,2.6);
+  box(.13,.045,.18,mats.gold,.62,1.34,2.59);
   // Padded gaming chair with a tall back, central post and five-spoke base.
   box(1.05,.18,.92,mats.cloth,0,.82,4.45);
   box(1.05,1.35,.2,mats.cloth,0,1.48,4.97);
@@ -249,7 +249,12 @@ function updateEnemies(dt){if(!outside)return;if(gameTime>4&&enemies.length<8&&M
 function updateShots(dt){for(let i=projectiles.length-1;i>=0;i--){const p=projectiles[i];p.mesh.position.addScaledVector(p.velocity,dt);p.life-=dt;let hit=false;for(let j=enemies.length-1;j>=0;j--){const e=enemies[j];if(p.mesh.position.distanceTo(e.position.clone().add(new THREE.Vector3(0,1,0)))<.85){e.userData.hp--;hit=true;if(e.userData.hp<=0){scene.remove(e);enemies.splice(j,1);kills++;coins+=10;updateHud()}break}}if(hit||p.life<=0){scene.remove(p.mesh);projectiles.splice(i,1)}}}
 let previous=performance.now();
 function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-previous)/1000,.04);previous=now;if(started){gameTime+=dt;movePerson(player,dt);updateEnemies(dt);updateShots(dt);if(!outside)updateRoomActionPrompt();if(outside&&attackHeld&&now-lastShot>650){shoot();lastShot=now}fireTime+=dt;fireLight.intensity=3.5+Math.sin(now*.012)*.45}
-  const camOffset=new THREE.Vector3(-Math.sin(yaw)*5,3.2,Math.cos(yaw)*5.5);const desired=player.position.clone().add(camOffset);camera.position.lerp(desired,.09);const look=player.position.clone().add(new THREE.Vector3(0,1.35,-Math.cos(yaw)*2));camera.lookAt(look);renderer.render(scene,camera)}
+  const camOffset=new THREE.Vector3(-Math.sin(yaw)*5,3.2,Math.cos(yaw)*5.5);const desired=player.position.clone().add(camOffset);
+  // Keep the indoor follow camera inside the room instead of letting it pass through walls.
+  if(!outside){desired.x=THREE.MathUtils.clamp(desired.x,-5.85,5.85);desired.z=THREE.MathUtils.clamp(desired.z,-7.85,7.85);}
+  camera.position.lerp(desired,.14);
+  if(!outside){camera.position.x=THREE.MathUtils.clamp(camera.position.x,-5.85,5.85);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-7.85,7.85);}
+  const look=player.position.clone().add(new THREE.Vector3(0,1.35,-Math.cos(yaw)*2));camera.lookAt(look);renderer.render(scene,camera)}
 buildHouse();controls.classList.remove('hidden');objective.textContent='Explore the refuge. Find the open doorway.';camera.position.set(0,3.0,8.2);camera.lookAt(0,1.2,1.2);
 function nearestRoomInteractable(){
   if(outside)return null;
