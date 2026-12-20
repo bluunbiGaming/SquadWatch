@@ -90,7 +90,7 @@ function makePerson(){
 }
 const player=makePerson(0x293a42);player.position.set(0,0,4.35);player.rotation.y=0;
 let yaw=0,moveX=0,moveY=0,started=true,outside=false,attackHeld=false,coins=0,kills=0,health=100,lastShot=0,fireTime=0,gameTime=0;
-const enemies=[],projectiles=[];let doorTarget=new THREE.Vector3(0,0,-7.5);
+const enemies=[],projectiles=[];const monitorScreens=[];let moveSpeedMultiplier=1,cameraSensitivity=1,audioVolume=.65,audioContext=null;let doorTarget=new THREE.Vector3(0,0,-7.5);
 const roomInteractables=[];
 function addRoomInteractable(name,x,z,message,radius=2.15){roomInteractables.push({name,position:new THREE.Vector3(x,0,z),message,radius});}
 function clearWorld(){while(scene.children.length){const o=scene.children[scene.children.length-1];scene.remove(o)}}
@@ -140,7 +140,14 @@ function buildHouse(){
   box(3.2,.18,1.15,mats.wood,0,1.22,2.15);
   for(const xx of [-1.35,1.35])for(const zz of [1.75,2.55])box(.14,1.18,.14,mats.wood,xx,.59,zz);
   box(.98,1.02,.12,mats.iron,-1.05,2.02,1.82);box(.98,1.02,.12,mats.iron,0,2.02,1.82);box(.98,1.02,.12,mats.iron,1.05,2.02,1.82);
-  for(const mx of [-1.05,0,1.05])box(.86,.84,.035,new THREE.MeshStandardMaterial({color:0x152c35,emissive:0x0b2530,emissiveIntensity:.65,roughness:.3}),mx,2.04,1.755);
+  const monitorLabels=['SHOP','MY UNIVERSE','SETTINGS'];
+  for(let i=0;i<3;i++){
+    const mx=[-1.05,0,1.05][i];
+    const screen=box(.86,.84,.035,new THREE.MeshStandardMaterial({color:[0x183844,0x203b35,0x343746][i],emissive:[0x0c2630,0x102c22,0x202333][i],emissiveIntensity:.85,roughness:.3}),mx,2.04,1.755);
+    screen.userData.monitorIndex=i;monitorScreens.push(screen);
+    // Small luminous title strip makes each workstation display recognizable.
+    box(.42,.035,.012,new THREE.MeshBasicMaterial({color:[0x5fc7d8,0x77d6a0,0xa9a9ff][i]}),mx,2.31,1.731,false);
+  }
   for(const mx of [-1.05,0,1.05])box(.18,.28,.18,mats.iron,mx,1.52,1.82);
   box(.68,.07,.34,mats.iron,0,1.34,2.6);
   box(.13,.045,.18,mats.gold,.62,1.34,2.59);
@@ -197,7 +204,7 @@ function movePerson(obj,dt){
   const v=seated?new THREE.Vector3():forward.clone().multiplyScalar(-moveY).add(right.multiplyScalar(moveX));
   const inputAmount=seated?0:Math.min(1,v.length());
   if(v.lengthSq()>1)v.normalize();
-  const speed=outside?4.4:3.2;
+  const speed=(outside?4.4:3.2)*moveSpeedMultiplier;
   if(!seated)player.position.addScaledVector(v,speed*dt);
   // The full character tracks camera yaw continuously, including while standing still.
   const angleDiff=Math.atan2(Math.sin(yaw-player.rotation.y),Math.cos(yaw-player.rotation.y));
@@ -260,7 +267,63 @@ function movePerson(obj,dt){
 function enterOutside(){outside=true;scene.background=new THREE.Color(0xf0a06f);scene.fog=new THREE.Fog(0xd58b69,28,100);buildOutside();player.position.set(0,0,-1);yaw=0;actionBtn.textContent='EXPLORE';objective.textContent='The ruined road stretches into the dark. Stay alert.';toastMsg('YOU HAVE LEFT THE FORGOTTEN HOUSE')}
 function updateEnemies(dt){if(!outside)return;if(gameTime>4&&enemies.length<8&&Math.random()<dt*.35)spawnEnemy(kills%5===4);for(let i=enemies.length-1;i>=0;i--){const e=enemies[i],to=player.position.clone().sub(e.position);to.y=0;const dist=to.length();if(dist>1.45)e.position.addScaledVector(to.normalize(),e.userData.speed*dt);else{health-=dt*5;if(health<=0){health=100;kills=Math.max(0,kills-1);e.position.z-=5;toastMsg('YOU FALL BACK')}}e.lookAt(player.position.x,0,player.position.z);if(e.position.z>player.position.z+13){scene.remove(e);enemies.splice(i,1)}}}
 function updateShots(dt){for(let i=projectiles.length-1;i>=0;i--){const p=projectiles[i];p.mesh.position.addScaledVector(p.velocity,dt);p.life-=dt;let hit=false;for(let j=enemies.length-1;j>=0;j--){const e=enemies[j];if(p.mesh.position.distanceTo(e.position.clone().add(new THREE.Vector3(0,1,0)))<.85){e.userData.hp--;hit=true;if(e.userData.hp<=0){scene.remove(e);enemies.splice(j,1);kills++;coins+=10;updateHud()}break}}if(hit||p.life<=0){scene.remove(p.mesh);projectiles.splice(i,1)}}}
-let previous=performance.now();
+
+/* Interactive desktop interface for the three in-world monitors. */
+const desktop=document.createElement('div');
+desktop.id='desktopUI';
+desktop.innerHTML=`
+<style>
+#desktopUI{position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(4,8,12,.78);font-family:Arial,sans-serif;color:#eef4f6;touch-action:pan-y}
+#desktopUI.open{display:flex}
+#desktopPanel{width:min(560px,94vw);max-height:84vh;overflow:auto;background:linear-gradient(145deg,#18252d,#0b1218);border:1px solid #66808b;border-radius:14px;box-shadow:0 20px 70px #000c;padding:20px;text-align:left}
+#desktopTop{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ffffff24;padding-bottom:12px}
+#desktopTop h2{font-size:19px;letter-spacing:2px;margin:0;color:#d5e9ed}
+#desktopClose{background:#344751;color:white;border:1px solid #8299a2;border-radius:8px;padding:9px 13px;font-weight:bold}
+#desktopTabs{display:flex;gap:7px;margin:14px 0;flex-wrap:wrap}
+#desktopTabs button,.desktopAction{background:#243943;border:1px solid #52707b;color:#e6f2f4;border-radius:8px;padding:10px 12px;font-weight:bold}
+#desktopTabs button.active{background:#416a72;border-color:#9bc4c9}
+#desktopContent{font-size:14px;line-height:1.5;color:#d1dcdf}
+.desktopCard{background:#ffffff0b;border:1px solid #ffffff20;border-radius:10px;padding:13px;margin:10px 0}
+.desktopRow{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.desktopRow strong{color:#fff}
+#desktopContent input[type=range]{width:100%;accent-color:#78bdc4}
+#desktopContent label{display:block;margin:14px 0 5px;color:#e3eef0}
+.desktopAction:disabled{opacity:.4}
+.desktopHint{font-size:11px;color:#9fb4bb;margin-top:12px}
+</style>
+<div id="desktopPanel">
+ <div id="desktopTop"><h2 id="desktopTitle">SQUADWATCH DESKTOP</h2><button id="desktopClose">CLOSE ✕</button></div>
+ <div id="desktopTabs"><button data-tab="0">SHOP</button><button data-tab="1">MY UNIVERSE</button><button data-tab="2">SETTINGS</button></div>
+ <div id="desktopContent"></div>
+</div>`;
+document.getElementById('gameRoot').appendChild(desktop);
+const desktopContent=desktop.querySelector('#desktopContent');
+let desktopTab=0;
+const ownedItems=[];
+function playUiTone(freq=520){
+  if(audioVolume<=0)return;
+  try{audioContext=audioContext||new (window.AudioContext||window.webkitAudioContext)();if(audioContext.state==='suspended')audioContext.resume();const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.frequency.value=freq;gain.gain.setValueAtTime(.045*audioVolume,audioContext.currentTime);gain.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+.12);osc.connect(gain);gain.connect(audioContext.destination);osc.start();osc.stop(audioContext.currentTime+.13)}catch(_){}
+}
+function showDesktop(tab){
+  desktopTab=tab;desktop.classList.add('open');desktop.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',Number(b.dataset.tab)===tab));
+  const names=['SHOP','MY UNIVERSE','SETTINGS'];desktop.querySelector('#desktopTitle').textContent='SQUADWATCH / '+names[tab];
+  if(tab===0){
+    const items=[['Field Jacket',35,'A rugged outfit for the road.'],['Explorer Boots',25,'Built for long journeys.'],['Silver Emblem',50,'A new look for your gear.']];
+    desktopContent.innerHTML='<div class="desktopRow"><strong>FIELD SHOP</strong><span>COINS: '+coins+'</span></div>'+items.map((it,i)=>'<div class="desktopCard"><div class="desktopRow"><div><strong>'+it[0]+'</strong><div>'+it[2]+'</div></div><button class="desktopAction" data-buy="'+i+'" '+(ownedItems.includes(it[0])?'disabled':'')+'>'+(ownedItems.includes(it[0])?'OWNED':'BUY · '+it[1]+' COINS')+'</button></div></div>').join('')+'<div class="desktopHint">Items bought here are added to your collection. More stock will arrive as the world expands.</div>';
+    desktopContent.querySelectorAll('[data-buy]').forEach(btn=>btn.addEventListener('click',()=>{const it=items[Number(btn.dataset.buy)];if(coins<it[1]){toastMsg('NOT ENOUGH COINS');playUiTone(180);return}coins-=it[1];ownedItems.push(it[0]);updateHud();playUiTone(720);showDesktop(0)}));
+  }else if(tab===1){
+    desktopContent.innerHTML='<div class="desktopCard"><strong>MY UNIVERSE</strong><p>Your personal space between adventures.</p><div class="desktopRow"><span>Enemies defeated</span><strong>'+kills+'</strong></div><div class="desktopRow"><span>Coins collected</span><strong>'+coins+'</strong></div><div class="desktopRow"><span>Collection items</span><strong>'+ownedItems.length+'</strong></div></div><div class="desktopCard"><strong>YOUR COLLECTION</strong><p>'+(ownedItems.length?ownedItems.join(' · '):'Your collection is empty. Visit the Shop to get started.')+'</p></div><div class="desktopCard"><strong>HOME BASE</strong><p>Your refuge is your starting point. Explore outside to discover more of your universe.</p></div>';
+  }else{
+    desktopContent.innerHTML='<div class="desktopCard"><strong>CONTROLS</strong><p>Move with the left joystick. Drag the open game view to rotate the camera. On a computer, use WASD or the arrow keys. Hold ATTACK to fight.</p><label for="sensitivityRange">Camera sensitivity <strong id="sensitivityValue">'+Math.round(cameraSensitivity*100)+'%</strong></label><input id="sensitivityRange" type="range" min="40" max="180" value="'+Math.round(cameraSensitivity*100)+'"></div><div class="desktopCard"><strong>AUDIO</strong><label for="audioRange">Interface sound volume <strong id="audioValue">'+Math.round(audioVolume*100)+'%</strong></label><input id="audioRange" type="range" min="0" max="100" value="'+Math.round(audioVolume*100)+'"><p class="desktopHint">Controls the desktop interface sounds. Game music and environmental audio can be added separately.</p></div><div class="desktopCard"><strong>MOVEMENT</strong><label for="speedRange">Movement speed <strong id="speedValue">'+moveSpeedMultiplier.toFixed(1)+'×</strong></label><input id="speedRange" type="range" min="50" max="180" value="'+Math.round(moveSpeedMultiplier*100)+'"></div>';
+    const sensitivity=desktopContent.querySelector('#sensitivityRange'),audio=desktopContent.querySelector('#audioRange'),speed=desktopContent.querySelector('#speedRange');
+    sensitivity.addEventListener('input',()=>{cameraSensitivity=Number(sensitivity.value)/100;desktopContent.querySelector('#sensitivityValue').textContent=sensitivity.value+'%'});
+    audio.addEventListener('input',()=>{audioVolume=Number(audio.value)/100;desktopContent.querySelector('#audioValue').textContent=audio.value+'%'});
+    speed.addEventListener('input',()=>{moveSpeedMultiplier=Number(speed.value)/100;desktopContent.querySelector('#speedValue').textContent=moveSpeedMultiplier.toFixed(1)+'×'});
+  }
+}
+desktop.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{playUiTone();showDesktop(Number(b.dataset.tab))}));
+desktop.querySelector('#desktopClose').addEventListener('click',()=>{desktop.classList.remove('open');playUiTone(420)});
+\nlet previous=performance.now();
 function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-previous)/1000,.04);previous=now;if(started){gameTime+=dt;movePerson(player,dt);updateEnemies(dt);updateShots(dt);if(!outside)updateRoomActionPrompt();if(outside&&attackHeld&&now-lastShot>650){shoot();lastShot=now}fireTime+=dt;fireLight.intensity=3.5+Math.sin(now*.012)*.45}
   const camOffset=new THREE.Vector3(-Math.sin(yaw)*5,3.2,Math.cos(yaw)*5.5);const desired=player.position.clone().add(camOffset);
   // Keep the indoor follow camera inside the room instead of letting it pass through walls.
@@ -289,6 +352,17 @@ actionBtn.addEventListener('click',()=>{if(!started)return;if(!outside){
 }else{toastMsg('FOLLOW THE ROAD INTO THE RUINS')}});attackBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();attackHeld=true;if(attackBtn.setPointerCapture)attackBtn.setPointerCapture(e.pointerId)});['pointerup','pointercancel','pointerleave','lostpointercapture'].forEach(ev=>attackBtn.addEventListener(ev,e=>{e.preventDefault();e.stopPropagation();attackHeld=false}));attackBtn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation()});
 let stickPointer=null;function setStick(e){const r=stickArea.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=39,len=Math.hypot(dx,dy)||1;if(len>max){dx=dx/len*max;dy=dy/len*max}stick.style.transform='translate('+dx+'px,'+dy+'px)';moveX=dx/max;moveY=dy/max}
 stickArea.addEventListener('pointerdown',e=>{stickPointer=e.pointerId;stickArea.setPointerCapture(e.pointerId);setStick(e)});stickArea.addEventListener('pointermove',e=>{if(e.pointerId===stickPointer)setStick(e)});function resetStick(){stickPointer=null;moveX=0;moveY=0;stick.style.transform='translate(0,0)'}stickArea.addEventListener('pointerup',resetStick);stickArea.addEventListener('pointercancel',resetStick);
+// Tap one of the three visible monitor displays while seated to open its desktop app.
+const monitorRaycaster=new THREE.Raycaster(),monitorPointer=new THREE.Vector2();
+let monitorDown=null;
+renderer.domElement.addEventListener('pointerdown',e=>{if(seated&&!outside&&e.target===renderer.domElement)monitorDown={x:e.clientX,y:e.clientY}});
+renderer.domElement.addEventListener('pointerup',e=>{
+  if(!monitorDown)return;const dx=e.clientX-monitorDown.x,dy=e.clientY-monitorDown.y;monitorDown=null;
+  if(Math.hypot(dx,dy)>9||!seated||outside||desktop.classList.contains('open'))return;
+  const rect=renderer.domElement.getBoundingClientRect();monitorPointer.x=((e.clientX-rect.left)/rect.width)*2-1;monitorPointer.y=-((e.clientY-rect.top)/rect.height)*2+1;
+  monitorRaycaster.setFromCamera(monitorPointer,camera);const hit=monitorRaycaster.intersectObjects(monitorScreens,false)[0];
+  if(hit){playUiTone();showDesktop(hit.object.userData.monitorIndex)}
+});
 // Camera dragging is tracked independently from the attack and movement controls.
 let cameraPointer=null,lastTouch=null;
 renderer.domElement.addEventListener('pointerdown',e=>{
@@ -301,7 +375,7 @@ renderer.domElement.addEventListener('pointerdown',e=>{
 renderer.domElement.addEventListener('pointermove',e=>{
   if(cameraPointer!==e.pointerId||!lastTouch)return;
   const dx=e.clientX-lastTouch.x;
-  yaw=THREE.MathUtils.euclideanModulo(yaw+dx*.004+Math.PI,Math.PI*2)-Math.PI;
+  yaw=THREE.MathUtils.euclideanModulo(yaw+dx*.004*cameraSensitivity+Math.PI,Math.PI*2)-Math.PI;
   lastTouch={x:e.clientX,y:e.clientY};
   e.preventDefault();
 });
