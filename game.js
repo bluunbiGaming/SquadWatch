@@ -101,6 +101,7 @@ const roomInteractables=[];
 const dayCycleWindows=[];let dayClockHours=8,lastDisplayedMinute=-1;
 let bikeUnlockSign=null,bikeUnlockTexture=null,bikeUnlockCtx=null;
 const restFurniture=[];
+let transporterPulseLight=null,transporterPulseMaterials=[];
 function addRoomInteractable(name,x,z,message,radius=2.15,station=null){roomInteractables.push({name,position:new THREE.Vector3(x,0,z),message,radius,station});}
 function registerRestFurniture(name,kind,position,rotation=0){
   restFurniture.push({name,kind,position:new THREE.Vector3(position.x,0,position.z),rotation,radius:2.25});
@@ -238,6 +239,15 @@ function buildHouse(){
     const supportLight=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,1.72,10),transporterGlow);supportLight.position.set(side*.82,1.34,0);transporterRig.add(supportLight);
   }
   const podTop=new THREE.Mesh(new THREE.SphereGeometry(.24,20,12),transporterGlow);podTop.position.set(0,2.72,0);transporterRig.add(podTop);
+  // Suspended cyan halo and focused downlight illuminate the transporter pad.
+  const overheadRig=new THREE.Group();overheadRig.position.set(0,6.65,-.65);scene.add(overheadRig);
+  const overheadMetal=new THREE.MeshStandardMaterial({color:0x17232d,metalness:.9,roughness:.2}),overheadGlow=new THREE.MeshStandardMaterial({color:0x62eaff,emissive:0x16b9df,emissiveIntensity:2.1,metalness:.35,roughness:.18});
+  const overheadHaloOuter=new THREE.Mesh(new THREE.TorusGeometry(1.72,.075,12,72),overheadMetal);overheadHaloOuter.rotation.x=Math.PI/2;overheadRig.add(overheadHaloOuter);
+  const overheadHaloInner=new THREE.Mesh(new THREE.TorusGeometry(1.48,.035,8,72),overheadGlow);overheadHaloInner.rotation.x=Math.PI/2;overheadRig.add(overheadHaloInner);
+  for(let i=0;i<8;i++){const a=i*Math.PI/4,emitter=new THREE.Mesh(new THREE.BoxGeometry(.34,.055,.12),overheadGlow);emitter.position.set(Math.cos(a)*1.58,0,Math.sin(a)*1.58);emitter.rotation.y=-a;overheadRig.add(emitter)}
+  const downBeam=new THREE.Mesh(new THREE.CylinderGeometry(.42,1.42,4.9,32,1,true),new THREE.MeshBasicMaterial({color:0x42dfff,transparent:true,opacity:.075,side:THREE.DoubleSide,depthWrite:false}));downBeam.position.y=-2.5;overheadRig.add(downBeam);
+  transporterPulseLight=new THREE.SpotLight(0x63eaff,5.2,11,Math.PI/5,.55,1.25);transporterPulseLight.position.set(0,6.25,-.65);transporterPulseLight.target.position.set(0,.1,-.65);scene.add(transporterPulseLight,transporterPulseLight.target);
+  const transporterFloorGlow=new THREE.PointLight(0x35dfff,1.8,5.5);transporterFloorGlow.position.set(0,.55,-.65);scene.add(transporterFloorGlow);transporterPulseMaterials=[overheadGlow,transporterGlow];
   const podSignCanvas=document.createElement('canvas');podSignCanvas.width=768;podSignCanvas.height=144;const podSignCtx=podSignCanvas.getContext('2d');podSignCtx.fillStyle='#07131e';podSignCtx.fillRect(0,0,768,144);podSignCtx.strokeStyle='#55e9ff';podSignCtx.lineWidth=8;podSignCtx.strokeRect(6,6,756,132);podSignCtx.fillStyle='#ffffff';podSignCtx.font='bold 50px Arial';podSignCtx.textAlign='center';podSignCtx.textBaseline='middle';podSignCtx.fillText('SECTOR TRANSPORT',384,74);
   const podSign=new THREE.Mesh(new THREE.PlaneGeometry(2.5,.48),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(podSignCanvas),toneMapped:false,side:THREE.DoubleSide}));podSign.position.set(0,3.02,.08);transporterRig.add(podSign);
   addRoomInteractable('SECTOR TRANSPORTER',0,-.65,'Travel between worlds and locations across the sectors.',2.6,'transporter');
@@ -253,16 +263,20 @@ function buildHouse(){
     workstationRig.add(part);
   });
   workstationRig.rotation.y=Math.PI;
-  // Padded gaming chair is a single pivoting rig. It turns with the seated player
-  // so the seat, backrest, armrests and base stay aligned under the character.
+  // Matrix-inspired black leather operator chair with sculpted segmented padding and red piping.
   const chairRig=new THREE.Group();chairRig.position.set(0,0,4.45);scene.add(chairRig);registerRestFurniture('Computer Chair','chair',chairRig.position);
-  const chairPart=(w,h,d,mat,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;chairRig.add(m);return m};
-  const chairCylinder=(rt,rb,h,mat,x,y,z,seg=12)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),mat);m.position.set(x,y,z);m.castShadow=true;chairRig.add(m);return m};
-  chairPart(1.05,.18,.92,mats.cloth,0,.82,0);
-  chairPart(1.05,1.35,.2,mats.cloth,0,1.48,.52);
-  for(const xx of [-.58,.58])chairPart(.12,.12,.72,mats.iron,xx,.95,0);
-  chairCylinder(.09,.09,.62,mats.iron,0,.42,0);
-  for(let i=0;i<5;i++){const a=i*Math.PI*2/5;const leg=chairPart(.65,.08,.1,mats.iron,Math.cos(a)*.28,.12,Math.sin(a)*.28);leg.rotation.y=-a;chairCylinder(.09,.09,.12,mats.iron,Math.cos(a)*.56,.08,Math.sin(a)*.56,10)}
+  const chairLeather=new THREE.MeshStandardMaterial({color:0x080b10,roughness:.28,metalness:.12}),chairCushion=new THREE.MeshStandardMaterial({color:0x171d25,roughness:.42,metalness:.08}),chairRed=new THREE.MeshStandardMaterial({color:0x8d1827,emissive:0x26030a,emissiveIntensity:.38,roughness:.3,metalness:.35}),chairChrome=new THREE.MeshStandardMaterial({color:0x87949d,metalness:.9,roughness:.2});
+  const chairPart=(w,h,d,mat,x,y,z,rx=0,ry=0,rz=0)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=true;m.receiveShadow=true;chairRig.add(m);return m};
+  const chairCylinder=(rt,rb,h,mat,x,y,z,seg=16)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),mat);m.position.set(x,y,z);m.castShadow=true;chairRig.add(m);return m};
+  chairPart(1.18,.22,1.02,chairLeather,0,.82,0);chairPart(1.02,.17,.82,chairCushion,0,.96,-.015);
+  chairPart(1.2,1.62,.24,chairLeather,0,1.68,.48,-.08);chairPart(.88,1.38,.13,chairCushion,0,1.69,.335,-.08);
+  for(const xx of [-.49,.49]){chairPart(.2,1.28,.25,chairLeather,xx,1.68,.46,-.08,0,xx<0?-.08:.08);chairPart(.055,1.18,.035,chairRed,xx*1.08,1.68,.315,-.08)}
+  for(let i=0;i<5;i++){const yy=1.18+i*.205;chairPart(.76,.105,.075,i%2?chairLeather:chairCushion,0,yy,.245-i*.014,-.08);chairPart(.56,.026,.022,chairRed,0,yy-.064,.205-i*.014,-.08)}
+  chairPart(.68,.34,.2,chairCushion,0,2.48,.39,-.08);chairPart(.54,.035,.025,chairRed,0,2.47,.275,-.08);
+  for(const xx of [-.69,.69]){chairPart(.22,.12,.72,chairLeather,xx,1.19,.02);chairPart(.12,.48,.14,chairChrome,xx,1.0,.06,0,0,xx<0?-.12:.12);chairPart(.16,.07,.58,chairRed,xx,1.255,.02)}
+  chairCylinder(.11,.16,.58,chairChrome,0,.43,0);chairCylinder(.2,.13,.13,chairLeather,0,.13,0);
+  for(let i=0;i<5;i++){const a=i*Math.PI*2/5;chairPart(.78,.085,.14,chairChrome,Math.cos(a)*.34,.105,Math.sin(a)*.34,0,-a);chairCylinder(.105,.105,.13,chairLeather,Math.cos(a)*.68,.08,Math.sin(a)*.68,12)}
+  const chairUnderglow=new THREE.PointLight(0xb51d38,.65,2.8);chairUnderglow.position.set(0,.48,0);chairRig.add(chairUnderglow);
   // Wall-mounted shield remains; loose decorative wood, books and floor clutter removed.
   cylinder(.48,.48,.12,mats.gold,0,3.45,-9.12,12).rotation.x=Math.PI/2;
   cylinder(.37,.37,.13,mats.iron,0,3.45,-9.2,12).rotation.x=Math.PI/2;
@@ -1165,7 +1179,7 @@ function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-prev
   dayClockHours=(dayClockHours+dt/60)%24;const hour=dayClockHours;const daylight=THREE.MathUtils.clamp((Math.sin((hour-6)*Math.PI/12)+.12)/1.12,0,1);moon.intensity=.22+daylight*1.8;scene.children.forEach(o=>{if(o.isHemisphereLight)o.intensity=.35+daylight*1.35});
   const hh=Math.floor(hour),mm=Math.floor((hour-hh)*60),minuteKey=hh*60+mm,clockText=(hh%12||12).toString().padStart(2,'0')+':'+mm.toString().padStart(2,'0')+(hh<12?' AM':' PM');
   for(const w of dayCycleWindows){if(minuteKey!==lastDisplayedMinute){w.clockCtx.clearRect(0,0,512,128);w.clockCtx.fillStyle='#07131e';w.clockCtx.fillRect(0,0,512,128);w.clockCtx.fillStyle='#f4f8ff';w.clockCtx.font='bold 58px Arial';w.clockCtx.textAlign='center';w.clockCtx.textBaseline='middle';w.clockCtx.fillText(clockText,256,64);w.clockTexture.needsUpdate=true}}lastDisplayedMinute=minuteKey;
-  if(reloadUntil&&now>=reloadUntil){ammo=maxAmmo;reloadUntil=0;toastMsg('AMMO RELOADED');updateHud()}if(started){gameTime+=dt;if(cityWorldMode)updateEarthCity(dt);if(jumpingToMission){const t=Math.min(1,(now-jumpStartedAt)/1550);player.position.x=jumpOrigin.x;player.position.z=jumpOrigin.z-5.2*t;player.position.y=Math.sin(Math.PI*t)*5.8;if(t>=1)launchMissionWorld()}else{movePerson(player,dt);if(!outside&&!seated&&!layingDown&&player.position.z<=-17.15)enterOutside();else if(skyBaseMode&&!jumpingToMission&&player.position.z>-16.85)returnToHomeBase()}updateEnemies(dt);updateShots(dt);if(cityWorldMode)updateCityActionPrompt();else if(!outside)updateRoomActionPrompt();else if(skyBaseMode)updateSkyActionPrompt();if(missionActive&&attackHeld&&now-lastShot>650){shoot();lastShot=now}if(Math.floor(now/250)!==Math.floor((now-dt*1000)/250))updateHud();fireTime+=dt;fireLight.intensity=3.5+Math.sin(now*.012)*.45}
+  if(reloadUntil&&now>=reloadUntil){ammo=maxAmmo;reloadUntil=0;toastMsg('AMMO RELOADED');updateHud()}if(transporterPulseLight){const pulse=1+Math.sin(now*.0024)*.16;transporterPulseLight.intensity=5.2*pulse;transporterPulseMaterials.forEach(mat=>mat.emissiveIntensity=1.75+Math.sin(now*.0024)*.42)}if(started){gameTime+=dt;if(cityWorldMode)updateEarthCity(dt);if(jumpingToMission){const t=Math.min(1,(now-jumpStartedAt)/1550);player.position.x=jumpOrigin.x;player.position.z=jumpOrigin.z-5.2*t;player.position.y=Math.sin(Math.PI*t)*5.8;if(t>=1)launchMissionWorld()}else{movePerson(player,dt);if(!outside&&!seated&&!layingDown&&player.position.z<=-17.15)enterOutside();else if(skyBaseMode&&!jumpingToMission&&player.position.z>-16.85)returnToHomeBase()}updateEnemies(dt);updateShots(dt);if(cityWorldMode)updateCityActionPrompt();else if(!outside)updateRoomActionPrompt();else if(skyBaseMode)updateSkyActionPrompt();if(missionActive&&attackHeld&&now-lastShot>650){shoot();lastShot=now}if(Math.floor(now/250)!==Math.floor((now-dt*1000)/250))updateHud();fireTime+=dt;fireLight.intensity=3.5+Math.sin(now*.012)*.45}
   const camOffset=new THREE.Vector3(Math.sin(yaw)*5,3.2,Math.cos(yaw)*5.5);const desired=player.position.clone().add(camOffset);
   // Keep the indoor follow camera inside the room instead of letting it pass through walls.
   if(!outside){desired.x=THREE.MathUtils.clamp(desired.x,-15.25,15.25);desired.z=THREE.MathUtils.clamp(desired.z,-17.25,17.25);}else if(skyBaseMode){desired.x=THREE.MathUtils.clamp(desired.x,-11,11);desired.z=THREE.MathUtils.clamp(desired.z,-29,-6);}
