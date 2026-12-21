@@ -119,8 +119,8 @@ function buildHouse(){
   for(const side of [-1,1])box(.5,9,36,mats.stone,side*16,4.25,0);
 
   // back wall and heavy rafters
-  box(32,9,.5,mats.darkStone,0,4.25,18);box(32,.45,36,mats.wood,0,8.6,0);
-  for(let i=-8;i<=8;i++){const beam=box(.32,.38,36,mats.wood,i*1.8,8.2,0);beam.rotation.z=i*.015}
+  box(32,9,.5,mats.darkStone,0,4.25,18);box(32,.45,36,mats.darkStone,0,8.6,0);
+  for(let i=-8;i<=8;i++){const beam=box(.32,.38,36,mats.darkStone,i*1.8,8.2,0);beam.rotation.z=i*.015}
   // Front wall: exactly two large windows, one on each side of the Explore World door.
   const frontGlass=new THREE.MeshPhysicalMaterial({color:0xdaf2fa,metalness:.05,roughness:.1,transmission:.28,transparent:true,opacity:.42,depthWrite:false,side:THREE.DoubleSide});
   const frontFrame=new THREE.MeshStandardMaterial({color:0xc5a46a,metalness:.88,roughness:.2});
@@ -226,14 +226,9 @@ function buildHouse(){
   for(const xx of [-.58,.58])chairPart(.12,.12,.72,mats.iron,xx,.95,0);
   chairCylinder(.09,.09,.62,mats.iron,0,.42,0);
   for(let i=0;i<5;i++){const a=i*Math.PI*2/5;const leg=chairPart(.65,.08,.1,mats.iron,Math.cos(a)*.28,.12,Math.sin(a)*.28);leg.rotation.y=-a;chairCylinder(.09,.09,.12,mats.iron,Math.cos(a)*.56,.08,Math.sin(a)*.56,10)}
-  // Wall-mounted shield and framed map
+  // Wall-mounted shield remains; loose decorative wood, books and floor clutter removed.
   cylinder(.48,.48,.12,mats.gold,0,3.45,-9.12,12).rotation.x=Math.PI/2;
   cylinder(.37,.37,.13,mats.iron,0,3.45,-9.2,12).rotation.x=Math.PI/2;
-  box(1.15,.9,.12,mats.wood,2.05,3.45,-9.12);
-  box(.92,.67,.025,new THREE.MeshStandardMaterial({color:0x9b825b,roughness:1}),2.05,3.45,-9.2);
-  // A few books and bottles make the shelves feel occupied
-  for(let i=0;i<4;i++)box(.18,.42,.24,[mats.gold,mats.cloth,mats.enemy,mats.iron][i],-5.7+i*.32,3.62,2.5);
-  cylinder(.09,.12,.34,mats.gold,5.9,1.1,-2.2,8);
   // Register nearby objects for physical walk-up interactions
   roomInteractables.length=0;
   // Four physical homebase stations: each has a distinct silhouette, lit console and walk-up interaction.
@@ -466,7 +461,7 @@ function buildHouse(){
   const cribGlow=new THREE.PointLight(0x65d9e8,1.1,7);cribGlow.position.set(0,2.5,.5);cribStation.add(cribGlow);
   // This station is intentionally a visual placeholder; room-customization purchases and mechanics come later.
   // room pillars
-  for(const xx of [-15.5,15.5])for(const zz of [-17.5,17.5]){box(.6,8.1,.6,mats.darkStone,xx,4,zz);box(.9,.25,.9,mats.wood,xx,8.1,zz)}
+  for(const xx of [-15.5,15.5])for(const zz of [-17.5,17.5]){box(.6,8.1,.6,mats.darkStone,xx,4,zz);box(.9,.25,.9,mats.darkStone,xx,8.1,zz)}
   homeBaseObjects=scene.children.slice(homeStart);
 }
 function buildSkyBalcony(){
