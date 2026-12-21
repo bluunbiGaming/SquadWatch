@@ -96,7 +96,7 @@ The source includes player level and XP progression, HUD updates, money and RAM 
 
 ## 4. Worlds and transporter
 
-The transporter opens the world selector in `index.html`. The selector currently contains these destinations:
+The transporter is positioned in the open floor aisle on the door-facing side of the computer desk, between the desk and the room door. Its portal pod, overhead halo, and lights are moved together. When the player walks within interaction range, the on-screen action button appears with the label **TRAVEL TO OTHER WORLDS**; pressing it opens the world selector in `index.html`. The selector currently contains these destinations:
 
 1. **Earth City District** — existing city destination.
 2. **Mars — Red Dunes** — red rocky desert / mining-outpost style combat environment.
