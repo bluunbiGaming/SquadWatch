@@ -100,7 +100,7 @@ const enemies=[],projectiles=[];const monitorScreens=[];let moveSpeedMultiplier=
 const roomInteractables=[];
 const dayCycleWindows=[];let dayClockHours=8,lastDisplayedMinute=-1;
 let bikeUnlockSign=null,bikeUnlockTexture=null,bikeUnlockCtx=null;
-const restFurniture=[];
+const restFurniture=[];let chairRig=null;
 function addRoomInteractable(name,x,z,message,radius=2.15,station=null){roomInteractables.push({name,position:new THREE.Vector3(x,0,z),message,radius,station});}
 function registerRestFurniture(name,kind,position,rotation=0){
   restFurniture.push({name,kind,position:new THREE.Vector3(position.x,0,position.z),rotation,radius:2.25});
@@ -288,7 +288,7 @@ function buildHouse(){
 
   // Padded gaming chair is a single pivoting rig. It turns with the seated player
   // so the seat, backrest, armrests and base stay aligned under the character.
-  const chairRig=new THREE.Group();chairRig.position.set(0,0,4.45);scene.add(chairRig);registerRestFurniture('Computer Chair','chair',chairRig.position);
+  chairRig=new THREE.Group();chairRig.position.set(0,0,4.45);scene.add(chairRig);registerRestFurniture('Computer Chair','chair',chairRig.position);
   const chairPart=(w,h,d,mat,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;chairRig.add(m);return m};
   const chairCylinder=(rt,rb,h,mat,x,y,z,seg=12)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),mat);m.position.set(x,y,z);m.castShadow=true;chairRig.add(m);return m};
   chairPart(1.05,.18,.92,mats.cloth,0,.82,0);
@@ -296,6 +296,25 @@ function buildHouse(){
   for(const xx of [-.58,.58])chairPart(.12,.12,.72,mats.iron,xx,.95,0);
   chairCylinder(.09,.09,.62,mats.iron,0,.42,0);
   for(let i=0;i<5;i++){const a=i*Math.PI*2/5;const leg=chairPart(.65,.08,.1,mats.iron,Math.cos(a)*.28,.12,Math.sin(a)*.28);leg.rotation.y=-a;chairCylinder(.09,.09,.12,mats.iron,Math.cos(a)*.56,.08,Math.sin(a)*.56,10)}
+  // Modern bedroom bed restored as the player's new starting landmark.
+  const bedRig=new THREE.Group();bedRig.position.set(-11.25,0,7.4);scene.add(bedRig);
+  registerRestFurniture('Bedroom Bed','bed',bedRig.position);
+  restFurniture[restFurniture.length-1].radius=3.15;
+  const bedFrameMat=new THREE.MeshStandardMaterial({color:0x202a34,metalness:.78,roughness:.28});
+  const bedTrimMat=new THREE.MeshStandardMaterial({color:0xc5a46a,metalness:.88,roughness:.2});
+  const bedMattressMat=new THREE.MeshStandardMaterial({color:0xe9edf2,roughness:.88});
+  const bedCoverMat=new THREE.MeshStandardMaterial({color:0x263d56,roughness:.82});
+  const bedPillowMat=new THREE.MeshStandardMaterial({color:0xf7f8fa,roughness:.9});
+  const bedPart=(w,h,d,mat,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;bedRig.add(m);return m};
+  bedPart(3.9,.34,5.05,bedFrameMat,0,.35,0);
+  bedPart(3.72,.38,4.82,bedMattressMat,0,.69,0);
+  bedPart(3.58,.15,2.75,bedCoverMat,0,.91,-.72);
+  bedPart(3.92,1.5,.22,bedFrameMat,0,1.05,2.48);
+  bedPart(3.98,.08,.27,bedTrimMat,0,1.82,2.48);
+  bedPart(1.25,.2,.72,bedPillowMat,-.92,.94,1.72);
+  bedPart(1.25,.2,.72,bedPillowMat,.92,.94,1.72);
+  for(const x of [-1.72,1.72])for(const z of [-2.18,2.18])bedPart(.2,.48,.2,bedFrameMat,x,.24,z);
+  bedPart(3.65,.055,.055,bedTrimMat,0,.5,-2.48);
   // Wall-mounted shield remains; loose decorative wood, books and floor clutter removed.
   cylinder(.48,.48,.12,mats.gold,0,3.45,-9.12,12).rotation.x=Math.PI/2;
   cylinder(.37,.37,.13,mats.iron,0,3.45,-9.2,12).rotation.x=Math.PI/2;
@@ -624,28 +643,27 @@ function updateHud(){
 let seated=true,layingDown=false,restingFurniture=null;
 function startGame(){
   if(started)return;
-  const startButton=document.getElementById('startGameButton');
   try{
     if(!worldBuilt){buildHouse();worldBuilt=true;}
+    // Spawn standing beside the restored bedroom bed, facing into the room.
+    player.position.set(-8.6,.12,7.4);
+    yaw=0;player.rotation.set(0,0,0);
     player.visible=true;
-    seated=true;layingDown=false;
-    restingFurniture=restFurniture.find(item=>item.name==='Computer Chair')||null;
-    setSeatedPose();
+    seated=false;layingDown=false;restingFurniture=null;
     started=true;
     gameRoot.classList.add('started');
     gameRoot.classList.remove('prestart','mission-hud');
-    document.getElementById('startScreen').classList.add('hidden');
     controls.classList.remove('hidden');
-    getUpBtn.style.display='inline-block';
-    actionBtn.style.display='none';
-    objective.textContent='Your sky home is your world. Decorate, upgrade, collect, and build your life here.';
-    if(startButton)startButton.disabled=true;
+    getUpBtn.style.display='none';
+    actionBtn.style.display='inline-block';
+    objective.textContent='Welcome home. You are standing beside your bed. Explore your sky home.';
+    updateRoomActionPrompt();
     toastMsg('WELCOME HOME TO BLUUNBI ROOM');
   }catch(error){
     console.error('BLUUNBI ROOM failed to start:',error);
-    if(startButton){startButton.disabled=false;startButton.textContent='TRY AGAIN';}
-    const title=document.querySelector('#startScreen .startTitle');
-    if(title)title.textContent='ROOM LOADING ERROR: '+(error&&error.message?error.message:'unknown error');
+    const message=error&&error.message?error.message:String(error);
+    objective.textContent='ROOM LOADING ERROR: '+message;
+    toastMsg('ROOM LOADING ERROR: '+message);
   }
 }
 let skyBaseMode=false,missionActive=false,jumpingToMission=false,jumpStartedAt=0,jumpOrigin=null;
@@ -671,6 +689,7 @@ function movePerson(obj,dt){
     const bodyRadius=.42;
     const solidFurniture=[
       {minX:-2.58,maxX:2.58,minZ:1.25,maxZ:3.08},
+      {minX:-13.2,maxX:-9.3,minZ:4.85,maxZ:9.95},
       {minX:-5.35,maxX:-3.95,minZ:-4.48,maxZ:-3.02},
       {minX:-2.25,maxX:-.85,minZ:-4.48,maxZ:-3.02},
       {minX:.85,maxX:2.25,minZ:-4.48,maxZ:-3.02},
@@ -1040,6 +1059,8 @@ updateHud();requestAnimationFrame(animate);
 gameRoot.classList.remove('prestart');
 controls.classList.remove('hidden');
 objective.textContent='';
-camera.position.set(0,3.0,8.2);
-camera.lookAt(0,1.2,1.2);
+const startScreen=document.getElementById('startScreen');
+if(startScreen)startScreen.remove();
+camera.position.set(-8.6,3.32,12.9);
+camera.lookAt(-8.6,1.35,5.4);
 startGame();
