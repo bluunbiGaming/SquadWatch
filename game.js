@@ -5,6 +5,8 @@ const controls=document.getElementById('controls'),gameRoot=document.getElementB
 const cameraStickArea=document.getElementById('cameraStickArea'),cameraStick=document.getElementById('cameraStick');
 const actionBtn=document.getElementById('action'),getUpBtn=document.getElementById('getUp'),attackBtn=document.getElementById('attack'),stickArea=document.getElementById('stickArea'),stick=document.getElementById('stick'),toast=document.getElementById('toast');
 const phoneButton=document.getElementById('phoneButton'),phonePanel=document.getElementById('phonePanel');
+const worldSelector=document.getElementById('worldSelector');
+let sfxStepTimer=0,npcMemories={};try{npcMemories=JSON.parse(localStorage.getItem('bluunbi_npc_memories')||'{}')||{}}catch(_){npcMemories={}}
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x83bfe4);scene.fog=new THREE.Fog(0x83bfe4,38,125);
 const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,150);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
@@ -417,6 +419,8 @@ function buildHouse(){
   cylinder(.37,.37,.13,mats.iron,0,3.45,-9.2,12).rotation.x=Math.PI/2;
   // Register nearby objects for physical walk-up interactions
   roomInteractables.length=0;
+  // Re-register the transporter after clearing the room interaction list.
+  addRoomInteractable('SECTOR TRANSPORTER',0,-1.55,'Step onto the pad to choose a world.',2.5,'transporter');
   // Four physical homebase stations: each has a distinct silhouette, lit console and walk-up interaction.
   const stationMetal=new THREE.MeshStandardMaterial({color:0x202b35,metalness:.78,roughness:.28});
   const stationTrim=new THREE.MeshStandardMaterial({color:0xb99a61,metalness:.82,roughness:.24});
@@ -829,10 +833,10 @@ function buildSkyBalcony(){
   const edgeGlow=new THREE.Mesh(new THREE.BoxGeometry(10,.035,.12),new THREE.MeshBasicMaterial({color:0x7de7ff}));edgeGlow.position.set(0,.18,-30.72);scene.add(edgeGlow);
   const beacon=new THREE.PointLight(0x8be8ff,1.8,18);beacon.position.set(0,2,-27);scene.add(beacon);
 }
-let cityWorldMode=false,cityWorldRoot=null,cityCars=[],cityPedestrians=[],cityReturnPoint=new THREE.Vector3(9.2,0,3.5);
+let cityWorldMode=false,cityWorldRoot=null,cityCars=[],cityPedestrians=[],cityStreetLights=[],cityReturnPoint=new THREE.Vector3(9.2,0,3.5);
 let houseDog=null,houseDogWaypoints=[],houseDogWaypoint=0,houseDogClock=0;
 function buildEarthCity(){
-  cityWorldRoot=new THREE.Group();scene.add(cityWorldRoot);cityCars=[];cityPedestrians=[];
+  cityWorldRoot=new THREE.Group();scene.add(cityWorldRoot);cityCars=[];cityPedestrians=[];cityStreetLights=[];
   const mat=(color,roughness=.85,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
   const asphalt=mat(0x303943,.96),sidewalk=mat(0x9ca6ad,.92),curb=mat(0xd5d9dc,.85),buildingA=mat(0x8a929b),buildingB=mat(0xc1b5a4),buildingC=mat(0x667985),glass=mat(0x31556a,.22,.25),line=mat(0xe8e5d9),grass=mat(0x52734c),lampMetal=mat(0x29343b,.45,.7);
   const addBox=(w,h,d,material,x,y,z,parent=cityWorldRoot)=>{const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh};
@@ -855,7 +859,7 @@ function buildEarthCity(){
       if(i%4===0){
         const pole=addBox(.12,5,.12,lampMetal,side*6.1,2.5,z-3);
         addBox(.95,.12,.14,lampMetal,side*6.48,4.9,z-3);
-        const bulb=new THREE.PointLight(0xffe4ad,.55,9);bulb.position.set(side*6.8,4.6,z-3);cityWorldRoot.add(bulb);
+        const bulb=new THREE.PointLight(0xffe4ad,.55,9);bulb.position.set(side*6.8,4.6,z-3);cityWorldRoot.add(bulb);cityStreetLights.push(bulb);
       }
     }
   }
@@ -879,6 +883,7 @@ function buildEarthCity(){
     const npc=makePerson([0x34495e,0x8b4b3d,0x42634b,0x6a6388,0x9a7a45][i%5]);
     scene.remove(npc);cityWorldRoot.add(npc);npc.scale.setScalar(.82);
     npc.position.set(i%2===0?-8.5:8.5,.12,-5-Math.floor(i/2)*13);
+    npc.userData.npcId='earth-city-resident-'+(i+1);npc.userData.npcName=['Maya','Jordan','Alex','Sam','Riley','Casey','Taylor','Morgan','Avery','Drew'][i];npc.userData.scheduleOffset=i%3;
     npc.userData.cityDirection=i%3===0?-1:1;npc.userData.citySpeed=.65+(i%4)*.12;cityPedestrians.push(npc);
   }
   // A clearly marked return transporter keeps the city connected to the home base.
@@ -895,18 +900,18 @@ function enterEarthCity(){
   buildEarthCity();player.position.set(9.2,.12,9.5);yaw=0;player.rotation.y=0;
   actionBtn.style.display='inline-block';actionBtn.textContent='EXPLORE CITY';getUpBtn.style.display='none';
   objective.textContent='EARTH · CITY STREET  |  Walk the sidewalks, watch the traffic and explore the neighborhood.';
-  toastMsg('ARRIVED ON EARTH · CITY DISTRICT');
+  toastMsg('ARRIVED ON EARTH · CITY DISTRICT');playSfx('travel');
 }
 function returnFromEarthCity(){
   if(!cityWorldMode)return;
-  if(cityWorldRoot)scene.remove(cityWorldRoot);cityWorldRoot=null;cityCars=[];cityPedestrians=[];
+  if(cityWorldRoot)scene.remove(cityWorldRoot);cityWorldRoot=null;cityCars=[];cityPedestrians=[];cityStreetLights=[];
   cityWorldMode=false;outside=false;skyBaseMode=false;missionActive=false;
   controls.classList.remove('outside-mode','sky-mode');gameRoot.classList.remove('mission-hud');
-  scene.background=new THREE.Color(0x9bb9ca);scene.fog=null;
+  scene.background=new THREE.Color(0x83bfe4);scene.fog=new THREE.Fog(0x83bfe4,38,125);
   player.position.set(0,0,-15.2);yaw=0;player.rotation.y=0;
   actionBtn.style.display='inline-block';actionBtn.textContent='USE SECTOR TRANSPORTER';
   updateHud();updateRoomActionPrompt();objective.textContent='HOME BASE · Welcome back. Your transporter is ready for another destination.';
-  toastMsg('RETURNED TO HOME BASE');
+  toastMsg('RETURNED TO HOME BASE');playSfx('travel');
 }
 function updateHouseDog(dt){
   if(!houseDog)return;
@@ -930,14 +935,17 @@ function updateHouseDog(dt){
 }
 function updateEarthCity(dt){
   if(!cityWorldMode)return;
-  for(const car of cityCars){car.position.z+=car.userData.speed*dt;if(car.userData.speed<0&&car.position.z<-132)car.position.z=12;if(car.userData.speed>0&&car.position.z>14)car.position.z=-132;}
-  for(const npc of cityPedestrians){npc.position.z+=npc.userData.cityDirection*npc.userData.citySpeed*dt;if(npc.position.z<-132){npc.position.z=10;npc.userData.cityDirection=1}else if(npc.position.z>12){npc.position.z=-132;npc.userData.cityDirection=-1}npc.rotation.y=npc.userData.cityDirection<0?Math.PI:0;npc.userData.walkPhase=(npc.userData.walkPhase||0)+dt*5;npc.userData.leftLeg.rotation.x=Math.sin(npc.userData.walkPhase)*.38;npc.userData.rightLeg.rotation.x=-Math.sin(npc.userData.walkPhase)*.38;npc.userData.leftArm.rotation.x=-Math.sin(npc.userData.walkPhase)*.22;npc.userData.rightArm.rotation.x=Math.sin(npc.userData.walkPhase)*.22;}
+  const hour=dayClockHours,night=hour<6.5||hour>=19.5,commute=hour>=7&&hour<10,evening=hour>=16&&hour<19;
+  const dayColor=new THREE.Color(0x9bb9ca),nightColor=new THREE.Color(0x18283c),blend=night?1:THREE.MathUtils.clamp((hour-17)/2.5,0,1)+THREE.MathUtils.clamp((6.5-hour)/2,0,1);
+  scene.background=dayColor.clone().lerp(nightColor,Math.min(1,blend));if(scene.fog)scene.fog.color.copy(scene.background);cityStreetLights.forEach(light=>light.intensity=night?1.65:.12);
+  for(const car of cityCars){const trafficFactor=commute||evening?1.22:hour>=11&&hour<15?.82:1;car.position.z+=car.userData.speed*trafficFactor*dt;if(car.userData.speed<0&&car.position.z<-132)car.position.z=12;if(car.userData.speed>0&&car.position.z>14)car.position.z=-132;}
+  for(const npc of cityPedestrians){const offset=npc.userData.scheduleOffset||0,workHours=hour>=8+offset&&hour<17+offset,eveningWalk=hour>=17&&hour<21,active=workHours||eveningWalk||hour>=7&&hour<8;const pace=commute?1.25:evening?1.12:night?.28:1;npc.userData.citySpeed=(.55+offset*.1)*pace;if(active){npc.position.z+=npc.userData.cityDirection*npc.userData.citySpeed*dt;if(npc.position.z<-132){npc.position.z=10;npc.userData.cityDirection=1}else if(npc.position.z>12){npc.position.z=-132;npc.userData.cityDirection=-1}}npc.rotation.y=npc.userData.cityDirection>0?Math.PI:0;npc.userData.walkPhase=(npc.userData.walkPhase||0)+dt*(active?5:1.2);const stride=active?Math.sin(npc.userData.walkPhase)*.38:0;npc.userData.leftLeg.rotation.x=stride;npc.userData.rightLeg.rotation.x=-stride;npc.userData.leftArm.rotation.x=-stride*.58;npc.userData.rightArm.rotation.x=stride*.58;}
 }
 function updateCityActionPrompt(){
   if(!cityWorldMode)return;
-  const nearReturn=player.position.distanceTo(cityReturnPoint)<3.2;
-  actionBtn.textContent=nearReturn?'RETURN TO HOME BASE':'EXPLORE CITY';
-  objective.textContent=nearReturn?'HOME BASE TRANSPORTER · Step onto the pad and return home.':'EARTH · CITY STREET  |  Cars are driving and pedestrians are walking along the sidewalks.';
+  const nearReturn=player.position.distanceTo(cityReturnPoint)<3.2,npc=nearestCityNpc();
+  actionBtn.textContent=nearReturn?'RETURN TO HOME BASE':npc?'TALK TO '+npc.userData.npcName:'EXPLORE CITY';
+  objective.textContent=nearReturn?'HOME BASE TRANSPORTER · Step onto the pad and return home.':npc?'CITY RESIDENT · Talk to '+npc.userData.npcName+'. They can remember your conversations.':'EARTH · CITY STREET  |  Traffic, pedestrians and the neighborhood follow a daily rhythm.';
 }
 function enterSkyDeck(){
   outside=true;skyBaseMode=true;missionActive=false;gameRoot.classList.add('mission-hud');jumpingToMission=false;controls.classList.add('sky-mode');controls.classList.remove('outside-mode');attackHeld=false;
@@ -991,7 +999,7 @@ function gainPlayerXp(amount){
   playerXp+=amount;let leveled=false;
   while(playerXp>=100&&playerLevel<playerLevelCeiling){playerXp-=100;playerLevel++;leveled=true}
   if(playerLevel>=playerLevelCeiling)playerXp=0;
-  if(leveled){toastMsg('LEVEL UP · LEVEL '+playerLevel);if(playerLevel===30)toastMsg('LEVEL 30 REACHED · DIRTBIKE WORKSHOP UNLOCKED')}
+  if(leveled){toastMsg('LEVEL UP · LEVEL '+playerLevel);playSfx('reward');if(playerLevel===30)toastMsg('LEVEL 30 REACHED · DIRTBIKE WORKSHOP UNLOCKED')}
   refreshBikeUnlockSign();
 }
 function updateHud(){
@@ -1048,6 +1056,7 @@ function movePerson(obj,dt){
   const bikeBonus=bikeBuild.frame&&bikeBuild.engine&&bikeBuild.wheels?1.65:1;const homeBoost=!outside?1.8:1;const speed=(missionActive?4.4:3.2)*moveSpeedMultiplier*bikeBonus*homeBoost;if(!outside){energy=maxEnergy}else if(inputAmount>0&&energy>0)energy=Math.max(0,energy-dt*(missionActive?9:5));else energy=Math.min(maxEnergy,energy+dt*7);if(outside&&energy<=0)v.set(0,0,0);
   const previousX=player.position.x,previousZ=player.position.z;
   if(!seated)player.position.addScaledVector(v,speed*dt);
+  if(inputAmount>.12){sfxStepTimer-=dt;if(sfxStepTimer<=0){playSfx('footstep');sfxStepTimer=.39}}else sfxStepTimer=0;
   // Solid furniture collision in the starting room. Resolve axes separately
   // so the player can slide along the edges of the desk and bed.
   if(!outside&&!seated){
@@ -1059,7 +1068,7 @@ function movePerson(obj,dt){
       // Wardrobe cabinet, including its side panels and projecting frame.
       {minX:.75,maxX:4.55,minZ:14.75,maxZ:16.65},
       // Transporter footprint; the Matrix chair now floats directly above its capsule.
-      {minX:-1.75,maxX:1.75,minZ:-3.35,maxZ:.25},
+      // The transporter pad remains walkable so players can step onto it.
       // Shooting-range corridor side walls and far target wall.
       {minX:16,maxX:30,minZ:5.55,maxZ:6.45},
       {minX:16,maxX:30,minZ:13.55,maxZ:14.45},
@@ -1250,6 +1259,18 @@ function playUiTone(freq=520){
   if(audioVolume<=0)return;
   try{audioContext=audioContext||new (window.AudioContext||window.webkitAudioContext)();if(audioContext.state==='suspended')audioContext.resume();const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.frequency.value=freq;gain.gain.setValueAtTime(.045*audioVolume,audioContext.currentTime);gain.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+.12);osc.connect(gain);gain.connect(audioContext.destination);osc.start();osc.stop(audioContext.currentTime+.13)}catch(_){}
 }
+function playSfx(kind='interact'){
+  if(audioVolume<=0)return;
+  try{audioContext=audioContext||new (window.AudioContext||window.webkitAudioContext)();if(audioContext.state==='suspended')audioContext.resume();const now=audioContext.currentTime;
+    const presets={footstep:[105,.045,'triangle',.018],interact:[540,.11,'sine',.045],reward:[880,.22,'sine',.055],travel:[310,.34,'sawtooth',.035],menu:[620,.075,'triangle',.025]};
+    const [frequency,duration,wave,volume]=presets[kind]||presets.interact;const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.type=wave;osc.frequency.setValueAtTime(frequency,now);if(kind==='travel')osc.frequency.exponentialRampToValueAtTime(920,now+duration);if(kind==='reward')osc.frequency.exponentialRampToValueAtTime(1320,now+duration);gain.gain.setValueAtTime(volume*audioVolume,now);gain.gain.exponentialRampToValueAtTime(.001,now+duration);osc.connect(gain);gain.connect(audioContext.destination);osc.start(now);osc.stop(now+duration+.015);
+  }catch(_){}
+}
+function openWorldSelector(){if(worldSelector){worldSelector.classList.add('open');playSfx('menu')}}
+function closeWorldSelector(){if(worldSelector)worldSelector.classList.remove('open');playSfx('menu')}
+function rememberNpcInteraction(npc){const id=npc.userData.npcId||'city-resident',memory=npcMemories[id]||{visits:0,topics:[]};memory.visits=(memory.visits||0)+1;memory.lastSeenHour=Number(dayClockHours.toFixed(2));memory.topics=Array.from(new Set([...(memory.topics||[]),'greeted'])).slice(-8);npcMemories[id]=memory;try{localStorage.setItem('bluunbi_npc_memories',JSON.stringify(npcMemories))}catch(_){}return memory}
+function interactWithCityNpc(npc){const memory=rememberNpcInteraction(npc),name=npc.userData.npcName||'Resident';toastMsg(memory.visits>1?name+': Good to see you again. I remember we talked before.':name+': Hey! Welcome to the neighborhood. Traffic is busy today.');objective.textContent=memory.visits>1?name+' remembers you · '+memory.visits+' conversations.':name+' · First conversation saved. Come back and they will remember you.';playSfx('interact')}
+function nearestCityNpc(){if(!cityWorldMode)return null;let chosen=null,best=2.65;for(const npc of cityPedestrians){const d=player.position.distanceTo(npc.position);if(d<best){best=d;chosen=npc}}return chosen}
 function spawnPartnerOnBed(){if(partnerFigure||!partnerType)return;const g=new THREE.Group();const outfit=new THREE.MeshStandardMaterial({color:partnerType==='girlfriend'?0x9b5a9c:0x3d7198,roughness:.8}),skinMat=new THREE.MeshStandardMaterial({color:0xb98263,roughness:.9});const body=new THREE.Mesh(new THREE.CapsuleGeometry(.27,.48,5,10),outfit);body.position.set(0,.08,0);body.rotation.z=Math.PI/2;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.19,14,12),skinMat);head.position.set(-.53,.16,-.02);g.add(head);const hair=new THREE.Mesh(new THREE.SphereGeometry(.2,12,10),new THREE.MeshStandardMaterial({color:partnerType==='girlfriend'?0x30201d:0x211a17}));hair.position.set(-.57,.28,.02);g.add(hair);g.position.set(5.15,.94,5.8);g.rotation.y=Math.PI/2;scene.add(g);partnerFigure=g}
 function showDesktop(tab){
   desktopTab=tab;desktop.classList.add('open');desktop.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',Number(b.dataset.tab)===tab));
@@ -1259,7 +1280,7 @@ function showDesktop(tab){
     const visible=shopCatalog.filter(it=>shopCategory==='All'||it.category===shopCategory);
     desktopContent.innerHTML='<div class="desktopRow"><strong>HOME & GEAR SHOP</strong><span>MONEY: '+coins+'</span></div><p>Buy chairs, furniture, pets and gear for your home base.</p><div id="shopCategories" class="desktopTabs">'+categories.map(cat=>'<button data-category="'+cat+'" class="'+(shopCategory===cat?'active':'')+'">'+cat+'</button>').join('')+'</div>'+visible.map(it=>'<div class="desktopCard"><div class="desktopRow"><div><strong>'+it.name+'</strong><div>'+it.description+'</div><div class="desktopHint">'+it.category+'</div></div><button class="desktopAction" data-buy="'+shopCatalog.indexOf(it)+'" '+(ownedItems.includes(it.name)?'disabled':'')+'>'+(ownedItems.includes(it.name)?'OWNED':'BUY · '+it.price+' MONEY')+'</button></div></div>').join('')+'<div class="desktopHint">Furniture and pets appear in your home base after purchase. Your owned items are listed in MY UNIVERSE.</div>';
     desktopContent.querySelectorAll('[data-category]').forEach(btn=>btn.addEventListener('click',()=>{shopCategory=btn.dataset.category;showDesktop(0)}));
-    desktopContent.querySelectorAll('[data-buy]').forEach(btn=>btn.addEventListener('click',()=>{const it=shopCatalog[Number(btn.dataset.buy)];if(coins<it.price){toastMsg('NOT ENOUGH MONEY');playUiTone(180);return}coins-=it.price;ownedItems.push(it.name);placePurchasedItem(it);updateHud();playUiTone(720);showDesktop(0)}));
+    desktopContent.querySelectorAll('[data-buy]').forEach(btn=>btn.addEventListener('click',()=>{const it=shopCatalog[Number(btn.dataset.buy)];if(coins<it.price){toastMsg('NOT ENOUGH MONEY');playUiTone(180);return}coins-=it.price;ownedItems.push(it.name);placePurchasedItem(it);updateHud();playUiTone(720);playSfx('reward');showDesktop(0)}));
   }else if(tab===1){
 const rc=100*homeLevel,mc=250*homeLevel,rel=partnerType?(relationshipPoints>=100?'PARTNER UNLOCKED · Shared bed time available':'Relationship progress · '+relationshipPoints+'/100'):'Choose a partner to begin building a relationship.';
 desktopContent.innerHTML='<div class="desktopCard"><strong>PLAYER DEVELOPMENT</strong><p>Track your character growth and home-base progress.</p><div class="desktopRow"><span>PLAYER LEVEL</span><strong>'+playerLevel+'</strong></div><div class="desktopRow"><span>LEVEL XP</span><strong>'+playerXp+'/100</strong></div><div class="desktopRow"><span>Enemies defeated</span><strong>'+kills+'</strong></div><div class="desktopRow"><span>Money</span><strong>$'+coins+'</strong></div><div class="desktopRow"><span>RAM collected</span><strong>'+ram+'</strong></div><div class="desktopRow"><span>Collection items</span><strong>'+ownedItems.length+'</strong></div></div><div class="desktopCard"><strong>HOME LEVEL '+homeLevel+'</strong><p>Upgrade your home to unlock a more luxurious lifestyle and future rooms.</p><div class="desktopRow"><span>Upgrade cost</span><strong>'+rc+' RAM + $'+mc+'</strong></div><button class="desktopAction" id="upgradeHome">UPGRADE HOME</button></div><div class="desktopCard"><strong>RELATIONSHIPS</strong><p>Build an adult relationship through quality time at home. At 100 relationship points, your partner can relax with you on your bed.</p><p><strong>'+rel+'</strong></p>'+(partnerType?'<div class="desktopRow"><span>Relationship points</span><strong>'+relationshipPoints+'/100</strong></div><button class="desktopAction" id="qualityTime">SPEND QUALITY TIME · +10 POINTS</button>':'<button class="desktopAction" id="chooseGirlfriend">MEET A GIRLFRIEND</button><button class="desktopAction" id="chooseBoyfriend">MEET A BOYFRIEND</button>')+'</div><div class="desktopCard"><strong>YOUR COLLECTION</strong><p>'+(ownedItems.length?ownedItems.join(' · '):'Your collection is empty. Visit the Shop to get started.')+'</p></div>';
@@ -1346,6 +1367,8 @@ function showStation(kind){
 }
 desktop.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{playUiTone();showDesktop(Number(b.dataset.tab))}));
 desktop.querySelector('#desktopClose').addEventListener('click',()=>{desktop.classList.remove('open');desktop.querySelector('#desktopTabs').style.display='flex';playUiTone(420)});
+document.getElementById('travelEarthCity').addEventListener('click',()=>{closeWorldSelector();enterEarthCity()});
+document.getElementById('worldSelectorClose').addEventListener('click',closeWorldSelector);
 
 
 let recoverySnapshots=[],lastRecoveryCapture=0;
@@ -1419,7 +1442,7 @@ function nearestRoomInteractable(){
 function updateRoomActionPrompt(){
   const rest=nearestRestSpot();const item=nearestRoomInteractable();
   const canInteract=!!(rest||item);
-  actionBtn.textContent=rest?(rest.kind==='bed'?'LAY DOWN':'SIT DOWN'):(item?(item.station==='bike'&&playerLevel<30?'LOCKED · LEVEL 30 REQUIRED':'USE '+item.name):'');
+  actionBtn.textContent=rest?(rest.kind==='bed'?'LAY DOWN':'SIT DOWN'):(item?(item.station==='transporter'?'SELECT WORLD':item.station==='bike'&&playerLevel<30?'LOCKED · LEVEL 30 REQUIRED':'USE '+item.name):'');
   actionBtn.style.display=canInteract&&!seated&&!layingDown?'inline-block':'none';
 }
 getUpBtn.addEventListener('click',()=>{if(!started||outside||(!seated&&!layingDown))return;seated=false;layingDown=false;restingFurniture=null;if(partnerFigure){scene.remove(partnerFigure);partnerFigure=null}getUpBtn.style.display='none';actionBtn.style.display='inline-block';updateRoomActionPrompt();objective.textContent='You are standing in your room. Walk to the doorway to explore outside.';toastMsg('YOU GOT UP')});
@@ -1427,9 +1450,9 @@ actionBtn.addEventListener('click',()=>{if(!started){startGame();return;}if(!out
   const rest=nearestRestSpot();
   if(rest){restingFurniture=rest;seated=rest.kind==='chair';layingDown=rest.kind==='bed';if(seated)setSeatedPose();else setLyingPose();player.position.set(rest.position.x-.58,rest.kind==='bed'? 1.16:.12,rest.kind==='bed'?rest.position.z-1.0:rest.position.z);player.rotation.y=rest.rotation;if(rest.kind==='bed'&&partnerType&&relationshipPoints>=100)spawnPartnerOnBed();getUpBtn.textContent=rest.kind==='bed'?'GET UP':'STAND UP';getUpBtn.style.display='inline-block';actionBtn.style.display='none';objective.textContent=rest.kind==='bed'?(partnerType&&relationshipPoints>=100?'You are relaxing together. Press GET UP when ready.':'You are resting on the bed. Press GET UP when ready.'):'You are sitting down. Press STAND UP when you are ready.';toastMsg(rest.kind==='bed'?(partnerType&&relationshipPoints>=100?'RELAXING TOGETHER':'YOU LIE DOWN'):'YOU SAT DOWN');return}
   const item=nearestRoomInteractable();
-  if(item){if(item.station==='bike'&&playerLevel<30){toastMsg('DIRTBIKE WORKSHOP LOCKED · REACH LEVEL 30');playUiTone(180);return}if(item.station){showStation(item.station);playUiTone(680)}else toastMsg(item.message);return}
+  if(item){if(item.station==='transporter'){openWorldSelector();playSfx('interact');return}if(item.station==='bike'&&playerLevel<30){toastMsg('DIRTBIKE WORKSHOP LOCKED · REACH LEVEL 30');playUiTone(180);return}if(item.station){showStation(item.station);playUiTone(680);playSfx('interact')}else toastMsg(item.message);return}
   toastMsg('Walk up to an object or station to interact. The house exit is temporarily disabled.');
-}else if(cityWorldMode){if(player.position.distanceTo(cityReturnPoint)<3.2)returnFromEarthCity();else toastMsg('WALK TO THE GLOWING HOME BASE PAD TO RETURN')}else if(skyBaseMode){if(player.position.z<-26.2)startMissionJump();else toastMsg('WALK TO THE GLOWING EDGE BEFORE JUMPING')}else{toastMsg('FOLLOW THE ROAD INTO THE RUINS')}});attackBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();attackHeld=true;if(attackBtn.setPointerCapture)attackBtn.setPointerCapture(e.pointerId)});['pointerup','pointercancel','pointerleave','lostpointercapture'].forEach(ev=>attackBtn.addEventListener(ev,e=>{e.preventDefault();e.stopPropagation();attackHeld=false}));attackBtn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation()});
+}else if(cityWorldMode){const npc=nearestCityNpc();if(npc)interactWithCityNpc(npc);else if(player.position.distanceTo(cityReturnPoint)<3.2)returnFromEarthCity();else toastMsg('WALK UP TO A RESIDENT OR THE HOME BASE PAD')}else if(skyBaseMode){if(player.position.z<-26.2)startMissionJump();else toastMsg('WALK TO THE GLOWING EDGE BEFORE JUMPING')}else{toastMsg('FOLLOW THE ROAD INTO THE RUINS')}});attackBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();attackHeld=true;if(attackBtn.setPointerCapture)attackBtn.setPointerCapture(e.pointerId)});['pointerup','pointercancel','pointerleave','lostpointercapture'].forEach(ev=>attackBtn.addEventListener(ev,e=>{e.preventDefault();e.stopPropagation();attackHeld=false}));attackBtn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation()});
 let stickPointer=null;function setStick(e){const r=stickArea.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=39,len=Math.hypot(dx,dy)||1;if(len>max){dx=dx/len*max;dy=dy/len*max}stick.style.transform='translate('+dx+'px,'+dy+'px)';moveX=dx/max;moveY=dy/max}
 stickArea.addEventListener('pointerdown',e=>{stickPointer=e.pointerId;stickArea.setPointerCapture(e.pointerId);setStick(e)});stickArea.addEventListener('pointermove',e=>{if(e.pointerId===stickPointer)setStick(e)});function resetStick(){stickPointer=null;moveX=0;moveY=0;stick.style.transform='translate(0,0)'}stickArea.addEventListener('pointerup',resetStick);stickArea.addEventListener('pointercancel',resetStick);
 let cameraStickPointer=null;
