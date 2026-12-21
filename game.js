@@ -654,6 +654,27 @@ function buildHouse(){
   const bedHeadTrim=new THREE.Mesh(new THREE.BoxGeometry(2.35,.055,.04),suiteGold);bedHeadTrim.position.set(0,1.48,1.575);bedroomBed.add(bedHeadTrim);
   for(const x of [-.68,.68]){const pillow=new THREE.Mesh(new THREE.BoxGeometry(.9,.2,.62),new THREE.MeshStandardMaterial({color:0xe5e9ed,roughness:.92}));pillow.position.set(x,.91,1.02);bedroomBed.add(pillow)}
   const bedUnderGlow=new THREE.Mesh(new THREE.BoxGeometry(2.45,.045,3.15),suiteGlow);bedUnderGlow.position.y=.08;bedroomBed.add(bedUnderGlow);
+  // A female home companion rests on the right side of the mattress.
+  const bedGirl=new THREE.Group();
+  const girlSkin=new THREE.MeshStandardMaterial({color:0xc98e70,roughness:.88});
+  const girlHair=new THREE.MeshStandardMaterial({color:0x3b211c,roughness:.92});
+  const girlTop=new THREE.MeshStandardMaterial({color:0x9a5f9e,roughness:.82});
+  const girlPants=new THREE.MeshStandardMaterial({color:0x303b50,roughness:.9});
+  const girlShoe=new THREE.MeshStandardMaterial({color:0x171c24,roughness:.8});
+  function girlPart(geometry,material,x,y,z,rx=0,rz=0){
+    const mesh=new THREE.Mesh(geometry,material);mesh.position.set(x,y,z);mesh.rotation.set(rx,0,rz);mesh.castShadow=true;mesh.receiveShadow=true;bedGirl.add(mesh);return mesh;
+  }
+  girlPart(new THREE.CapsuleGeometry(.23,.55,5,12),girlTop,.57,.91,.02,Math.PI/2);
+  girlPart(new THREE.SphereGeometry(.18,16,12),girlSkin,.57,.91,1.02);
+  girlPart(new THREE.SphereGeometry(.205,16,12),girlHair,.57,1.0,1.04);
+  girlPart(new THREE.SphereGeometry(.105,12,10),girlHair,.39,.91,1.0);
+  girlPart(new THREE.SphereGeometry(.105,12,10),girlHair,.75,.91,1.0);
+  for(const side of [-1,1]){
+    girlPart(new THREE.CapsuleGeometry(.075,.42,4,8),girlTop,.57+side*.31,.9,.18,Math.PI/2,side*.12);
+    girlPart(new THREE.CapsuleGeometry(.09,.43,4,8),girlPants,.57+side*.12,.9,-.62,Math.PI/2);
+    girlPart(new THREE.BoxGeometry(.18,.12,.28),girlShoe,.57+side*.12,.9,-1.0);
+  }
+  bedGirl.position.set(0,0,0);bedroomBed.add(bedGirl);
   registerRestFurniture('Home Base Bed','bed',bedroomBed.position,bedroomBed.rotation.y);
   addRoomInteractable('HOME BASE BED',-2.2,14.35,'Rest on your bed.',2.35,'bed');
   // Walk-in gear closet with illuminated hanging rails and a full-length mirror.
@@ -1057,7 +1078,7 @@ function movePerson(obj,dt){
   }else if(layingDown){
     setLyingPose();
     if(restingFurniture){player.position.x=restingFurniture.position.x;player.position.z=restingFurniture.position.z;player.rotation.y=restingFurniture.rotation;}
-    player.position.y=.43;
+    player.position.y=.86;player.position.x=restingFurniture.position.x-.58;player.position.z=restingFurniture.position.z-.02;
   }else if(inputAmount>.04){
     // Walking stride with opposing arms and a little body bounce.
     rig.walkPhase+=dt*(outside?10.5:8.5)*(.45+inputAmount*.55);
@@ -1394,7 +1415,7 @@ function updateRoomActionPrompt(){
 getUpBtn.addEventListener('click',()=>{if(!started||outside||(!seated&&!layingDown))return;seated=false;layingDown=false;restingFurniture=null;if(partnerFigure){scene.remove(partnerFigure);partnerFigure=null}getUpBtn.style.display='none';actionBtn.style.display='inline-block';updateRoomActionPrompt();objective.textContent='You are standing in your room. Walk to the doorway to explore outside.';toastMsg('YOU GOT UP')});
 actionBtn.addEventListener('click',()=>{if(!started){startGame();return;}if(!outside){
   const rest=nearestRestSpot();
-  if(rest){restingFurniture=rest;seated=rest.kind==='chair';layingDown=rest.kind==='bed';if(seated)setSeatedPose();else setLyingPose();player.position.set(rest.position.x,rest.kind==='bed'? .43:.12,rest.position.z);player.rotation.y=rest.rotation;if(rest.kind==='bed'&&partnerType&&relationshipPoints>=100)spawnPartnerOnBed();getUpBtn.textContent=rest.kind==='bed'?'GET UP':'STAND UP';getUpBtn.style.display='inline-block';actionBtn.style.display='none';objective.textContent=rest.kind==='bed'?(partnerType&&relationshipPoints>=100?'You are relaxing together. Press GET UP when ready.':'You are resting on the bed. Press GET UP when ready.'):'You are sitting down. Press STAND UP when you are ready.';toastMsg(rest.kind==='bed'?(partnerType&&relationshipPoints>=100?'RELAXING TOGETHER':'YOU LIE DOWN'):'YOU SAT DOWN');return}
+  if(rest){restingFurniture=rest;seated=rest.kind==='chair';layingDown=rest.kind==='bed';if(seated)setSeatedPose();else setLyingPose();player.position.set(rest.position.x-.58,rest.kind==='bed'? .86:.12,rest.kind==='bed'?rest.position.z-.02:rest.position.z);player.rotation.y=rest.rotation;if(rest.kind==='bed'&&partnerType&&relationshipPoints>=100)spawnPartnerOnBed();getUpBtn.textContent=rest.kind==='bed'?'GET UP':'STAND UP';getUpBtn.style.display='inline-block';actionBtn.style.display='none';objective.textContent=rest.kind==='bed'?(partnerType&&relationshipPoints>=100?'You are relaxing together. Press GET UP when ready.':'You are resting on the bed. Press GET UP when ready.'):'You are sitting down. Press STAND UP when you are ready.';toastMsg(rest.kind==='bed'?(partnerType&&relationshipPoints>=100?'RELAXING TOGETHER':'YOU LIE DOWN'):'YOU SAT DOWN');return}
   const item=nearestRoomInteractable();
   if(item){if(item.station==='bike'&&playerLevel<30){toastMsg('DIRTBIKE WORKSHOP LOCKED · REACH LEVEL 30');playUiTone(180);return}if(item.station){showStation(item.station);playUiTone(680)}else toastMsg(item.message);return}
   toastMsg('Walk up to an object or station to interact. The house exit is temporarily disabled.');
