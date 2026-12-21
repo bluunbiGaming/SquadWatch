@@ -118,8 +118,8 @@ function buildHouse(){
   // One grand, open double-door portal is the obvious route into the outside world.
   box(.34,5.2,.75,mats.gold,-4.5,2.6,-12.12);box(.34,5.2,.75,mats.gold,4.5,2.6,-12.12);box(9.25,.34,.8,mats.gold,0,5.22,-12.12);
   const doorMat=new THREE.MeshStandardMaterial({color:0x202b34,metalness:.72,roughness:.3});
-  const leftDoor=box(4.15,4.7,.24,doorMat,-2.48,2.35,-12.0);leftDoor.rotation.y=-.34;
-  const rightDoor=box(4.15,4.7,.24,doorMat,2.48,2.35,-12.0);rightDoor.rotation.y=.34;
+  const leftDoor=box(4.15,4.7,.24,doorMat,-2.48,2.35,-12.0);leftDoor.rotation.y=-1.15;
+  const rightDoor=box(4.15,4.7,.24,doorMat,2.48,2.35,-12.0);rightDoor.rotation.y=1.15;
   for(const x of [-2.48,2.48]){const handle=sphere(.09,mats.gold,x,2.2,-11.82);handle.scale.set(.7,1.8,.7)}
   const doorCanvas=document.createElement('canvas');doorCanvas.width=1024;doorCanvas.height=256;const doorCtx=doorCanvas.getContext('2d');
   doorCtx.fillStyle='#08131d';doorCtx.fillRect(0,0,1024,256);doorCtx.strokeStyle='#c9a96e';doorCtx.lineWidth=12;doorCtx.strokeRect(10,10,1004,236);doorCtx.fillStyle='#f0dfbb';doorCtx.font='bold 92px Arial';doorCtx.textAlign='center';doorCtx.fillText('EXPLORE WORLD',512,158);
@@ -322,7 +322,7 @@ function buildHouse(){
   const bikeGlow=new THREE.MeshStandardMaterial({color:0xe7b75f,emissive:0x8b4d16,emissiveIntensity:.4});
   dirtbikeRig=new THREE.Group();dirtbikeRig.position.set(-6.8,0,5.2);scene.add(dirtbikeRig);
   const bikeAdd=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;dirtbikeRig.add(m);return m};
-  bikeVisualParts.frontWheel=bikeAdd(new THREE.TorusGeometry(.48,.095,10,24),bikeRubber,-.95,.58,0);bikeVisualParts.frontWheel.rotation.y=Math.PI/2;
+  bikeVisualParts.frontWheel=bikeAdd(new THREE.TorusGeometry(.48,.095,10,24),bikeRubber,-.95,.58,0);bikeVisualParts.frontWheel.rotation.y=Math.PI/2;bikeVisualParts.frontWheel.visible=false;
   bikeVisualParts.rearWheel=bikeAdd(new THREE.TorusGeometry(.48,.095,10,24),bikeRubber,.95,.58,0);bikeVisualParts.rearWheel.rotation.y=Math.PI/2;
   bikeAdd(new THREE.CylinderGeometry(.055,.055,.18,12),bikeMetal,-.95,.58,0).rotation.z=Math.PI/2;
   bikeAdd(new THREE.CylinderGeometry(.055,.055,.18,12),bikeMetal,.95,.58,0).rotation.z=Math.PI/2;
@@ -415,7 +415,7 @@ function movePerson(obj,dt){
   const v=seated?new THREE.Vector3():forward.clone().multiplyScalar(-moveY).add(right.multiplyScalar(moveX));
   const inputAmount=seated?0:Math.min(1,v.length());
   if(v.lengthSq()>1)v.normalize();
-  const speed=(missionActive?4.4:3.2)*moveSpeedMultiplier;if(inputAmount>0&&energy>0)energy=Math.max(0,energy-dt*(missionActive?9:5));else energy=Math.min(maxEnergy,energy+dt*7);if(energy<=0)v.set(0,0,0);
+  const bikeBonus=bikeBuild.frame&&bikeBuild.engine&&bikeBuild.wheels?1.65:1;const speed=(missionActive?4.4:3.2)*moveSpeedMultiplier*bikeBonus;if(inputAmount>0&&energy>0)energy=Math.max(0,energy-dt*(missionActive?9:5));else energy=Math.min(maxEnergy,energy+dt*7);if(energy<=0)v.set(0,0,0);
   const previousX=player.position.x,previousZ=player.position.z;
   if(!seated)player.position.addScaledVector(v,speed*dt);
   // Solid furniture collision in the starting room. Resolve axes separately
@@ -444,7 +444,7 @@ function movePerson(obj,dt){
   player.rotation.y+=angleDiff*Math.min(1,dt*24);
   // Keep the seat and its base directly aligned with the seated character's turn.
   if(seated&&!outside&&restingFurniture?.name==='Computer Chair')chairRig.rotation.y=player.rotation.y;
-  if(skyBaseMode){player.position.x=THREE.MathUtils.clamp(player.position.x,-10.5,10.5);player.position.z=THREE.MathUtils.clamp(player.position.z,-27.4,-7.8)}else{player.position.x=THREE.MathUtils.clamp(player.position.x,-5.3,5.3);if(!outside){player.position.z=THREE.MathUtils.clamp(player.position.z,-7.2,7.2)}else{player.position.z=Math.min(5,player.position.z+0);if(player.position.z<-65)player.position.z=-65}}
+  if(skyBaseMode){player.position.x=THREE.MathUtils.clamp(player.position.x,-10.5,10.5);player.position.z=THREE.MathUtils.clamp(player.position.z,-27.4,-7.8)}else if(!outside){player.position.x=THREE.MathUtils.clamp(player.position.x,-9.75,9.75);player.position.z=THREE.MathUtils.clamp(player.position.z,-11.75,11.75)}else{player.position.z=Math.min(5,player.position.z+0);if(player.position.z<-65)player.position.z=-65}
   const rig=player.userData;
   if(seated){
     setSeatedPose();
@@ -615,7 +615,7 @@ function showStation(kind){
     desktop.querySelector('#desktopTitle').textContent='BLUUNBI ROOM / DIRTBIKE WORKSHOP';
     const complete=stages.every(x=>bikeBuild[x.key]);
     desktopContent.innerHTML='<div class="desktopCard"><strong>YOUR FIRST DIRTBIKE</strong><p>The bike is broken down. Bring back SCRAP, RAM and MONEY from the open world to rebuild it piece by piece.</p><div class="desktopRow"><span>RAM</span><strong>'+ram+'</strong></div><div class="desktopRow"><span>MONEY</span><strong>$'+coins+'</strong></div><div class="desktopRow"><span>SCRAP</span><strong>'+scrap+'</strong></div><div class="desktopHint">Each repair stays completed when you return to this workshop.</div></div>'+stages.map(x=>'<div class="desktopCard"><div class="desktopRow"><strong>'+x.name+'</strong><strong>'+(bikeBuild[x.key]?'REPAIRED':'NEEDS PARTS')+'</strong></div><p>'+x.desc+'</p><div class="desktopHint">'+x.ram+' RAM · $'+x.money+' MONEY · '+x.scrap+' SCRAP</div><button class="desktopAction" data-bike-stage="'+x.key+'" '+(bikeBuild[x.key]?'disabled':'')+'>'+(bikeBuild[x.key]?'COMPLETED':'REPAIR · '+x.name)+'</button></div>').join('')+'<div class="desktopCard"><strong>'+(complete?'DIRTBIKE RESTORED!':'PROJECT STATUS')+'</strong><p>'+(complete?'Your dirtbike is ready for faster travel.':'Finish all three repairs to complete your dirtbike.')+'</p></div>';
-    desktopContent.querySelectorAll('[data-bike-stage]').forEach(button=>button.addEventListener('click',()=>{const stage=stages.find(x=>x.key===button.dataset.bikeStage);if(!stage||bikeBuild[stage.key])return;if(ram<stage.ram||coins<stage.money||scrap<stage.scrap){toastMsg('YOU NEED MORE RAM, MONEY OR SCRAP');playUiTone(180);return}ram-=stage.ram;coins-=stage.money;scrap-=stage.scrap;bikeBuild[stage.key]=true;if(stage.key==='frame'&&bikeVisualParts.frame)bikeVisualParts.frame.material=bikePaint;if(stage.key==='engine'&&bikeVisualParts.engine)bikeVisualParts.engine.material=bikeGlow;if(stages.every(x=>bikeBuild[x.key])){dirtbikeRig.scale.setScalar(1.08);toastMsg('DIRTBIKE RESTORED · FASTER TRAVEL UNLOCKED')}updateHud();playUiTone(760);showStation('bike')}));
+    desktopContent.querySelectorAll('[data-bike-stage]').forEach(button=>button.addEventListener('click',()=>{const stage=stages.find(x=>x.key===button.dataset.bikeStage);if(!stage||bikeBuild[stage.key])return;if(ram<stage.ram||coins<stage.money||scrap<stage.scrap){toastMsg('YOU NEED MORE RAM, MONEY OR SCRAP');playUiTone(180);return}ram-=stage.ram;coins-=stage.money;scrap-=stage.scrap;bikeBuild[stage.key]=true;if(stage.key==='frame'&&bikeVisualParts.frame)bikeVisualParts.frame.material=bikePaint;if(stage.key==='engine'&&bikeVisualParts.engine)bikeVisualParts.engine.material=bikeGlow;if(stage.key==='wheels'&&bikeVisualParts.frontWheel)bikeVisualParts.frontWheel.visible=true;if(stages.every(x=>bikeBuild[x.key])){dirtbikeRig.scale.setScalar(1.08);toastMsg('DIRTBIKE RESTORED · FASTER TRAVEL UNLOCKED')}updateHud();playUiTone(760);showStation('bike')}));
     return;
   }
   if(kind==='craft'){
