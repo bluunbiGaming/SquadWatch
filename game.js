@@ -408,7 +408,7 @@ function buildHouse(){
   const downBeam=new THREE.Mesh(new THREE.CylinderGeometry(.42,1.42,4.9,32,1,true),new THREE.MeshBasicMaterial({color:0x42dfff,transparent:true,opacity:.075,side:THREE.DoubleSide,depthWrite:false}));downBeam.position.y=-2.5;overheadRig.add(downBeam);
   transporterPulseLight=new THREE.SpotLight(0x63eaff,5.2,11,Math.PI/5,.55,1.25);transporterPulseLight.position.set(0,6.25,-1.55);transporterPulseLight.target.position.set(0,.1,-1.55);scene.add(transporterPulseLight,transporterPulseLight.target);
   const transporterFloorGlow=new THREE.PointLight(0x35dfff,1.8,5.5);transporterFloorGlow.position.set(0,.55,-1.55);scene.add(transporterFloorGlow);transporterPulseMaterials=[overheadGlow,transporterGlow];
-  addRoomInteractable('SECTOR TRANSPORTER',0,-1.55,'Travel between worlds and locations across the sectors.',2.6,'transporter');
+  addRoomInteractable('SECTOR TRANSPORTER',0,4.15,'Travel between worlds and locations across the sectors.',5.2,'transporter');
 
   // Rotate the entire workstation assembly as one unit so the monitor faces point toward the doorway.
   const workstationParts=scene.children.splice(workstationStart);
@@ -476,7 +476,7 @@ function buildHouse(){
   // Register nearby objects for physical walk-up interactions
   roomInteractables.length=0;
   // Re-register the transporter after clearing the room interaction list.
-  addRoomInteractable('SECTOR TRANSPORTER',0,-1.55,'Step onto the pad to choose a world.',2.5,'transporter');
+  addRoomInteractable('SECTOR TRANSPORTER',0,4.15,'Step near the transporter access point to choose a world.',5.2,'transporter');
   addRoomInteractable('SHOOTING RANGE GATE',14.15,10,'Reach Level 80 to unlock the shooting range.',3.0,'rangeGate');
   // Four physical homebase stations: each has a distinct silhouette, lit console and walk-up interaction.
   const stationMetal=new THREE.MeshStandardMaterial({color:0x202b35,metalness:.78,roughness:.28});
