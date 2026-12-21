@@ -114,13 +114,13 @@ function buildHouse(){
   box(34,1.6,38,foundationShade,0,-1.35,0);
   for(let i=0;i<30;i++){const a=i*2.399,rad=10.8+(i%4)*.85;const puff=sphere(1,i%4===0?foundationShade:foundationCloud,Math.cos(a)*rad,-2.05-(i%3)*.35,Math.sin(a)*rad);puff.scale.set(1.8+(i%3)*.35,.78+(i%2)*.18,1.7+(i%4)*.2)}
   // stone chamber and flagstone floor
-  box(32,.5,36,mats.floor,0,-.28,0);box(32,7,.5,mats.stone,0,3.25,-18);
+  box(32,.5,36,mats.floor,0,-.28,0);box(32,9,.5,mats.stone,0,4.25,-18);
   // Solid side walls: all side-wall windows have been removed.
-  for(const side of [-1,1])box(.5,7,36,mats.stone,side*16,3.25,0);
+  for(const side of [-1,1])box(.5,9,36,mats.stone,side*16,4.25,0);
 
   // back wall and heavy rafters
-  box(32,7,.5,mats.darkStone,0,3.25,18);box(32,.45,36,mats.wood,0,6.6,0);
-  for(let i=-8;i<=8;i++){const beam=box(.32,.38,36,mats.wood,i*1.8,6.25,0);beam.rotation.z=i*.015}
+  box(32,9,.5,mats.darkStone,0,4.25,18);box(32,.45,36,mats.wood,0,8.6,0);
+  for(let i=-8;i<=8;i++){const beam=box(.32,.38,36,mats.wood,i*1.8,8.2,0);beam.rotation.z=i*.015}
   // Front wall: exactly two large windows, one on each side of the Explore World door.
   const frontGlass=new THREE.MeshPhysicalMaterial({color:0xdaf2fa,metalness:.05,roughness:.1,transmission:.28,transparent:true,opacity:.42,depthWrite:false,side:THREE.DoubleSide});
   const frontFrame=new THREE.MeshStandardMaterial({color:0xc5a46a,metalness:.88,roughness:.2});
@@ -448,8 +448,25 @@ function buildHouse(){
     forgePart(new THREE.SphereGeometry(.11,10,8),forgeEdge,-1.7+i*.85,1.55,2.34);
   }
   addRoomInteractable('CUSTOMIZE GUNS WORKSHOP',11.4,10.1,'Forge and customize your own wrist guns here.',3.1,'customizeGuns');
+  // HOOK THE CRIB UP: future home-customization hub, visual station only for now.
+  const cribStation=new THREE.Group();cribStation.position.set(13.55,0,0);cribStation.rotation.y=-Math.PI/2;scene.add(cribStation);
+  const cribDark=new THREE.MeshStandardMaterial({color:0x18232d,metalness:.78,roughness:.24});
+  const cribTrim=new THREE.MeshStandardMaterial({color:0x70d9e8,emissive:0x287d8c,emissiveIntensity:.72,metalness:.65,roughness:.22});
+  const cribPart=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;cribStation.add(m);return m};
+  cribPart(new THREE.BoxGeometry(3.7,.16,1.35),cribDark,0,.12,0);
+  cribPart(new THREE.BoxGeometry(3.5,.055,1.18),cribTrim,0,.225,0);
+  for(const x of [-1.62,1.62]){cribPart(new THREE.BoxGeometry(.14,2.15,1.12),cribDark,x,1.28,0);cribPart(new THREE.BoxGeometry(.18,.08,1.18),cribTrim,x,2.38,0)}
+  cribPart(new THREE.BoxGeometry(3.35,1.7,.14),cribDark,0,1.32,-.48);
+  cribPart(new THREE.BoxGeometry(3.15,.055,.035),cribTrim,0,2.12,-.39);
+  const cribCanvas=document.createElement('canvas');cribCanvas.width=1024;cribCanvas.height=320;const cribCtx=cribCanvas.getContext('2d');
+  cribCtx.fillStyle='#101b25';cribCtx.fillRect(0,0,1024,320);cribCtx.strokeStyle='#70d9e8';cribCtx.lineWidth=12;cribCtx.strokeRect(12,12,1000,296);
+  cribCtx.fillStyle='#70d9e8';cribCtx.font='bold 180px Arial';cribCtx.textAlign='center';cribCtx.textBaseline='middle';cribCtx.fillText('⌂',512,112);
+  cribCtx.fillStyle='#ffffff';cribCtx.font='bold 64px Arial';cribCtx.fillText('HOOK THE CRIB UP',512,250);
+  const cribSign=new THREE.Mesh(new THREE.PlaneGeometry(3.4,1.06),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cribCanvas),toneMapped:false}));cribSign.position.set(0,3.12,.11);cribStation.add(cribSign);
+  const cribGlow=new THREE.PointLight(0x65d9e8,1.1,7);cribGlow.position.set(0,2.5,.5);cribStation.add(cribGlow);
+  // This station is intentionally a visual placeholder; room-customization purchases and mechanics come later.
   // room pillars
-  for(const xx of [-15.5,15.5])for(const zz of [-17.5,17.5]){box(.6,6.1,.6,mats.darkStone,xx,3,zz);box(.9,.25,.9,mats.wood,xx,6.1,zz)}
+  for(const xx of [-15.5,15.5])for(const zz of [-17.5,17.5]){box(.6,8.1,.6,mats.darkStone,xx,4,zz);box(.9,.25,.9,mats.wood,xx,8.1,zz)}
   homeBaseObjects=scene.children.slice(homeStart);
 }
 function buildSkyBalcony(){
