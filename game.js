@@ -914,6 +914,7 @@ function buildSkyBalcony(){
   const beacon=new THREE.PointLight(0x8be8ff,1.8,18);beacon.position.set(0,2,-27);scene.add(beacon);
 }
 let cityWorldMode=false,cityWorldRoot=null,cityCars=[],cityPedestrians=[],cityStreetLights=[],cityReturnPoint=new THREE.Vector3(9.2,0,3.5);
+let battleWorldMode=false,battleWorldRoot=null,activeBattleWorld=null;
 let shootingRangeGate=null,shootingRangeUnlocked=false;
 let houseDog=null,houseDogWaypoints=[],houseDogWaypoint=0,houseDogClock=0;
 function buildEarthCity(){
@@ -1411,6 +1412,127 @@ function playSfx(kind='interact'){
     const [frequency,duration,wave,volume]=presets[kind]||presets.interact;const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.type=wave;osc.frequency.setValueAtTime(frequency,now);if(kind==='travel')osc.frequency.exponentialRampToValueAtTime(920,now+duration);if(kind==='reward')osc.frequency.exponentialRampToValueAtTime(1320,now+duration);gain.gain.setValueAtTime(volume*audioVolume,now);gain.gain.exponentialRampToValueAtTime(.001,now+duration);osc.connect(gain);gain.connect(audioContext.destination);osc.start(now);osc.stop(now+duration+.015);
   }catch(_){}
 }
+
+const battleWorlds=[
+{id:'warehouse',name:'EARTH · WAREHOUSE DISTRICT',tag:'Cargo lanes · forklifts · stacked containers',sky:0x9ba8b2,fog:0x77838c,floor:0x41494d,accent:0xf2a64a,tint:'#553d27',kind:'warehouse'},
+{id:'beach',name:'EARTH · TROPICAL BEACH',tag:'White sand · palms · shoreline bunkers',sky:0x75c9e8,fog:0x7dbbd0,floor:0xd7c18e,accent:0x50d5e9,tint:'#174d5a',kind:'beach'},
+{id:'mars',name:'MARS · RED FRONTIER',tag:'Rust dunes · research domes · rock cover',sky:0xc96f4b,fog:0xa64d36,floor:0x8d4937,accent:0xff9a66,tint:'#613021',kind:'mars'},
+{id:'neptune',name:'NEPTUNE · FROZEN OCEAN',tag:'Blue ice · frozen ridges · alien sea',sky:0x315d9a,fog:0x244a82,floor:0x8bb9d5,accent:0x75eaff,tint:'#153e70',kind:'neptune'},
+{id:'moon',name:'MOON · LUNAR OUTPOST',tag:'Crater fields · moon base · rover wrecks',sky:0x18202c,fog:0x333e4c,floor:0x777d84,accent:0xd7e5f4,tint:'#39424d',kind:'moon'},
+{id:'jungle',name:'JUNGLE PLANET · OVERGROWTH',tag:'Dense canopy · ancient ruins · vines',sky:0x3d8465,fog:0x315d49,floor:0x405d39,accent:0x7df0a1,tint:'#1c4c35',kind:'jungle'},
+{id:'cybercity',name:'CYBER CITY · NEON DISTRICT',tag:'Neon towers · street barricades · skybridges',sky:0x111b3d,fog:0x20254b,floor:0x242a3a,accent:0xff55d8,tint:'#42204d',kind:'cybercity'},
+{id:'volcano',name:'ASHFALL · VOLCANIC WORLD',tag:'Basalt fields · lava channels · ash clouds',sky:0x4a2827,fog:0x47221f,floor:0x282326,accent:0xff6b35,tint:'#55251e',kind:'volcano'},
+{id:'desert',name:'DESERT · CANYON BASE',tag:'Sandstone cliffs · canyon paths · outpost',sky:0xe3ad6f,fog:0xb77c49,floor:0xb38a5d,accent:0xffd18a,tint:'#64452b',kind:'desert'},
+{id:'orbital',name:'ORBITAL STATION · ZERO-G SECTOR',tag:'Space corridors · reactor core · starfield',sky:0x090f22,fog:0x121c36,floor:0x343e50,accent:0x68d9ff,tint:'#183c58',kind:'orbital'}
+];
+function buildBattleWorld(world){
+  const root=new THREE.Group();battleWorldRoot=root;scene.add(root);
+  const mat=(color,roughness=.82,metalness=0,emissive=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness,emissive,emissiveIntensity:emissive?1.25:0});
+  const addBox=(w,h,d,material,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;root.add(m);return m};
+  const addSphere=(r,material,x,y,z,sx=1,sy=1,sz=1)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,12,9),material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;root.add(m);return m};
+  const addCylinder=(rt,rb,hh,material,x,y,z,segments=10)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,hh,segments),material);m.position.set(x,y,z);m.castShadow=true;root.add(m);return m};
+  const floor=mat(world.floor,.96),dark=mat(0x202831,.75,.35),cover=mat(world.kind==='warehouse'?0x65727a:world.kind==='beach'?0xb9a47b:world.kind==='mars'?0x6f382e:world.kind==='neptune'?0x527d9f:world.kind==='moon'?0x555e68:world.kind==='jungle'?0x40553a:world.kind==='cybercity'?0x34384d:world.kind==='volcano'?0x302a2b:world.kind==='desert'?0x9a7048:0x586b7b,.88,.12),glow=mat(world.accent,.32,.35,world.accent);
+  root.add(new THREE.HemisphereLight(world.sky,world.floor,world.kind==='orbital'?.75:1.05));
+  const key=new THREE.DirectionalLight(0xffe6c8,world.kind==='moon'?.55:world.kind==='orbital'?.7:1.65);key.position.set(-18,28,15);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-32;key.shadow.camera.right=32;key.shadow.camera.top=58;key.shadow.camera.bottom=-58;root.add(key);
+  const fill=new THREE.PointLight(world.accent,world.kind==='orbital'?2.2:1.35,58);fill.position.set(0,8,-32);root.add(fill);
+  addBox(48,.8,112,floor,0,-.55,-43);
+  // Raised side boundaries keep the combat lane readable and prevent the player drifting off the map.
+  addBox(1.2,5,112,dark,-23,2,-43);addBox(1.2,5,112,dark,23,2,-43);
+  addBox(48,5,1.2,dark,0,2,-99);
+  for(let z=-8;z>=-92;z-=14){addBox(46,.08,.16,glow,0,.03,z)}
+  // Every world gets a different silhouette, landmarks and cover arrangement.
+  if(world.kind==='warehouse'){
+    for(let z=-8;z>=-88;z-=16){for(const x of [-14,14]){addBox(8,5,7,cover,x,2.5,z);addBox(8,.18,7,dark,x,5.1,z)}}
+    for(let z=-4;z>=-90;z-=12)for(const x of [-6,6]){addBox(3.4,2.4,2.8,cover,x,1.2,z);addBox(3.5,.12,2.9,glow,x,2.45,z)}
+    addBox(34,.45,1.2,dark,0,9,-35);addBox(.5,8,.5,glow,-16,4,-35);addBox(.5,8,.5,glow,16,4,-35);
+    for(let x=-17;x<=17;x+=5)addBox(.12,.12,4,glow,x,8.7,-35);
+  }else if(world.kind==='beach'){
+    const sea=mat(0x168cae,.25,.2),foam=mat(0xc5f5ef,.38,0,0x3b8c91);
+    addBox(12,.35,112,sea,30,-.28,-43);addBox(2,.12,112,foam,22,-.05,-43);
+    for(let z=-8;z>=-88;z-=18){for(const x of [-15,15]){addCylinder(.22,.38,4,mat(0x765039),x,2,z);addSphere(1.9,mat(0x24734f),x,4.4,z,1.6,.42,1.1)}}
+    for(let z=-12;z>=-84;z-=18){addBox(4,2.2,3,cover,-7,1.1,z);addBox(4,2.2,3,cover,7,1.1,z-7)}
+    addBox(10,3,5,mat(0xe6d7b7),0,1.5,-91);addBox(10,.2,5,glow,0,3.1,-91);
+  }else if(world.kind==='mars'){
+    for(let z=-8;z>=-90;z-=10)for(const side of [-1,1]){addSphere(1.8,cover,side*(12+(z%3)),.9,z,1.5,.9,1.2);if(z%20===-8)addBox(5,3,5,dark,side*16,1.5,z-5)}
+    for(const z of [-22,-52,-82]){addCylinder(4,4,3,mat(0x9b8a7c,.55,.25),0,1.5,z,16);addSphere(2.4,mat(0x6e9ba6,.2,.2),0,4,z,1.5,.75,1.5);addBox(7,.2,.3,glow,0,3.1,z-2.5)}
+  }else if(world.kind==='neptune'){
+    const ice=mat(0x9bd8f4,.24,.22),deep=mat(0x164d7b,.25,.35);
+    addBox(8,.12,112,deep,28,-.3,-43);addBox(8,.12,112,deep,-28,-.3,-43);
+    for(let z=-8;z>=-92;z-=9)for(const x of [-17,17]){const shard=addCylinder(.15,1.2,5+(Math.abs(z)%4),ice,x,2,z,5);shard.rotation.z=(x<0?.16:-.16)}
+    for(let z=-15;z>=-85;z-=18)for(const x of [-8,8])addBox(5,2.8,4,cover,x,1.4,z);
+    for(const z of [-28,-58,-88])addSphere(1.4,glow,0,1.1,z,2.5,.18,1.8);
+  }else if(world.kind==='moon'){
+    const crater=mat(0x454d58,.98),hab=mat(0xaab7c3,.5,.45);
+    for(let z=-8;z>=-90;z-=14)for(const x of [-15,15]){addSphere(3,crater,x,-.1,z,1.8,.24,1.4);addBox(5,3,5,cover,x,1.5,z-5)}
+    for(const z of [-24,-58,-88]){addCylinder(3.5,3.5,4,hab,0,2,z,16);addSphere(2.1,mat(0x7098aa,.22,.25),0,4.1,z,1.3,.8,1.3);addBox(8,.16,.18,glow,0,2,z-3.6)}
+  }else if(world.kind==='jungle'){
+    const trunk=mat(0x523c2b),leaf=mat(0x23633e),ruin=mat(0x7a8061);
+    for(let z=-6;z>=-94;z-=8)for(const x of [-18,18]){addCylinder(.35,.55,7,trunk,x,3.5,z,8);addSphere(3,leaf,x,7,z,1.2,.75,1.1);addSphere(2.2,leaf,x+(x>0?-2:2),7.5,z+2,1.3,.8,1.2)}
+    for(let z=-16;z>=-88;z-=18){for(const x of [-8,8]){addBox(4,3,3,ruin,x,1.5,z);addBox(.45,5,.45,ruin,x-2,2.5,z);addBox(.45,5,.45,ruin,x+2,2.5,z)}}
+    for(let z=-20;z>=-90;z-=22){const vine=addCylinder(.08,.08,11,leaf,0,5,z,6);vine.rotation.z=.55}
+  }else if(world.kind==='cybercity'){
+    const tower=mat(0x1b2941,.32,.6),glass=mat(0x142b47,.16,.55);
+    for(let z=-8;z>=-94;z-=14)for(const x of [-16,16]){addBox(7,12,8,tower,x,6,z);for(let y=2;y<11;y+=2.5)addBox(6,.12,.12,glow,x,y,z+4.08);addBox(5,7,.08,glass,x,5,z+4.15)}
+    for(let z=-18;z>=-88;z-=28){addBox(34,.55,1.2,dark,0,7,z);addBox(34,.12,.14,glow,0,7.32,z)}
+    for(let z=-12;z>=-90;z-=20)for(const x of [-7,7]){addBox(3,2.8,2.6,dark,x,1.4,z);addBox(3.1,.12,.12,glow,x,2.85,z)}
+  }else if(world.kind==='volcano'){
+    const lava=mat(0xff4c16,.25,0,0xff2b00),basalt=mat(0x201c20,.98);
+    for(const x of [-15,15]){addBox(5,.3,112,lava,x,-.15,-43);for(let z=-8;z>=-90;z-=12)addSphere(2,basalt,x+(x<0?-2:2),1,z,1.5,.7,1.2)}
+    for(let z=-10;z>=-90;z-=16)for(const x of [-8,8])addBox(5,2.5,4,cover,x,1.25,z);
+    for(let z=-20;z>=-88;z-=22){const smoke=addSphere(2.2,mat(0x4b4545,.98),-17,8,z,1.3,2.2,1.3)}
+    for(let z=-18;z>=-90;z-=18)addSphere(.35,lava,(z%2? -5:5),.2,z,2,.3,1.4);
+  }else if(world.kind==='desert'){
+    const sandstone=mat(0xb88a58),ridge=mat(0x805b3c);
+    for(const x of [-19,19]){addBox(7,16,112,sandstone,x,7,-43);for(let z=-8;z>=-90;z-=18)addBox(7,2,6,ridge,x+(x<0?1:-1),15,z)}
+    for(let z=-14;z>=-90;z-=18)for(const x of [-8,8]){addBox(5,3,4,cover,x,1.5,z);addBox(5.2,.15,4.2,glow,x,3.1,z)}
+    for(const z of [-25,-58,-88]){addBox(12,1,2,sandstone,0,6,z);addBox(1.4,6,2,sandstone,-5.3,3,z);addBox(1.4,6,2,sandstone,5.3,3,z)}
+  }else if(world.kind==='orbital'){
+    const panel=mat(0x526276,.45,.65),glass=mat(0x07182d,.12,.65),star=mat(0xd9f3ff,.2,.2,0x9bcfff);
+    for(let z=-8;z>=-96;z-=12){for(const x of [-20,20]){addBox(4,8,8,panel,x,4,z);addBox(.12,7,7,glow,x+(x<0?2.05:-2.05),4,z)}}
+    for(let z=-16;z>=-88;z-=24){addBox(38,.35,1,panel,0,8,z);addBox(9,5,.12,glass,0,4,z-2)}
+    for(let z=-12;z>=-96;z-=12){addBox(44,.1,.12,glow,0,.12,z)}
+    for(let i=0;i<46;i++){const x=((i*37)%43)-21,y=5+(i%7)*1.7,z=-4-((i*19)%92);addSphere(.045,star,x,y,z)}
+    addCylinder(2.8,2.8,5,glow,0,2,-90,20);addSphere(2,mat(0x76dfff,.15,.45,0x268dff),0,5,-90,1,1,1);
+  }
+  // Tactical cover islands and illuminated route markers appear in every arena.
+  for(let i=0;i<8;i++){const z=-13-i*10,x=(i%2? -1:1)*(5.5+(i%3)*1.5);addBox(3.2,1.55,2.6,cover,x,.78,z);addBox(3.25,.08,2.65,glow,x,1.6,z)}
+  const entry=mat(0x17232d,.4,.5);addBox(12,5,1.4,entry,0,2.5,-96);addBox(8,.22,.16,glow,0,5.1,-95.2);
+}
+function clearBattleActors(){
+  for(const e of enemies)scene.remove(e);enemies.length=0;
+  for(const p of projectiles)scene.remove(p.mesh);projectiles.length=0;
+}
+function enterBattleWorld(id){
+  const world=battleWorlds.find(item=>item.id===id);if(!world)return;
+  if(battleWorldRoot)scene.remove(battleWorldRoot);clearBattleActors();
+  if(cityWorldRoot){scene.remove(cityWorldRoot);cityWorldRoot=null;cityWorldMode=false}
+  battleWorldMode=true;activeBattleWorld=world;outside=true;skyBaseMode=false;missionActive=true;seated=false;layingDown=false;restingFurniture=null;attackHeld=false;gameTime=0;kills=0;health=100;ammo=maxAmmo;
+  homeBaseObjects.forEach(object=>object.visible=false);skyDeckObjects.forEach(object=>object.visible=false);
+  controls.classList.remove('sky-mode');controls.classList.add('outside-mode');gameRoot.classList.add('mission-hud');
+  scene.background=new THREE.Color(world.sky);scene.fog=new THREE.Fog(world.fog,35,135);
+  buildBattleWorld(world);player.position.set(0,.12,12);playerVelocity.set(0,0,0);yaw=0;player.rotation.y=0;
+  actionBtn.style.display='inline-block';actionBtn.textContent='RETURN TO SKY BASE';getUpBtn.style.display='none';
+  objective.textContent=world.name+' · DEPLOYED  |  Clear the combat lane and push toward the enemy outpost.';
+  updateHud();closeWorldSelector();toastMsg('DEPLOYED · '+world.name);playSfx('travel');
+}
+function returnFromBattleWorld(){
+  if(!battleWorldMode)return;
+  if(battleWorldRoot)scene.remove(battleWorldRoot);battleWorldRoot=null;clearBattleActors();activeBattleWorld=null;
+  battleWorldMode=false;missionActive=false;outside=false;skyBaseMode=false;gameTime=0;attackHeld=false;playerVelocity.set(0,0,0);
+  homeBaseObjects.forEach(object=>object.visible=true);skyDeckObjects.forEach(object=>object.visible=true);
+  controls.classList.remove('outside-mode','sky-mode');gameRoot.classList.remove('mission-hud');
+  scene.background=new THREE.Color(0x83bfe4);scene.fog=new THREE.Fog(0x83bfe4,38,125);
+  player.position.set(0,0,-15.2);yaw=0;player.rotation.y=0;camera.position.set(0,5,2);
+  actionBtn.style.display='inline-block';actionBtn.textContent='SELECT WORLD';updateHud();updateRoomActionPrompt();
+  objective.textContent='SKY BASE · Home restored. Use the transporter or your phone to deploy to another world.';
+  toastMsg('RETURNED TO SKY BASE');playSfx('travel');
+}
+function renderWorldCards(){
+  const grid=document.getElementById('worldGrid');if(!grid)return;
+  grid.innerHTML=battleWorlds.map(world=>'<button class="worldCard" type="button" data-world="'+world.id+'" style="--world-accent:#'+world.accent.toString(16).padStart(6,'0')+';--world-tint:'+world.tint+'"><strong>'+world.name+'</strong><span>'+world.tag+'</span><em>DEPLOY →</em></button>').join('');
+  grid.querySelectorAll('[data-world]').forEach(button=>button.addEventListener('click',()=>enterBattleWorld(button.dataset.world)));
+}
+
 function openWorldSelector(){if(worldSelector){worldSelector.classList.add('open');playSfx('menu')}}
 function closeWorldSelector(){if(worldSelector)worldSelector.classList.remove('open');playSfx('menu')}
 function rememberNpcInteraction(npc){const id=npc.userData.npcId||'city-resident',memory=npcMemories[id]||{visits:0,topics:[]};memory.visits=(memory.visits||0)+1;memory.lastSeenHour=Number(dayClockHours.toFixed(2));memory.topics=Array.from(new Set([...(memory.topics||[]),'greeted'])).slice(-8);npcMemories[id]=memory;try{localStorage.setItem('bluunbi_npc_memories',JSON.stringify(npcMemories))}catch(_){}return memory}
@@ -1572,6 +1694,8 @@ phonePanel.addEventListener('click',e=>{if(e.target===phonePanel)phonePanel.clas
 document.getElementById('phoneSettings').addEventListener('click',()=>{phonePanel.classList.remove('open');showDesktop(2);playUiTone(620)});
 document.getElementById('phoneDevelopment').addEventListener('click',()=>{phonePanel.classList.remove('open');showDesktop(1);playUiTone(620)});
 document.getElementById('phoneRecover').addEventListener('click',recoverToSafeCheckpoint);
+document.getElementById('phoneWorlds').addEventListener('click',()=>{phonePanel.classList.remove('open');openWorldSelector()});
+renderWorldCards();
 
 
 let previous=performance.now();
@@ -1619,7 +1743,7 @@ function nearestRoomInteractable(){
 function updateRoomActionPrompt(){
   const rest=nearestRestSpot();const item=nearestRoomInteractable();
   const canInteract=!!(rest||item);
-  actionBtn.textContent=rest?(rest.kind==='bed'?'LAY DOWN':'SIT DOWN'):(item?(item.station==='transporter'?'SELECT WORLD':item.station==='rangeGate'&&playerLevel<80?'LOCKED · LEVEL 80 REQUIRED':item.station==='rangeGate'?'OPEN SHOOTING RANGE':item.station==='bike'&&playerLevel<30?'LOCKED · LEVEL 30 REQUIRED':'USE '+item.name):'');
+  actionBtn.textContent=battleWorldMode?'RETURN TO SKY BASE':(rest?(rest.kind==='bed'?'LAY DOWN':'SIT DOWN'):(item?(item.station==='transporter'?'SELECT WORLD':item.station==='rangeGate'&&playerLevel<80?'LOCKED · LEVEL 80 REQUIRED':item.station==='rangeGate'?'OPEN SHOOTING RANGE':item.station==='bike'&&playerLevel<30?'LOCKED · LEVEL 30 REQUIRED':'USE '+item.name):''));
   actionBtn.style.display=canInteract&&!seated&&!layingDown?'inline-block':'none';
 }
 getUpBtn.addEventListener('click',()=>{if(!started||outside||(!seated&&!layingDown))return;seated=false;layingDown=false;restingFurniture=null;if(partnerFigure){scene.remove(partnerFigure);partnerFigure=null}getUpBtn.style.display='none';actionBtn.style.display='inline-block';updateRoomActionPrompt();objective.textContent='You are standing in your room. Walk to the doorway to explore outside.';toastMsg('YOU GOT UP')});
@@ -1629,7 +1753,7 @@ actionBtn.addEventListener('click',()=>{if(!started){startGame();return;}if(!out
   const item=nearestRoomInteractable();
   if(item){if(item.station==='transporter'){openWorldSelector();playSfx('interact');return}if(item.station==='rangeGate'){if(playerLevel<80){toastMsg('SHOOTING RANGE LOCKED · REACH LEVEL 80');playUiTone(180);return}if(shootingRangeGate){scene.remove(shootingRangeGate);shootingRangeGate=null}shootingRangeUnlocked=true;const gateIndex=roomInteractables.findIndex(interactable=>interactable.station==='rangeGate');if(gateIndex!==-1)roomInteractables.splice(gateIndex,1);toastMsg('SHOOTING RANGE UNLOCKED');playSfx('reward');updateRoomActionPrompt();return}if(item.station==='bike'&&playerLevel<30){toastMsg('DIRTBIKE WORKSHOP LOCKED · REACH LEVEL 30');playUiTone(180);return}if(item.station){showStation(item.station);playUiTone(680);playSfx('interact')}else toastMsg(item.message);return}
   toastMsg('Walk up to an object or station to interact. The house exit is temporarily disabled.');
-}else if(cityWorldMode){const npc=nearestCityNpc();if(npc)interactWithCityNpc(npc);else if(player.position.distanceTo(cityReturnPoint)<3.2)returnFromEarthCity();else toastMsg('WALK UP TO A RESIDENT OR THE HOME BASE PAD')}else if(skyBaseMode){if(player.position.z<-26.2)startMissionJump();else toastMsg('WALK TO THE GLOWING EDGE BEFORE JUMPING')}else{toastMsg('FOLLOW THE ROAD INTO THE RUINS')}});attackBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();attackHeld=true;if(attackBtn.setPointerCapture)attackBtn.setPointerCapture(e.pointerId)});['pointerup','pointercancel','pointerleave','lostpointercapture'].forEach(ev=>attackBtn.addEventListener(ev,e=>{e.preventDefault();e.stopPropagation();attackHeld=false}));attackBtn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation()});
+}else if(battleWorldMode){returnFromBattleWorld()}else if(cityWorldMode){const npc=nearestCityNpc();if(npc)interactWithCityNpc(npc);else if(player.position.distanceTo(cityReturnPoint)<3.2)returnFromEarthCity();else toastMsg('WALK UP TO A RESIDENT OR THE HOME BASE PAD')}else if(skyBaseMode){if(player.position.z<-26.2)startMissionJump();else toastMsg('WALK TO THE GLOWING EDGE BEFORE JUMPING')}else{toastMsg('FOLLOW THE ROAD INTO THE RUINS')}});attackBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();attackHeld=true;if(attackBtn.setPointerCapture)attackBtn.setPointerCapture(e.pointerId)});['pointerup','pointercancel','pointerleave','lostpointercapture'].forEach(ev=>attackBtn.addEventListener(ev,e=>{e.preventDefault();e.stopPropagation();attackHeld=false}));attackBtn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation()});
 let stickPointer=null;function setStick(e){const r=stickArea.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=39,len=Math.hypot(dx,dy)||1;if(len>max){dx=dx/len*max;dy=dy/len*max}stick.style.transform='translate('+dx+'px,'+dy+'px)';moveX=dx/max;moveY=dy/max}
 stickArea.addEventListener('pointerdown',e=>{stickPointer=e.pointerId;stickArea.setPointerCapture(e.pointerId);setStick(e)});stickArea.addEventListener('pointermove',e=>{if(e.pointerId===stickPointer)setStick(e)});function resetStick(){stickPointer=null;moveX=0;moveY=0;stick.style.transform='translate(0,0)'}stickArea.addEventListener('pointerup',resetStick);stickArea.addEventListener('pointercancel',resetStick);
 let cameraStickPointer=null;
