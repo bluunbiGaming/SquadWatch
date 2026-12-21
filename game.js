@@ -169,7 +169,7 @@ function buildHouse(){
   // Range nameplate at the entrance, facing players arriving from the main room.
   // Rustic western-style wooden sign. The range remains in the back-right wing.
   const rangeSignWood=new THREE.MeshStandardMaterial({color:0x563321,roughness:.88,metalness:.04});
-  const rangeSignBoard=new THREE.Mesh(new THREE.BoxGeometry(5.0,1.38,.18),rangeSignWood);rangeSignBoard.position.set(18.1,5.4,10);rangeSignBoard.rotation.y=Math.PI/2;rangeSignBoard.castShadow=true;rangeSignBoard.receiveShadow=true;scene.add(rangeSignBoard);
+  const rangeSignBoard=new THREE.Mesh(new THREE.BoxGeometry(5.0,1.38,.18),rangeSignWood);rangeSignBoard.position.set(18.1,5.4,10);rangeSignBoard.rotation.y=-Math.PI/2;rangeSignBoard.castShadow=true;rangeSignBoard.receiveShadow=true;scene.add(rangeSignBoard);
   const rangeSignCanvas=document.createElement('canvas');rangeSignCanvas.width=1024;rangeSignCanvas.height=256;
   const rangeSignCtx=rangeSignCanvas.getContext('2d');
   const woodWash=rangeSignCtx.createLinearGradient(0,0,0,256);woodWash.addColorStop(0,'#8a5838');woodWash.addColorStop(.5,'#70432d');woodWash.addColorStop(1,'#4a2a1e');
@@ -182,7 +182,20 @@ function buildHouse(){
   rangeSignCtx.fillText('SHOOTING RANGE',512,130,820);rangeSignCtx.shadowBlur=0;
   const rangeSignTexture=new THREE.CanvasTexture(rangeSignCanvas);rangeSignTexture.colorSpace=THREE.SRGBColorSpace;
   const rangeSign=new THREE.Mesh(new THREE.PlaneGeometry(4.78,1.2),new THREE.MeshBasicMaterial({map:rangeSignTexture,side:THREE.DoubleSide,toneMapped:false}));
-  rangeSign.position.set(17.99,5.4,10);rangeSign.rotation.y=Math.PI/2;scene.add(rangeSign);
+  rangeSign.position.set(17.99,5.4,10);rangeSign.rotation.y=-Math.PI/2;scene.add(rangeSign);
+
+  // Full-width locked western-style security gate across the shooting-range entrance.
+  shootingRangeGate=new THREE.Group();shootingRangeGate.position.set(16.15,0,10);scene.add(shootingRangeGate);
+  const gateMetal=new THREE.MeshStandardMaterial({color:0x20252b,metalness:.82,roughness:.3});
+  const gateRed=new THREE.MeshStandardMaterial({color:0x8f2521,metalness:.48,roughness:.34,emissive:0x280505});
+  const gateGlow=new THREE.MeshStandardMaterial({color:0xffc46b,emissive:0x7d3108,emissiveIntensity:1.2,metalness:.45,roughness:.25});
+  for(const z of [-3.55,3.55]){const rail=new THREE.Mesh(new THREE.BoxGeometry(.24,3.5,.22),gateMetal);rail.position.set(0,1.75,z);shootingRangeGate.add(rail)}
+  for(let z=-3.25;z<=3.26;z+=.5){const bar=new THREE.Mesh(new THREE.BoxGeometry(.13,3.25,.13),gateMetal);bar.position.set(0,1.62,z);bar.castShadow=true;shootingRangeGate.add(bar);const cap=new THREE.Mesh(new THREE.SphereGeometry(.105,10,8),gateGlow);cap.position.set(0,3.32,z);shootingRangeGate.add(cap)}
+  const gateTop=new THREE.Mesh(new THREE.BoxGeometry(.2,.22,7.2),gateRed);gateTop.position.set(0,3.43,0);shootingRangeGate.add(gateTop);
+  const gateBadge=new THREE.Mesh(new THREE.BoxGeometry(.25,.72,1.5),gateRed);gateBadge.position.set(0,2.55,0);shootingRangeGate.add(gateBadge);
+  const gateBadgeText=document.createElement('canvas');gateBadgeText.width=512;gateBadgeText.height=256;const gateCtx=gateBadgeText.getContext('2d');gateCtx.fillStyle='#52130f';gateCtx.fillRect(0,0,512,256);gateCtx.fillStyle='#ffd28c';gateCtx.font='bold 54px Georgia';gateCtx.textAlign='center';gateCtx.textBaseline='middle';gateCtx.fillText('LEVEL 80',256,128);
+  const gateTextMesh=new THREE.Mesh(new THREE.PlaneGeometry(1.35,.65),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(gateBadgeText),toneMapped:false,side:THREE.DoubleSide}));gateTextMesh.position.set(-.14,2.55,0);gateTextMesh.rotation.y=-Math.PI/2;shootingRangeGate.add(gateTextMesh);
+  shootingRangeUnlocked=false;
 
   // Futuristic laboratory ceiling: smooth white acoustic panels, metal seams,
   // recessed LED strips and flush ventilation panels. No timber beams or boards.
@@ -385,8 +398,6 @@ function buildHouse(){
   const downBeam=new THREE.Mesh(new THREE.CylinderGeometry(.42,1.42,4.9,32,1,true),new THREE.MeshBasicMaterial({color:0x42dfff,transparent:true,opacity:.075,side:THREE.DoubleSide,depthWrite:false}));downBeam.position.y=-2.5;overheadRig.add(downBeam);
   transporterPulseLight=new THREE.SpotLight(0x63eaff,5.2,11,Math.PI/5,.55,1.25);transporterPulseLight.position.set(0,6.25,-1.55);transporterPulseLight.target.position.set(0,.1,-1.55);scene.add(transporterPulseLight,transporterPulseLight.target);
   const transporterFloorGlow=new THREE.PointLight(0x35dfff,1.8,5.5);transporterFloorGlow.position.set(0,.55,-1.55);scene.add(transporterFloorGlow);transporterPulseMaterials=[overheadGlow,transporterGlow];
-  const podSignCanvas=document.createElement('canvas');podSignCanvas.width=768;podSignCanvas.height=144;const podSignCtx=podSignCanvas.getContext('2d');podSignCtx.fillStyle='#07131e';podSignCtx.fillRect(0,0,768,144);podSignCtx.strokeStyle='#55e9ff';podSignCtx.lineWidth=8;podSignCtx.strokeRect(6,6,756,132);podSignCtx.fillStyle='#ffffff';podSignCtx.font='bold 50px Arial';podSignCtx.textAlign='center';podSignCtx.textBaseline='middle';podSignCtx.fillText('SECTOR TRANSPORT',384,74);
-  const podSign=new THREE.Mesh(new THREE.PlaneGeometry(2.5,.48),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(podSignCanvas),toneMapped:false,side:THREE.DoubleSide}));podSign.position.set(0,3.02,.08);transporterRig.add(podSign);
   addRoomInteractable('SECTOR TRANSPORTER',0,-1.55,'Travel between worlds and locations across the sectors.',2.6,'transporter');
 
   // Rotate the entire workstation assembly as one unit so the monitor faces point toward the doorway.
@@ -421,6 +432,7 @@ function buildHouse(){
   roomInteractables.length=0;
   // Re-register the transporter after clearing the room interaction list.
   addRoomInteractable('SECTOR TRANSPORTER',0,-1.55,'Step onto the pad to choose a world.',2.5,'transporter');
+  addRoomInteractable('SHOOTING RANGE GATE',14.15,10,'Reach Level 80 to unlock the shooting range.',3.0,'rangeGate');
   // Four physical homebase stations: each has a distinct silhouette, lit console and walk-up interaction.
   const stationMetal=new THREE.MeshStandardMaterial({color:0x202b35,metalness:.78,roughness:.28});
   const stationTrim=new THREE.MeshStandardMaterial({color:0xb99a61,metalness:.82,roughness:.24});
@@ -834,6 +846,7 @@ function buildSkyBalcony(){
   const beacon=new THREE.PointLight(0x8be8ff,1.8,18);beacon.position.set(0,2,-27);scene.add(beacon);
 }
 let cityWorldMode=false,cityWorldRoot=null,cityCars=[],cityPedestrians=[],cityStreetLights=[],cityReturnPoint=new THREE.Vector3(9.2,0,3.5);
+let shootingRangeGate=null,shootingRangeUnlocked=false;
 let houseDog=null,houseDogWaypoints=[],houseDogWaypoint=0,houseDogClock=0;
 function buildEarthCity(){
   cityWorldRoot=new THREE.Group();scene.add(cityWorldRoot);cityCars=[];cityPedestrians=[];cityStreetLights=[];
@@ -1069,6 +1082,8 @@ function movePerson(obj,dt){
       {minX:.75,maxX:4.55,minZ:14.75,maxZ:16.65},
       // Transporter footprint; the Matrix chair now floats directly above its capsule.
       // The transporter pad remains walkable so players can step onto it.
+      // The shooting-range gate blocks the full entrance until Level 80.
+      ...(!shootingRangeUnlocked?[{minX:15.75,maxX:16.55,minZ:6,maxZ:14}]:[]),
       // Shooting-range corridor side walls and far target wall.
       {minX:16,maxX:30,minZ:5.55,maxZ:6.45},
       {minX:16,maxX:30,minZ:13.55,maxZ:14.45},
@@ -1442,7 +1457,7 @@ function nearestRoomInteractable(){
 function updateRoomActionPrompt(){
   const rest=nearestRestSpot();const item=nearestRoomInteractable();
   const canInteract=!!(rest||item);
-  actionBtn.textContent=rest?(rest.kind==='bed'?'LAY DOWN':'SIT DOWN'):(item?(item.station==='transporter'?'SELECT WORLD':item.station==='bike'&&playerLevel<30?'LOCKED · LEVEL 30 REQUIRED':'USE '+item.name):'');
+  actionBtn.textContent=rest?(rest.kind==='bed'?'LAY DOWN':'SIT DOWN'):(item?(item.station==='transporter'?'SELECT WORLD':item.station==='rangeGate'&&playerLevel<80?'LOCKED · LEVEL 80 REQUIRED':item.station==='rangeGate'?'OPEN SHOOTING RANGE':item.station==='bike'&&playerLevel<30?'LOCKED · LEVEL 30 REQUIRED':'USE '+item.name):'');
   actionBtn.style.display=canInteract&&!seated&&!layingDown?'inline-block':'none';
 }
 getUpBtn.addEventListener('click',()=>{if(!started||outside||(!seated&&!layingDown))return;seated=false;layingDown=false;restingFurniture=null;if(partnerFigure){scene.remove(partnerFigure);partnerFigure=null}getUpBtn.style.display='none';actionBtn.style.display='inline-block';updateRoomActionPrompt();objective.textContent='You are standing in your room. Walk to the doorway to explore outside.';toastMsg('YOU GOT UP')});
@@ -1450,7 +1465,7 @@ actionBtn.addEventListener('click',()=>{if(!started){startGame();return;}if(!out
   const rest=nearestRestSpot();
   if(rest){restingFurniture=rest;seated=rest.kind==='chair';layingDown=rest.kind==='bed';if(seated)setSeatedPose();else setLyingPose();player.position.set(rest.position.x-.58,rest.kind==='bed'? 1.16:.12,rest.kind==='bed'?rest.position.z-1.0:rest.position.z);player.rotation.y=rest.rotation;if(rest.kind==='bed'&&partnerType&&relationshipPoints>=100)spawnPartnerOnBed();getUpBtn.textContent=rest.kind==='bed'?'GET UP':'STAND UP';getUpBtn.style.display='inline-block';actionBtn.style.display='none';objective.textContent=rest.kind==='bed'?(partnerType&&relationshipPoints>=100?'You are relaxing together. Press GET UP when ready.':'You are resting on the bed. Press GET UP when ready.'):'You are sitting down. Press STAND UP when you are ready.';toastMsg(rest.kind==='bed'?(partnerType&&relationshipPoints>=100?'RELAXING TOGETHER':'YOU LIE DOWN'):'YOU SAT DOWN');return}
   const item=nearestRoomInteractable();
-  if(item){if(item.station==='transporter'){openWorldSelector();playSfx('interact');return}if(item.station==='bike'&&playerLevel<30){toastMsg('DIRTBIKE WORKSHOP LOCKED · REACH LEVEL 30');playUiTone(180);return}if(item.station){showStation(item.station);playUiTone(680);playSfx('interact')}else toastMsg(item.message);return}
+  if(item){if(item.station==='transporter'){openWorldSelector();playSfx('interact');return}if(item.station==='rangeGate'){if(playerLevel<80){toastMsg('SHOOTING RANGE LOCKED · REACH LEVEL 80');playUiTone(180);return}if(shootingRangeGate){scene.remove(shootingRangeGate);shootingRangeGate=null}shootingRangeUnlocked=true;roomInteractables=roomInteractables.filter(x=>x.station!=='rangeGate');toastMsg('SHOOTING RANGE UNLOCKED');playSfx('reward');updateRoomActionPrompt();return}if(item.station==='bike'&&playerLevel<30){toastMsg('DIRTBIKE WORKSHOP LOCKED · REACH LEVEL 30');playUiTone(180);return}if(item.station){showStation(item.station);playUiTone(680);playSfx('interact')}else toastMsg(item.message);return}
   toastMsg('Walk up to an object or station to interact. The house exit is temporarily disabled.');
 }else if(cityWorldMode){const npc=nearestCityNpc();if(npc)interactWithCityNpc(npc);else if(player.position.distanceTo(cityReturnPoint)<3.2)returnFromEarthCity();else toastMsg('WALK UP TO A RESIDENT OR THE HOME BASE PAD')}else if(skyBaseMode){if(player.position.z<-26.2)startMissionJump();else toastMsg('WALK TO THE GLOWING EDGE BEFORE JUMPING')}else{toastMsg('FOLLOW THE ROAD INTO THE RUINS')}});attackBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();attackHeld=true;if(attackBtn.setPointerCapture)attackBtn.setPointerCapture(e.pointerId)});['pointerup','pointercancel','pointerleave','lostpointercapture'].forEach(ev=>attackBtn.addEventListener(ev,e=>{e.preventDefault();e.stopPropagation();attackHeld=false}));attackBtn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation()});
 let stickPointer=null;function setStick(e){const r=stickArea.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=39,len=Math.hypot(dx,dy)||1;if(len>max){dx=dx/len*max;dy=dy/len*max}stick.style.transform='translate('+dx+'px,'+dy+'px)';moveX=dx/max;moveY=dy/max}
