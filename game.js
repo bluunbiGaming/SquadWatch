@@ -222,7 +222,7 @@ function buildHouse(){
   box(.13,.045,.18,mats.gold,.62,1.34,2.59);
   // Modems, routers and all visible desk cables have been removed for a clean setup.
   // Sector transporter pod: a floor-mounted portal station directly in front of the computer workstation.
-  const transporterRig=new THREE.Group();transporterRig.position.set(0,0,-5.2);scene.add(transporterRig);
+  const transporterRig=new THREE.Group();transporterRig.position.set(0,0,-1.55);scene.add(transporterRig);
   const transporterDark=new THREE.MeshStandardMaterial({color:0x17232d,metalness:.88,roughness:.2});
   const transporterGold=new THREE.MeshStandardMaterial({color:0xc5a46a,metalness:.92,roughness:.18});
   const transporterGlow=new THREE.MeshStandardMaterial({color:0x55e9ff,emissive:0x087f9d,emissiveIntensity:1.6,metalness:.48,roughness:.2});
@@ -240,17 +240,17 @@ function buildHouse(){
   }
   const podTop=new THREE.Mesh(new THREE.SphereGeometry(.24,20,12),transporterGlow);podTop.position.set(0,2.72,0);transporterRig.add(podTop);
   // Suspended cyan halo and focused downlight illuminate the transporter pad.
-  const overheadRig=new THREE.Group();overheadRig.position.set(0,6.65,-5.2);scene.add(overheadRig);
+  const overheadRig=new THREE.Group();overheadRig.position.set(0,6.65,-1.55);scene.add(overheadRig);
   const overheadMetal=new THREE.MeshStandardMaterial({color:0x17232d,metalness:.9,roughness:.2}),overheadGlow=new THREE.MeshStandardMaterial({color:0x62eaff,emissive:0x16b9df,emissiveIntensity:2.1,metalness:.35,roughness:.18});
   const overheadHaloOuter=new THREE.Mesh(new THREE.TorusGeometry(1.72,.075,12,72),overheadMetal);overheadHaloOuter.rotation.x=Math.PI/2;overheadRig.add(overheadHaloOuter);
   const overheadHaloInner=new THREE.Mesh(new THREE.TorusGeometry(1.48,.035,8,72),overheadGlow);overheadHaloInner.rotation.x=Math.PI/2;overheadRig.add(overheadHaloInner);
   for(let i=0;i<8;i++){const a=i*Math.PI/4,emitter=new THREE.Mesh(new THREE.BoxGeometry(.34,.055,.12),overheadGlow);emitter.position.set(Math.cos(a)*1.58,0,Math.sin(a)*1.58);emitter.rotation.y=-a;overheadRig.add(emitter)}
   const downBeam=new THREE.Mesh(new THREE.CylinderGeometry(.42,1.42,4.9,32,1,true),new THREE.MeshBasicMaterial({color:0x42dfff,transparent:true,opacity:.075,side:THREE.DoubleSide,depthWrite:false}));downBeam.position.y=-2.5;overheadRig.add(downBeam);
-  transporterPulseLight=new THREE.SpotLight(0x63eaff,5.2,11,Math.PI/5,.55,1.25);transporterPulseLight.position.set(0,6.25,-5.2);transporterPulseLight.target.position.set(0,.1,-5.2);scene.add(transporterPulseLight,transporterPulseLight.target);
-  const transporterFloorGlow=new THREE.PointLight(0x35dfff,1.8,5.5);transporterFloorGlow.position.set(0,.55,-5.2);scene.add(transporterFloorGlow);transporterPulseMaterials=[overheadGlow,transporterGlow];
+  transporterPulseLight=new THREE.SpotLight(0x63eaff,5.2,11,Math.PI/5,.55,1.25);transporterPulseLight.position.set(0,6.25,-1.55);transporterPulseLight.target.position.set(0,.1,-1.55);scene.add(transporterPulseLight,transporterPulseLight.target);
+  const transporterFloorGlow=new THREE.PointLight(0x35dfff,1.8,5.5);transporterFloorGlow.position.set(0,.55,-1.55);scene.add(transporterFloorGlow);transporterPulseMaterials=[overheadGlow,transporterGlow];
   const podSignCanvas=document.createElement('canvas');podSignCanvas.width=768;podSignCanvas.height=144;const podSignCtx=podSignCanvas.getContext('2d');podSignCtx.fillStyle='#07131e';podSignCtx.fillRect(0,0,768,144);podSignCtx.strokeStyle='#55e9ff';podSignCtx.lineWidth=8;podSignCtx.strokeRect(6,6,756,132);podSignCtx.fillStyle='#ffffff';podSignCtx.font='bold 50px Arial';podSignCtx.textAlign='center';podSignCtx.textBaseline='middle';podSignCtx.fillText('SECTOR TRANSPORT',384,74);
   const podSign=new THREE.Mesh(new THREE.PlaneGeometry(2.5,.48),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(podSignCanvas),toneMapped:false,side:THREE.DoubleSide}));podSign.position.set(0,3.02,.08);transporterRig.add(podSign);
-  addRoomInteractable('SECTOR TRANSPORTER',0,-5.2,'Travel between worlds and locations across the sectors.',2.6,'transporter');
+  addRoomInteractable('SECTOR TRANSPORTER',0,-1.55,'Travel between worlds and locations across the sectors.',2.6,'transporter');
 
   // Rotate the entire workstation assembly as one unit so the monitor faces point toward the doorway.
   const workstationParts=scene.children.splice(workstationStart);
@@ -264,7 +264,7 @@ function buildHouse(){
   });
   workstationRig.rotation.y=Math.PI;
   // Matrix-inspired black leather operator chair with sculpted segmented padding and red piping.
-  const chairRig=new THREE.Group();chairRig.position.set(0,0,-1.55);scene.add(chairRig);registerRestFurniture('Computer Chair','chair',chairRig.position);
+  const chairRig=new THREE.Group();chairRig.position.set(0,3.08,-1.55);scene.add(chairRig); // Suspended above the transporter as a visual centerpiece; it is not a usable seat.
   const chairLeather=new THREE.MeshStandardMaterial({color:0x080b10,roughness:.28,metalness:.12}),chairCushion=new THREE.MeshStandardMaterial({color:0x171d25,roughness:.42,metalness:.08}),chairRed=new THREE.MeshStandardMaterial({color:0x8d1827,emissive:0x26030a,emissiveIntensity:.38,roughness:.3,metalness:.35}),chairChrome=new THREE.MeshStandardMaterial({color:0x87949d,metalness:.9,roughness:.2});
   const chairPart=(w,h,d,mat,x,y,z,rx=0,ry=0,rz=0)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=true;m.receiveShadow=true;chairRig.add(m);return m};
   const chairCylinder=(rt,rb,h,mat,x,y,z,seg=16)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),mat);m.position.set(x,y,z);m.castShadow=true;chairRig.add(m);return m};
@@ -906,9 +906,8 @@ function movePerson(obj,dt){
       {minX:-3.7,maxX:-.7,minZ:12.35,maxZ:16.35},
       // Wardrobe cabinet, including its side panels and projecting frame.
       {minX:.75,maxX:4.55,minZ:14.75,maxZ:16.65},
-      // Relocated Matrix chair and transporter pod on the far side of the desk.
-      {minX:-.9,maxX:.9,minZ:-2.45,maxZ:-.65},
-      {minX:-1.75,maxX:1.75,minZ:-6.95,maxZ:-3.45}
+      // Transporter footprint; the Matrix chair now floats directly above its capsule.
+      {minX:-1.75,maxX:1.75,minZ:-3.35,maxZ:.25}
     ];
     for(const obstacle of solidFurniture){
       const inside=(x,z)=>x>obstacle.minX-bodyRadius&&x<obstacle.maxX+bodyRadius&&z>obstacle.minZ-bodyRadius&&z<obstacle.maxZ+bodyRadius;
