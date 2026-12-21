@@ -122,6 +122,18 @@ function buildHouse(){
       const moonBall=new THREE.Mesh(new THREE.SphereGeometry(.3,18,14),new THREE.MeshBasicMaterial({color:0xe6edff}));moonBall.position.set(1.55,1.15,.03);moonBall.visible=false;windowGroup.add(moonBall);
       const stars=new THREE.Group();windowGroup.add(stars);
       for(let k=0;k<18;k++){const star=new THREE.Mesh(new THREE.SphereGeometry(.025,6,6),new THREE.MeshBasicMaterial({color:0xffffff}));star.position.set(-2.35+(k%6)*.9,-1.45+Math.floor(k/6)*1.25,.04);stars.add(star)}
+      // Layered cloudscape gives the room a living view from high above the world.
+      const cloudscape=new THREE.Group();windowGroup.add(cloudscape);
+      const cloudMaterials=[new THREE.MeshBasicMaterial({color:0xf8fdff,transparent:true,opacity:.96}),new THREE.MeshBasicMaterial({color:0xdcecf5,transparent:true,opacity:.78}),new THREE.MeshBasicMaterial({color:0xb9d1df,transparent:true,opacity:.58})];
+      for(let layer=0;layer<3;layer++){
+        const band=new THREE.Group();band.position.z=-.055-layer*.018;cloudscape.add(band);
+        for(let c=0;c<4;c++){
+          const puffGroup=new THREE.Group();puffGroup.position.set(-3.1+c*2.15+(layer%2)*.72,-1.25+layer*.38+Math.sin(c*1.7+layer)*.42,0);puffGroup.scale.set(.72+((c+layer)%3)*.18,.58+((c*2+layer)%2)*.16,1);band.add(puffGroup);
+          for(const [px,py,pr] of [[-.42,0,.48],[0,.19,.62],[.43,.02,.5],[.12,-.13,.57]]){const puff=new THREE.Mesh(new THREE.SphereGeometry(pr,12,9),cloudMaterials[layer]);puff.position.set(px,py,0);puff.scale.set(1,.72,.18);puffGroup.add(puff)}
+        }
+      }
+      const farClouds=new THREE.Group();farClouds.position.set(0,1.35,-.09);windowGroup.add(farClouds);
+      for(let c=0;c<5;c++){const bank=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),cloudMaterials[2]);bank.position.set(-3+c*1.5,0,0);bank.scale.set(1.25,.3,.12);farClouds.add(bank)}
       const glass=new THREE.Mesh(new THREE.PlaneGeometry(5.5,4.2),new THREE.MeshBasicMaterial({color:0xb9e5f4,transparent:true,opacity:.12,depthWrite:false}));glass.position.z=.08;windowGroup.add(glass);
       const frameMat=mats.gold;
       for(const zz of [-2.78,2.78]){const post=box(.22,4.55,.22,frameMat,side*15.72,3.35,z+zz);post.rotation.y=0}
@@ -130,7 +142,7 @@ function buildHouse(){
       const clockCanvas=document.createElement('canvas');clockCanvas.width=512;clockCanvas.height=128;const clockCtx=clockCanvas.getContext('2d');clockCtx.fillStyle='#07131e';clockCtx.fillRect(0,0,512,128);clockCtx.fillStyle='#f4f8ff';clockCtx.font='bold 58px Arial';clockCtx.textAlign='center';clockCtx.textBaseline='middle';clockCtx.fillText('08:00 AM',256,64);
       const clockTexture=new THREE.CanvasTexture(clockCanvas);clockTexture.colorSpace=THREE.SRGBColorSpace;
       const clockSign=new THREE.Mesh(new THREE.PlaneGeometry(2.1,.52),new THREE.MeshBasicMaterial({map:clockTexture,toneMapped:false}));clockSign.position.set(side*15.5,5.95,z);clockSign.rotation.y=side*Math.PI/2;scene.add(clockSign);
-      dayCycleWindows.push({skyMat,sunBall,moonBall,stars,clockCtx,clockTexture});
+      dayCycleWindows.push({skyMat,sunBall,moonBall,stars,cloudscape,farClouds,clockCtx,clockTexture});
     }
   }
   // back wall and heavy rafters
@@ -661,7 +673,7 @@ function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-prev
   // One complete in-game day lasts 24 real minutes: one game hour per real minute.
   dayClockHours=(dayClockHours+dt/60)%24;const hour=dayClockHours;const daylight=THREE.MathUtils.clamp((Math.sin((hour-6)*Math.PI/12)+.12)/1.12,0,1);moon.intensity=.22+daylight*1.8;scene.children.forEach(o=>{if(o.isHemisphereLight)o.intensity=.35+daylight*1.35});
   const hh=Math.floor(hour),mm=Math.floor((hour-hh)*60),minuteKey=hh*60+mm,clockText=(hh%12||12).toString().padStart(2,'0')+':'+mm.toString().padStart(2,'0')+(hh<12?' AM':' PM');
-  for(const w of dayCycleWindows){w.skyMat.color.setRGB(.025+.42*daylight,.035+.62*daylight,.12+.78*daylight);w.sunBall.visible=hour>=6&&hour<18;w.moonBall.visible=!w.sunBall.visible;w.stars.visible=!w.sunBall.visible;if(minuteKey!==lastDisplayedMinute){w.clockCtx.clearRect(0,0,512,128);w.clockCtx.fillStyle='#07131e';w.clockCtx.fillRect(0,0,512,128);w.clockCtx.fillStyle='#f4f8ff';w.clockCtx.font='bold 58px Arial';w.clockCtx.textAlign='center';w.clockCtx.textBaseline='middle';w.clockCtx.fillText(clockText,256,64);w.clockTexture.needsUpdate=true}}lastDisplayedMinute=minuteKey;
+  for(const w of dayCycleWindows){w.skyMat.color.setRGB(.025+.42*daylight,.035+.62*daylight,.12+.78*daylight);w.sunBall.visible=hour>=6&&hour<18;w.moonBall.visible=!w.sunBall.visible;w.stars.visible=!w.sunBall.visible;w.cloudscape.children.forEach((band,i)=>{band.position.x=Math.sin(now*.000035+i*1.8)*.24});w.farClouds.position.x=Math.sin(now*.000018)*.34;if(minuteKey!==lastDisplayedMinute){w.clockCtx.clearRect(0,0,512,128);w.clockCtx.fillStyle='#07131e';w.clockCtx.fillRect(0,0,512,128);w.clockCtx.fillStyle='#f4f8ff';w.clockCtx.font='bold 58px Arial';w.clockCtx.textAlign='center';w.clockCtx.textBaseline='middle';w.clockCtx.fillText(clockText,256,64);w.clockTexture.needsUpdate=true}}lastDisplayedMinute=minuteKey;
   if(reloadUntil&&now>=reloadUntil){ammo=maxAmmo;reloadUntil=0;toastMsg('AMMO RELOADED');updateHud()}if(started){gameTime+=dt;if(jumpingToMission){const t=Math.min(1,(now-jumpStartedAt)/1550);player.position.x=jumpOrigin.x;player.position.z=jumpOrigin.z-5.2*t;player.position.y=Math.sin(Math.PI*t)*5.8;if(t>=1)launchMissionWorld()}else movePerson(player,dt);updateEnemies(dt);updateShots(dt);if(!outside)updateRoomActionPrompt();else if(skyBaseMode)updateSkyActionPrompt();if(missionActive&&attackHeld&&now-lastShot>650){shoot();lastShot=now}if(Math.floor(now/250)!==Math.floor((now-dt*1000)/250))updateHud();fireTime+=dt;fireLight.intensity=3.5+Math.sin(now*.012)*.45}
   const camOffset=new THREE.Vector3(Math.sin(yaw)*5,3.2,Math.cos(yaw)*5.5);const desired=player.position.clone().add(camOffset);
   // Keep the indoor follow camera inside the room instead of letting it pass through walls.
