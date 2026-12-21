@@ -265,7 +265,22 @@ function movePerson(obj,dt){
   const inputAmount=seated?0:Math.min(1,v.length());
   if(v.lengthSq()>1)v.normalize();
   const speed=(outside?4.4:3.2)*moveSpeedMultiplier;
+  const previousX=player.position.x,previousZ=player.position.z;
   if(!seated)player.position.addScaledVector(v,speed*dt);
+  // Solid furniture collision in the starting room. Resolve axes separately
+  // so the player can slide along the edges of the desk and bed.
+  if(!outside&&!seated){
+    const bodyRadius=.42;
+    const solidFurniture=[
+      {minX:-2.58,maxX:2.58,minZ:1.25,maxZ:3.08},
+      {minX:2.88,maxX:6.12,minZ:4.62,maxZ:6.98}
+    ];
+    for(const obstacle of solidFurniture){
+      const inside=(x,z)=>x>obstacle.minX-bodyRadius&&x<obstacle.maxX+bodyRadius&&z>obstacle.minZ-bodyRadius&&z<obstacle.maxZ+bodyRadius;
+      if(inside(player.position.x,previousZ))player.position.x=previousX;
+      if(inside(player.position.x,player.position.z))player.position.z=previousZ;
+    }
+  }
   // Keep the camera behind the character and make the entire character face
   // exactly where the camera is aimed, whether standing or seated. This turns
   // the torso, glasses, eyes and head together toward doors and other targets.
