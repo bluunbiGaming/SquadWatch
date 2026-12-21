@@ -893,6 +893,7 @@ function buildSkyBalcony(){
   const beacon=new THREE.PointLight(0x8be8ff,1.8,18);beacon.position.set(0,2,-27);scene.add(beacon);
 }
 let cityWorldMode=false,cityWorldRoot=null,cityCars=[],cityPedestrians=[],cityStreetLights=[],cityReturnPoint=new THREE.Vector3(9.2,0,3.5);
+let combatWorldMode=false,activeCombatWorld='',combatWorldRoot=null,combatReturnPoint=new THREE.Vector3(0,0,8);
 let shootingRangeGate=null,shootingRangeUnlocked=false;
 let houseDog=null,houseDogWaypoints=[],houseDogWaypoint=0,houseDogClock=0;
 function buildEarthCity(){
@@ -1044,6 +1045,50 @@ function buildOutside(){
   const fire=new THREE.PointLight(0xffa36b,2.6,22);fire.position.set(3,3,-28);scene.add(fire);
   for(let i=0;i<7;i++){const torch=cylinder(.07,.1,2,mats.wood,(i%2?1:-1)*5,1,-15-i*7);sphere(.18,mats.flame,torch.position.x,2.1,torch.position.z)}
 }
+
+function buildCombatWorld(id){
+ if(combatWorldRoot)scene.remove(combatWorldRoot);combatWorldRoot=new THREE.Group();scene.add(combatWorldRoot);const r=combatWorldRoot;
+ const mat=(c,q=.85,mt=0,e=0)=>new THREE.MeshStandardMaterial({color:c,roughness:q,metalness:mt,emissive:e,emissiveIntensity:1});
+ const box=(w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;r.add(o);return o};
+ const ball=(rad,m,x,y,z,sx=1,sy=1,sz=1)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(rad,14,10),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;r.add(o);return o};
+ const wall=mat(0x303a43,.55,.75),glow=id==='mars'?mat(0xe77a3d,.4,.5,0x59200d):id==='neptune'?mat(0x72e8ff,.25,.4,0x167caa):mat(0xffc34e,.4,.5,0x6d3900);
+ box(46,.7,132,id==='mars'?mat(0x8d3928):id==='neptune'?mat(0x9fcbdc,.7,.12):mat(0x4b5359,.95,.18),0,-.45,-55);
+ box(.8,5,132,wall,-23,2,-55);box(.8,5,132,wall,23,2,-55);box(46,5,.8,wall,0,2,-121);
+ if(id==='mars'){
+  scene.background=new THREE.Color(0xc65d39);scene.fog=new THREE.Fog(0xa9472f,32,145);const sand=mat(0xb95636),rock=mat(0x542b27),lava=mat(0xff6a32,.4,.1,0xff3100);
+  for(let i=0;i<22;i++){let side=i%2?1:-1,z=-5-Math.floor(i/2)*10,x=side*(10+(i%3)*2);ball(1.8,sand,x,-.2,z,1.8,.48,2.7);ball(.9,rock,x-side*1.2,.3,z-1.1,1.4,.8,1.1)}
+  for(let i=0;i<5;i++){let x=(i%2?1:-1)*(7+(i%3)*3),z=-18-i*19;box(4,3.8,5,wall,x,1.9,z);box(4.3,.22,5,glow,x,3.85,z);box(.4,5,.4,wall,x,6,z);ball(.4,lava,x,8.7,z,.8,1.2,.8)}
+  for(let i=0;i<5;i++)box(5,.2,1,lava,(i%2?1:-1)*4,.02,-24-i*19);
+ }else if(id==='neptune'){
+  scene.background=new THREE.Color(0x123b67);scene.fog=new THREE.Fog(0x397da4,22,115);const ice=mat(0xc5f3ff,.24,.18),deep=mat(0x397b9c,.28,.25),crystal=mat(0x66dfff,.18,.35,0x1b9dcc);
+  for(let i=0;i<24;i++){let side=i%2?1:-1,z=-4-Math.floor(i/2)*9.5,x=side*(8+(i%4)*2);const spike=new THREE.Mesh(new THREE.ConeGeometry(.9,4+(i%4),6),i%3===0?crystal:ice);spike.position.set(x,1.6,z);spike.castShadow=true;r.add(spike);box(3,.25,2,deep,x,-.1,z+2)}
+  for(let i=0;i<7;i++){let x=(i%2?1:-1)*(5+(i%3)*4),z=-16-i*14;box(3.5,4.5,3.5,deep,x,2.25,z);box(3.7,.18,3.7,crystal,x,4.55,z);box(.16,4.2,.16,ice,x-1.4,2.1,z-1.4)}
+  const aurora=new THREE.PointLight(0x51cfff,3.5,65);aurora.position.set(0,12,-45);r.add(aurora);
+ }else{
+  scene.background=new THREE.Color(0x202a35);scene.fog=new THREE.Fog(0x303943,35,135);const cargo=mat(0x80533a,.75,.45),lamp=mat(0xffdf9b,.3,.1,0xffb33b);
+  box(45,.2,130,mat(0x596168,.95),0,-.05,-55);box(45,10,.5,wall,0,5,-120);box(.5,10,130,wall,-22.5,5,-55);box(.5,10,130,wall,22.5,5,-55);
+  for(let side of [-1,1])for(let i=0;i<6;i++){let z=-8-i*17,x=side*(12+(i%2)*2);box(5,4.5,7,cargo,x,2.25,z);box(5.15,.18,7.15,glow,x,4.58,z);for(let k=0;k<4;k++)box(.12,4.1,.12,wall,x-2.1+k*1.4,2.25,z-3.56)}
+  for(let z=-12;z>-115;z-=24){box(38,.18,.35,wall,0,9.2,z);for(let x of [-13,0,13])box(2.2,.12,1.1,lamp,x,8.95,z)}
+  for(let i=0;i<7;i++)box(2.2,1.8,2.2,cargo,(i%2?1:-1)*(3+(i%3)),.9,-13-i*13);
+ }
+ const pad=new THREE.Mesh(new THREE.CylinderGeometry(1.55,1.75,.24,36),mat(0x142631,.3,.8));pad.position.set(0,.05,8);r.add(pad);
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(1.38,.075,10,48),mat(0x57eaff,.2,.55,0x087f9d));ring.rotation.x=Math.PI/2;ring.position.set(0,.22,8);r.add(ring);
+ const c=document.createElement('canvas');c.width=512;c.height=128;const x=c.getContext('2d');x.fillStyle='#06121d';x.fillRect(0,0,512,128);x.fillStyle='#9af2ff';x.font='bold 40px Arial';x.textAlign='center';x.fillText('RETURN HOME',256,78);
+ const label=new THREE.Mesh(new THREE.PlaneGeometry(3.5,.85),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true}));label.position.set(0,2.7,10.3);r.add(label);
+}
+function enterCombatWorld(id){
+ if(combatWorldMode)return;activeCombatWorld=id;combatWorldMode=true;cityWorldMode=false;outside=true;skyBaseMode=false;missionActive=true;seated=false;layingDown=false;restingFurniture=null;attackHeld=false;gameTime=0;health=100;ammo=maxAmmo;
+ homeBaseObjects.forEach(o=>o.visible=false);if(houseDog)houseDog.visible=false;controls.classList.remove('sky-mode');controls.classList.add('outside-mode');gameRoot.classList.add('mission-hud');
+ buildCombatWorld(id);player.position.set(0,.12,4.5);yaw=0;player.rotation.y=0;actionBtn.style.display='inline-block';actionBtn.textContent='EXPLORE';getUpBtn.style.display='none';
+ const name=id==='mars'?'MARS · RED DUNES':id==='neptune'?'NEPTUNE · FROZEN FRONTIER':'ABANDONED WAREHOUSE';objective.textContent=name+' | Clear enemy waves, collect rewards and find the glowing return pad.';toastMsg('DEPLOYED TO '+name);playSfx('travel');
+}
+function returnFromCombatWorld(){
+ if(!combatWorldMode)return;if(combatWorldRoot)scene.remove(combatWorldRoot);combatWorldRoot=null;combatWorldMode=false;activeCombatWorld='';missionActive=false;outside=false;skyBaseMode=false;attackHeld=false;
+ for(const e of enemies)scene.remove(e);enemies.length=0;for(const p of projectiles)scene.remove(p.mesh);projectiles.length=0;homeBaseObjects.forEach(o=>o.visible=true);
+ controls.classList.remove('outside-mode','sky-mode');gameRoot.classList.remove('mission-hud');scene.background=new THREE.Color(0x83bfe4);scene.fog=new THREE.Fog(0x83bfe4,38,125);player.position.set(0,.12,-14.8);yaw=0;player.rotation.y=0;health=100;ammo=maxAmmo;actionBtn.style.display='inline-block';actionBtn.textContent='USE SECTOR TRANSPORTER';updateHud();updateRoomActionPrompt();objective.textContent='HOME BASE · Your combat destinations are ready at the transporter.';toastMsg('RETURNED TO HOME BASE');playSfx('travel');
+}
+function updateCombatActionPrompt(){if(!combatWorldMode)return;const near=player.position.distanceTo(combatReturnPoint)<3.2;actionBtn.textContent=near?'RETURN TO HOME BASE':'EXPLORE / FIGHT';objective.textContent=near?'HOME BASE TRANSPORTER · Step onto the glowing pad and return.':(activeCombatWorld==='mars'?'MARS · RED DUNES':activeCombatWorld==='neptune'?'NEPTUNE · FROZEN FRONTIER':'ABANDONED WAREHOUSE')+' | Defeat enemies to earn RAM, money and XP. Return pad is near the entrance.';}
+
 function spawnEnemy(big=false){const g=new THREE.Group();const material=new THREE.MeshStandardMaterial({color:big?0x512b2b:0x493b32,roughness:1});const body=new THREE.Mesh(new THREE.CapsuleGeometry(big? .52:.32,big? .8:.45,4,8),material);body.position.y=big?1.25:1;body.castShadow=true;g.add(body);const head=sphere(big? .3:.2,mats.skin,0,big?2.1:1.75,0);g.add(head);const eye=sphere(.055,new THREE.MeshBasicMaterial({color:0xe14b2e}),-.09,big?2.15:1.8,-.18);g.add(eye);const eye2=eye.clone();eye2.position.x=.09;g.add(eye2);scene.add(g);g.position.set((Math.random()-.5)*12,0,-28-Math.random()*12);g.userData={hp:big?5:2,big,speed:big?1.15:1.8};enemies.push(g)}
 function shoot(){if(ammo<=0){if(!reloadUntil)reloadUntil=performance.now()+2200;return}ammo--;updateHud();const origin=player.position.clone().add(new THREE.Vector3(0,1.4,0));const direction=new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw));const mesh=sphere(.09,new THREE.MeshBasicMaterial({color:0xffd47b}),origin.x,origin.y,origin.z);scene.add(mesh);projectiles.push({mesh,velocity:direction.multiplyScalar(22),life:2})}
 function toastMsg(s){toast.textContent=s;clearTimeout(toastMsg.t);toastMsg.t=setTimeout(()=>toast.textContent='',2300)}
@@ -1459,6 +1504,9 @@ function showStation(kind){
 desktop.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{playUiTone();showDesktop(Number(b.dataset.tab))}));
 desktop.querySelector('#desktopClose').addEventListener('click',()=>{desktop.classList.remove('open');desktop.querySelector('#desktopTabs').style.display='flex';playUiTone(420)});
 document.getElementById('travelEarthCity').addEventListener('click',()=>{closeWorldSelector();enterEarthCity()});
+document.getElementById('travelMars').addEventListener('click',()=>{closeWorldSelector();enterCombatWorld('mars')});
+document.getElementById('travelNeptune').addEventListener('click',()=>{closeWorldSelector();enterCombatWorld('neptune')});
+document.getElementById('travelWarehouse').addEventListener('click',()=>{closeWorldSelector();enterCombatWorld('warehouse')});
 document.getElementById('worldSelectorClose').addEventListener('click',closeWorldSelector);
 
 
@@ -1509,7 +1557,7 @@ function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-prev
   dayClockHours=(dayClockHours+dt/60)%24;const hour=dayClockHours;const daylight=THREE.MathUtils.clamp((Math.sin((hour-6)*Math.PI/12)+.12)/1.12,0,1);moon.intensity=.22+daylight*1.8;scene.children.forEach(o=>{if(o.isHemisphereLight)o.intensity=.35+daylight*1.35});
   const hh=Math.floor(hour),mm=Math.floor((hour-hh)*60),minuteKey=hh*60+mm,clockText=(hh%12||12).toString().padStart(2,'0')+':'+mm.toString().padStart(2,'0')+(hh<12?' AM':' PM');
   for(const w of dayCycleWindows){if(minuteKey!==lastDisplayedMinute){w.clockCtx.clearRect(0,0,512,128);w.clockCtx.fillStyle='#07131e';w.clockCtx.fillRect(0,0,512,128);w.clockCtx.fillStyle='#f4f8ff';w.clockCtx.font='bold 58px Arial';w.clockCtx.textAlign='center';w.clockCtx.textBaseline='middle';w.clockCtx.fillText(clockText,256,64);w.clockTexture.needsUpdate=true}}lastDisplayedMinute=minuteKey;
-  if(reloadUntil&&now>=reloadUntil){ammo=maxAmmo;reloadUntil=0;toastMsg('AMMO RELOADED');updateHud()}if(transporterPulseLight){const pulse=1+Math.sin(now*.0024)*.16;transporterPulseLight.intensity=5.2*pulse;transporterPulseMaterials.forEach(mat=>mat.emissiveIntensity=1.75+Math.sin(now*.0024)*.42)}if(started){updateLivingWorldPreview(now);updateWorkshopVent(dt,now);if(!outside){yaw=THREE.MathUtils.euclideanModulo(yaw-cameraMoveX*dt*2.35*cameraSensitivity+Math.PI,Math.PI*2)-Math.PI;cameraPitch=THREE.MathUtils.clamp(cameraPitch-cameraMoveY*dt*1.25,-.55,.55)}gameTime+=dt;updateHouseDog(dt);if(cityWorldMode)updateEarthCity(dt);if(jumpingToMission){const t=Math.min(1,(now-jumpStartedAt)/1550);player.position.x=jumpOrigin.x;player.position.z=jumpOrigin.z-5.2*t;player.position.y=Math.sin(Math.PI*t)*5.8;if(t>=1)launchMissionWorld()}else{movePerson(player,dt);if(!outside&&!seated&&!layingDown&&player.position.z<=-17.15)enterOutside();else if(skyBaseMode&&!jumpingToMission&&player.position.z>-16.85)returnToHomeBase()}updateEnemies(dt);updateShots(dt);if(cityWorldMode)updateCityActionPrompt();else if(!outside)updateRoomActionPrompt();else if(skyBaseMode)updateSkyActionPrompt();if(missionActive&&attackHeld&&now-lastShot>650){shoot();lastShot=now}if(Math.floor(now/250)!==Math.floor((now-dt*1000)/250))updateHud();fireTime+=dt;fireLight.intensity=3.5+Math.sin(now*.012)*.45}
+  if(reloadUntil&&now>=reloadUntil){ammo=maxAmmo;reloadUntil=0;toastMsg('AMMO RELOADED');updateHud()}if(transporterPulseLight){const pulse=1+Math.sin(now*.0024)*.16;transporterPulseLight.intensity=5.2*pulse;transporterPulseMaterials.forEach(mat=>mat.emissiveIntensity=1.75+Math.sin(now*.0024)*.42)}if(started){updateLivingWorldPreview(now);updateWorkshopVent(dt,now);if(!outside){yaw=THREE.MathUtils.euclideanModulo(yaw-cameraMoveX*dt*2.35*cameraSensitivity+Math.PI,Math.PI*2)-Math.PI;cameraPitch=THREE.MathUtils.clamp(cameraPitch-cameraMoveY*dt*1.25,-.55,.55)}gameTime+=dt;updateHouseDog(dt);if(cityWorldMode)updateEarthCity(dt);if(jumpingToMission){const t=Math.min(1,(now-jumpStartedAt)/1550);player.position.x=jumpOrigin.x;player.position.z=jumpOrigin.z-5.2*t;player.position.y=Math.sin(Math.PI*t)*5.8;if(t>=1)launchMissionWorld()}else{movePerson(player,dt);if(!outside&&!seated&&!layingDown&&player.position.z<=-17.15)enterOutside();else if(skyBaseMode&&!jumpingToMission&&player.position.z>-16.85)returnToHomeBase()}updateEnemies(dt);updateShots(dt);if(cityWorldMode)updateCityActionPrompt();else if(combatWorldMode)updateCombatActionPrompt();else if(!outside)updateRoomActionPrompt();else if(skyBaseMode)updateSkyActionPrompt();if(missionActive&&attackHeld&&now-lastShot>650){shoot();lastShot=now}if(Math.floor(now/250)!==Math.floor((now-dt*1000)/250))updateHud();fireTime+=dt;fireLight.intensity=3.5+Math.sin(now*.012)*.45}
   const camOffset=new THREE.Vector3(Math.sin(yaw)*5,3.2+cameraPitch*2.0,Math.cos(yaw)*5.5);const desired=player.position.clone().add(camOffset);
   // Keep the indoor follow camera inside the room instead of letting it pass through walls.
   if(!outside){desired.x=THREE.MathUtils.clamp(desired.x,-15.25,29.15);desired.z=THREE.MathUtils.clamp(desired.z,-17.25,17.25);}else if(skyBaseMode){desired.x=THREE.MathUtils.clamp(desired.x,-11,11);desired.z=THREE.MathUtils.clamp(desired.z,-29,-6);}
@@ -1543,7 +1591,7 @@ actionBtn.addEventListener('click',()=>{if(!started){startGame();return;}if(!out
   const item=nearestRoomInteractable();
   if(item){if(item.station==='transporter'){openWorldSelector();playSfx('interact');return}if(item.station==='rangeGate'){if(playerLevel<80){toastMsg('SHOOTING RANGE LOCKED · REACH LEVEL 80');playUiTone(180);return}if(shootingRangeGate){scene.remove(shootingRangeGate);shootingRangeGate=null}shootingRangeUnlocked=true;const gateIndex=roomInteractables.findIndex(interactable=>interactable.station==='rangeGate');if(gateIndex!==-1)roomInteractables.splice(gateIndex,1);toastMsg('SHOOTING RANGE UNLOCKED');playSfx('reward');updateRoomActionPrompt();return}if(item.station==='bike'&&playerLevel<30){toastMsg('DIRTBIKE WORKSHOP LOCKED · REACH LEVEL 30');playUiTone(180);return}if(item.station){showStation(item.station);playUiTone(680);playSfx('interact')}else toastMsg(item.message);return}
   toastMsg('Walk up to an object or station to interact. The house exit is temporarily disabled.');
-}else if(cityWorldMode){const npc=nearestCityNpc();if(npc)interactWithCityNpc(npc);else if(player.position.distanceTo(cityReturnPoint)<3.2)returnFromEarthCity();else toastMsg('WALK UP TO A RESIDENT OR THE HOME BASE PAD')}else if(skyBaseMode){if(player.position.z<-26.2)startMissionJump();else toastMsg('WALK TO THE GLOWING EDGE BEFORE JUMPING')}else{toastMsg('FOLLOW THE ROAD INTO THE RUINS')}});attackBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();attackHeld=true;if(attackBtn.setPointerCapture)attackBtn.setPointerCapture(e.pointerId)});['pointerup','pointercancel','pointerleave','lostpointercapture'].forEach(ev=>attackBtn.addEventListener(ev,e=>{e.preventDefault();e.stopPropagation();attackHeld=false}));attackBtn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation()});
+}else if(cityWorldMode){const npc=nearestCityNpc();if(npc)interactWithCityNpc(npc);else if(player.position.distanceTo(cityReturnPoint)<3.2)returnFromEarthCity();else toastMsg('WALK UP TO A RESIDENT OR THE HOME BASE PAD')}else if(combatWorldMode){if(player.position.distanceTo(combatReturnPoint)<3.2)returnFromCombatWorld();else toastMsg('FIND THE GLOWING RETURN PAD NEAR THE STAGE ENTRANCE')}else if(skyBaseMode){if(player.position.z<-26.2)startMissionJump();else toastMsg('WALK TO THE GLOWING EDGE BEFORE JUMPING')}else{toastMsg('FOLLOW THE ROAD INTO THE RUINS')}});attackBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();attackHeld=true;if(attackBtn.setPointerCapture)attackBtn.setPointerCapture(e.pointerId)});['pointerup','pointercancel','pointerleave','lostpointercapture'].forEach(ev=>attackBtn.addEventListener(ev,e=>{e.preventDefault();e.stopPropagation();attackHeld=false}));attackBtn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation()});
 let stickPointer=null;function setStick(e){const r=stickArea.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=39,len=Math.hypot(dx,dy)||1;if(len>max){dx=dx/len*max;dy=dy/len*max}stick.style.transform='translate('+dx+'px,'+dy+'px)';moveX=dx/max;moveY=dy/max}
 stickArea.addEventListener('pointerdown',e=>{stickPointer=e.pointerId;stickArea.setPointerCapture(e.pointerId);setStick(e)});stickArea.addEventListener('pointermove',e=>{if(e.pointerId===stickPointer)setStick(e)});function resetStick(){stickPointer=null;moveX=0;moveY=0;stick.style.transform='translate(0,0)'}stickArea.addEventListener('pointerup',resetStick);stickArea.addEventListener('pointercancel',resetStick);
 let cameraStickPointer=null;
