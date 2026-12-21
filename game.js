@@ -107,7 +107,7 @@ const roomInteractables=[];
 const dayCycleWindows=[];let dayClockHours=8,lastDisplayedMinute=-1;
 let bikeUnlockSign=null,bikeUnlockTexture=null,bikeUnlockCtx=null;
 const restFurniture=[];
-let transporterPulseLight=null,transporterPulseMaterials=[];
+let transporterPulseLight=null,transporterPulseMaterials=[],updateLivingWorldPreview=()=>{},updateWorkshopVent=()=>{};
 function addRoomInteractable(name,x,z,message,radius=2.15,station=null){roomInteractables.push({name,position:new THREE.Vector3(x,0,z),message,radius,station});}
 function registerRestFurniture(name,kind,position,rotation=0){
   restFurniture.push({name,kind,position:new THREE.Vector3(position.x,0,position.z),rotation,radius:2.25});
@@ -421,7 +421,7 @@ function buildHouse(){
   const tvPanel=new THREE.Mesh(new THREE.PlaneGeometry(10.45,5.34),new THREE.MeshBasicMaterial({map:tvTexture,toneMapped:false}));tvPanel.position.set(0,0,.225);worldScreen.add(tvPanel);
   for(const y of [-2.78,2.78]){const trim=new THREE.Mesh(new THREE.BoxGeometry(10.8,.055,.06),worldScreenTrim);trim.position.set(0,y,.25);worldScreen.add(trim)}
   const tvGlow=new THREE.PointLight(0x56cfff,1.35,15);tvGlow.position.set(0,4.4,-4.1);scene.add(tvGlow);
-  function drawLivingWorldPreview(time=0){
+  updateLivingWorldPreview=(time=0)=>{
     const ctx=tvCtx,w=1280,h=680;const sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#193a58');sky.addColorStop(.58,'#8ab6c4');sky.addColorStop(1,'#e1c99b');ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
     ctx.fillStyle='#f4d99a';ctx.beginPath();ctx.arc(1030,135,62,0,Math.PI*2);ctx.fill();
     for(let i=0;i<13;i++){const x=i*104-20,bh=150+(i*47%190);ctx.fillStyle=['#344b5b','#526777','#6d7e87'][i%3];ctx.fillRect(x,300-bh,78,bh);ctx.fillStyle='#d9e6dd';for(let yy=320-bh;yy<285;yy+=36)for(let xx=x+13;xx<x+68;xx+=25)ctx.fillRect(xx,yy,10,15)}
@@ -429,8 +429,8 @@ function buildHouse(){
     for(let i=0;i<9;i++){const x=((i*177+time*(18+i%3*7))%(w+100))-50,y=438+(i%3)*15,s=.78+(i%4)*.1;ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.strokeStyle='#18212a';ctx.lineWidth=9;ctx.lineCap='round';const stride=Math.sin(time*.006+i*1.7)*17;ctx.beginPath();ctx.moveTo(0,-42);ctx.lineTo(-stride,-4);ctx.moveTo(0,-42);ctx.lineTo(stride,0);ctx.stroke();ctx.fillStyle=['#b64b45','#e3b95c','#4e91a8','#d5d9df'][i%4];ctx.fillRect(-12,-75,24,38);ctx.fillStyle='#b98162';ctx.beginPath();ctx.arc(0,-87,11,0,Math.PI*2);ctx.fill();ctx.restore()}
     for(let i=0;i<4;i++){const x=((i*350+time*(.045+i*.004))%(w+180))-90;ctx.fillStyle=['#c94e48','#e1e5e6','#3e82a8','#c8a24d'][i];ctx.fillRect(x,535,118,38);ctx.fillStyle='#a9d0dc';ctx.fillRect(x+23,540,39,17);ctx.fillStyle='#111820';ctx.beginPath();ctx.arc(x+25,575,11,0,Math.PI*2);ctx.arc(x+91,575,11,0,Math.PI*2);ctx.fill()}
     ctx.fillStyle='#07121d';ctx.fillRect(28,24,470,76);ctx.fillStyle='#8beaff';ctx.font='bold 28px Arial';ctx.fillText('BLUUNBI WORLD NETWORK',50,56);ctx.fillStyle='#fff';ctx.font='bold 22px Arial';ctx.fillText('EARTH · CITY DISTRICT / LIVE FEED',50,85);tvTexture.needsUpdate=true;
-  }
-  drawLivingWorldPreview(0);
+  };
+  updateLivingWorldPreview(0);
   // Industrial extraction duct above the dirtbike workshop on the back-left wall.
   const ventMetal=new THREE.MeshStandardMaterial({color:0x3a454d,metalness:.82,roughness:.28});const ventGlow=new THREE.MeshStandardMaterial({color:0x79dff4,emissive:0x2aaac7,emissiveIntensity:1.25,metalness:.35,roughness:.25});
   const extractionDuct=new THREE.Group();extractionDuct.position.set(-15.55,5.55,10.1);scene.add(extractionDuct);
@@ -440,7 +440,7 @@ function buildHouse(){
   const ductPipe=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,3.5,20),ventMetal);ductPipe.rotation.z=Math.PI/2;ductPipe.position.set(-.65,1.25,0);extractionDuct.add(ductPipe);
   const ventParticles=[],ventMist=new THREE.MeshStandardMaterial({color:0xb9d8df,transparent:true,opacity:.22,roughness:1,depthWrite:false});
   for(let i=0;i<18;i++){const puff=new THREE.Mesh(new THREE.SphereGeometry(.11+(i%3)*.035,8,7),ventMist.clone());puff.position.set(-12.7-(i%4)*.35,3+(i%5)*.34,9.4+(i%4)*.38);puff.scale.set(1.8,1,.8);scene.add(puff);ventParticles.push(puff)}
-  function updateWorkshopVent(dt,time){for(let i=0;i<ventParticles.length;i++){const p=ventParticles[i];p.position.x-=dt*(.65+(i%4)*.12);p.position.y+=Math.sin(time*.001+i)*dt*.13;p.position.z+=Math.sin(time*.0008+i*2)*dt*.12;if(p.position.x<-15.05){p.position.x=-12.7-(i%4)*.35;p.position.y=3+(i%5)*.34;p.position.z=9.4+(i%4)*.38}p.material.opacity=.12+(.5+Math.sin(time*.002+i)*.5)*.13}}
+  updateWorkshopVent=(dt,time)=>{for(let i=0;i<ventParticles.length;i++){const p=ventParticles[i];p.position.x-=dt*(.65+(i%4)*.12);p.position.y+=Math.sin(time*.001+i)*dt*.13;p.position.z+=Math.sin(time*.0008+i*2)*dt*.12;if(p.position.x<-15.05){p.position.x=-12.7-(i%4)*.35;p.position.y=3+(i%5)*.34;p.position.z=9.4+(i%4)*.38}p.material.opacity=.12+(.5+Math.sin(time*.002+i)*.5)*.13}};
   // Wall-mounted shield remains; loose decorative wood, books and floor clutter removed.
   cylinder(.48,.48,.12,mats.gold,0,3.45,-9.12,12).rotation.x=Math.PI/2;
   cylinder(.37,.37,.13,mats.iron,0,3.45,-9.2,12).rotation.x=Math.PI/2;
@@ -1118,7 +1118,7 @@ function movePerson(obj,dt){
   const turnAmount=Math.min(1,Math.abs(angleDiff)*2.2);
   player.rotation.y+=angleDiff*Math.min(1,dt*24);
   // Keep the seat and its base directly aligned with the seated character's turn.
-  if(seated&&!outside&&restingFurniture?.name==='Computer Chair')chairRig.rotation.y=player.rotation.y;
+  
   if(skyBaseMode){player.position.x=THREE.MathUtils.clamp(player.position.x,-10.5,10.5);player.position.z=THREE.MathUtils.clamp(player.position.z,-27.4,-7.8)}else if(!outside){player.position.x=THREE.MathUtils.clamp(player.position.x,-15.25,29.15);player.position.z=THREE.MathUtils.clamp(player.position.z,-17.25,17.25)}else{player.position.z=Math.min(5,player.position.z+0);if(player.position.z<-65)player.position.z=-65}
   const rig=player.userData;
   if(seated){
@@ -1449,7 +1449,7 @@ function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-prev
   dayClockHours=(dayClockHours+dt/60)%24;const hour=dayClockHours;const daylight=THREE.MathUtils.clamp((Math.sin((hour-6)*Math.PI/12)+.12)/1.12,0,1);moon.intensity=.22+daylight*1.8;scene.children.forEach(o=>{if(o.isHemisphereLight)o.intensity=.35+daylight*1.35});
   const hh=Math.floor(hour),mm=Math.floor((hour-hh)*60),minuteKey=hh*60+mm,clockText=(hh%12||12).toString().padStart(2,'0')+':'+mm.toString().padStart(2,'0')+(hh<12?' AM':' PM');
   for(const w of dayCycleWindows){if(minuteKey!==lastDisplayedMinute){w.clockCtx.clearRect(0,0,512,128);w.clockCtx.fillStyle='#07131e';w.clockCtx.fillRect(0,0,512,128);w.clockCtx.fillStyle='#f4f8ff';w.clockCtx.font='bold 58px Arial';w.clockCtx.textAlign='center';w.clockCtx.textBaseline='middle';w.clockCtx.fillText(clockText,256,64);w.clockTexture.needsUpdate=true}}lastDisplayedMinute=minuteKey;
-  if(reloadUntil&&now>=reloadUntil){ammo=maxAmmo;reloadUntil=0;toastMsg('AMMO RELOADED');updateHud()}if(transporterPulseLight){const pulse=1+Math.sin(now*.0024)*.16;transporterPulseLight.intensity=5.2*pulse;transporterPulseMaterials.forEach(mat=>mat.emissiveIntensity=1.75+Math.sin(now*.0024)*.42)}if(started){drawLivingWorldPreview(now);updateWorkshopVent(dt,now);if(!outside){yaw=THREE.MathUtils.euclideanModulo(yaw-cameraMoveX*dt*2.35*cameraSensitivity+Math.PI,Math.PI*2)-Math.PI;cameraPitch=THREE.MathUtils.clamp(cameraPitch-cameraMoveY*dt*1.25,-.55,.55)}gameTime+=dt;updateHouseDog(dt);if(cityWorldMode)updateEarthCity(dt);if(jumpingToMission){const t=Math.min(1,(now-jumpStartedAt)/1550);player.position.x=jumpOrigin.x;player.position.z=jumpOrigin.z-5.2*t;player.position.y=Math.sin(Math.PI*t)*5.8;if(t>=1)launchMissionWorld()}else{movePerson(player,dt);if(!outside&&!seated&&!layingDown&&player.position.z<=-17.15)enterOutside();else if(skyBaseMode&&!jumpingToMission&&player.position.z>-16.85)returnToHomeBase()}updateEnemies(dt);updateShots(dt);if(cityWorldMode)updateCityActionPrompt();else if(!outside)updateRoomActionPrompt();else if(skyBaseMode)updateSkyActionPrompt();if(missionActive&&attackHeld&&now-lastShot>650){shoot();lastShot=now}if(Math.floor(now/250)!==Math.floor((now-dt*1000)/250))updateHud();fireTime+=dt;fireLight.intensity=3.5+Math.sin(now*.012)*.45}
+  if(reloadUntil&&now>=reloadUntil){ammo=maxAmmo;reloadUntil=0;toastMsg('AMMO RELOADED');updateHud()}if(transporterPulseLight){const pulse=1+Math.sin(now*.0024)*.16;transporterPulseLight.intensity=5.2*pulse;transporterPulseMaterials.forEach(mat=>mat.emissiveIntensity=1.75+Math.sin(now*.0024)*.42)}if(started){updateLivingWorldPreview(now);updateWorkshopVent(dt,now);if(!outside){yaw=THREE.MathUtils.euclideanModulo(yaw-cameraMoveX*dt*2.35*cameraSensitivity+Math.PI,Math.PI*2)-Math.PI;cameraPitch=THREE.MathUtils.clamp(cameraPitch-cameraMoveY*dt*1.25,-.55,.55)}gameTime+=dt;updateHouseDog(dt);if(cityWorldMode)updateEarthCity(dt);if(jumpingToMission){const t=Math.min(1,(now-jumpStartedAt)/1550);player.position.x=jumpOrigin.x;player.position.z=jumpOrigin.z-5.2*t;player.position.y=Math.sin(Math.PI*t)*5.8;if(t>=1)launchMissionWorld()}else{movePerson(player,dt);if(!outside&&!seated&&!layingDown&&player.position.z<=-17.15)enterOutside();else if(skyBaseMode&&!jumpingToMission&&player.position.z>-16.85)returnToHomeBase()}updateEnemies(dt);updateShots(dt);if(cityWorldMode)updateCityActionPrompt();else if(!outside)updateRoomActionPrompt();else if(skyBaseMode)updateSkyActionPrompt();if(missionActive&&attackHeld&&now-lastShot>650){shoot();lastShot=now}if(Math.floor(now/250)!==Math.floor((now-dt*1000)/250))updateHud();fireTime+=dt;fireLight.intensity=3.5+Math.sin(now*.012)*.45}
   const camOffset=new THREE.Vector3(Math.sin(yaw)*5,3.2+cameraPitch*2.0,Math.cos(yaw)*5.5);const desired=player.position.clone().add(camOffset);
   // Keep the indoor follow camera inside the room instead of letting it pass through walls.
   if(!outside){desired.x=THREE.MathUtils.clamp(desired.x,-15.25,29.15);desired.z=THREE.MathUtils.clamp(desired.z,-17.25,17.25);}else if(skyBaseMode){desired.x=THREE.MathUtils.clamp(desired.x,-11,11);desired.z=THREE.MathUtils.clamp(desired.z,-29,-6);}
