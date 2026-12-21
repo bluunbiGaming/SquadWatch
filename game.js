@@ -487,7 +487,7 @@ function buildHouse(){
   const suiteGold=new THREE.MeshStandardMaterial({color:0xc8a568,metalness:.9,roughness:.2});
   const suiteFabric=new THREE.MeshStandardMaterial({color:0x253e53,roughness:.82});
   const suiteGlow=new THREE.MeshStandardMaterial({color:0x69eaff,emissive:0x168ca8,emissiveIntensity:1.05,metalness:.45,roughness:.24});
-  const bedroomBed=new THREE.Group();bedroomBed.position.set(-2.2,0,14.35);bedroomBed.rotation.y=Math.PI;scene.add(bedroomBed);
+  const bedroomBed=new THREE.Group();bedroomBed.position.set(-2.2,0,14.35);bedroomBed.rotation.y=0;scene.add(bedroomBed);
   const bedBase=new THREE.Mesh(new THREE.BoxGeometry(2.65,.48,3.45),suiteMetal);bedBase.position.y=.34;bedBase.castShadow=true;bedroomBed.add(bedBase);
   const bedMattress=new THREE.Mesh(new THREE.BoxGeometry(2.58,.28,3.35),suiteFabric);bedMattress.position.y=.69;bedMattress.castShadow=true;bedroomBed.add(bedMattress);
   const bedHead=new THREE.Mesh(new THREE.BoxGeometry(2.72,1.35,.22),suiteMetal);bedHead.position.set(0,1.05,1.7);bedroomBed.add(bedHead);
@@ -497,7 +497,7 @@ function buildHouse(){
   registerRestFurniture('Home Base Bed','bed',bedroomBed.position,bedroomBed.rotation.y);
   addRoomInteractable('HOME BASE BED',-2.2,14.35,'Rest on your bed.',2.35,'bed');
   // Walk-in gear closet with illuminated hanging rails and a full-length mirror.
-  const wardrobe=new THREE.Group();wardrobe.position.set(2.65,0,15.75);scene.add(wardrobe);
+  const wardrobe=new THREE.Group();wardrobe.position.set(2.65,0,15.75);wardrobe.rotation.y=Math.PI;scene.add(wardrobe);
   const wardrobeBack=new THREE.Mesh(new THREE.BoxGeometry(3.25,3.35,.24),suiteMetal);wardrobeBack.position.set(0,1.68,0);wardrobe.add(wardrobeBack);
   for(const x of [-1.55,1.55]){const side=new THREE.Mesh(new THREE.BoxGeometry(.16,3.35,1.15),suiteGold);side.position.set(x,1.68,.48);wardrobe.add(side)}
   const wardrobeTop=new THREE.Mesh(new THREE.BoxGeometry(3.25,.18,1.15),suiteGold);wardrobeTop.position.set(0,3.28,.48);wardrobe.add(wardrobeTop);
