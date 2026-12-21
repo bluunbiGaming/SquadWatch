@@ -220,7 +220,83 @@ function buildHouse(){
   }
   box(.68,.07,.34,mats.iron,0,1.34,2.6);
   box(.13,.045,.18,mats.gold,.62,1.34,2.59);
-  // Modems, routers and all visible desk cables have been removed for a clean setup.
+  // Geek-desk accessories: removable storage, memory modules, discs and a handheld GPS.
+  const gadgetDark=new THREE.MeshStandardMaterial({color:0x101820,metalness:.72,roughness:.28});
+  const gadgetMetal=new THREE.MeshStandardMaterial({color:0x77838c,metalness:.88,roughness:.22});
+  const gadgetBlue=new THREE.MeshStandardMaterial({color:0x176b91,metalness:.52,roughness:.26});
+  const gadgetGold=new THREE.MeshStandardMaterial({color:0xd8b65f,metalness:.86,roughness:.2});
+  const gadgetLabel=new THREE.MeshBasicMaterial({color:0x8ceaff});
+  function deskGadget(geometry,material,x,y,z,rx=0,ry=0,rz=0){
+    const m=new THREE.Mesh(geometry,material);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m;
+  }
+  // Two external hard drives with status lights and USB ports.
+  for(const [x,z] of [[-2.02,1.78],[-1.42,2.58]]){
+    deskGadget(new THREE.BoxGeometry(.66,.12,.42),gadgetDark,x,1.39,z);
+    deskGadget(new THREE.BoxGeometry(.52,.012,.018),gadgetMetal,x,1.455,z-.12);
+    deskGadget(new THREE.BoxGeometry(.07,.018,.025),gadgetBlue,x+.22,1.46,z+.15);
+    deskGadget(new THREE.BoxGeometry(.045,.018,.018),gadgetLabel,x-.22,1.46,z+.15);
+  }
+  // Three loose USB flash drives with metallic connectors.
+  for(const [x,z,rot] of [[-.92,1.78,-.12],[-.48,2.62,.18],[.92,1.78,-.2]]){
+    deskGadget(new THREE.BoxGeometry(.32,.075,.12),gadgetBlue,x,1.405,z,0,rot,0);
+    deskGadget(new THREE.BoxGeometry(.105,.045,.085),gadgetMetal,x+.205*Math.cos(rot),1.405,z-.205*Math.sin(rot),0,rot,0);
+    deskGadget(new THREE.BoxGeometry(.08,.012,.025),gadgetGold,x-.07,1.448,z,0,rot,0);
+  }
+  // Two exposed RAM sticks, with gold contacts and individual memory chips.
+  for(const [x,z,angle] of [[.45,1.78,-.1],[1.05,2.62,.12]]){
+    const ramStick=deskGadget(new THREE.BoxGeometry(.78,.045,.13),gadgetDark,x,1.39,z,0,angle,0);
+    for(let n=0;n<6;n++)deskGadget(new THREE.BoxGeometry(.075,.035,.075),gadgetMetal,x-.27+n*.108,1.43,z,0,angle,0);
+    for(let n=0;n<8;n++)deskGadget(new THREE.BoxGeometry(.055,.012,.035),gadgetGold,x-.31+n*.088,1.365,z+.055,0,angle,0);
+  }
+  // Two optical discs, slightly offset so their reflective faces catch the room lighting.
+  for(const [x,z,tilt] of [[1.78,1.82,.05],[2.0,2.48,-.08]]){
+    deskGadget(new THREE.CylinderGeometry(.34,.34,.025,48),gadgetMetal,x,1.37,z,tilt,0,0);
+    deskGadget(new THREE.CylinderGeometry(.105,.105,.03,24),gadgetDark,x,1.388,z,tilt,0,0);
+    deskGadget(new THREE.CylinderGeometry(.055,.055,.032,20),gadgetGold,x,1.39,z,tilt,0,0);
+  }
+  // A compact handheld GPS receiver with screen, buttons and antenna.
+  deskGadget(new THREE.BoxGeometry(.34,.14,.48),gadgetDark,-2.02,1.405,2.55,-.12,.18,0);
+  deskGadget(new THREE.BoxGeometry(.25,.012,.24),gadgetBlue,-2.02,1.482,2.54,-.12,.18,0);
+  deskGadget(new THREE.BoxGeometry(.07,.025,.07),gadgetGold,-2.02,1.49,2.31);
+  // Three full-size network modems/routers sit on the floor beneath the desk.
+  const modemGlow=new THREE.MeshStandardMaterial({color:0x43d9ff,emissive:0x087da6,emissiveIntensity:1.5,metalness:.35,roughness:.25});
+  const modemPositions=[-1.25,0,1.25];
+  for(let i=0;i<3;i++){
+    const mx=modemPositions[i],mz=2.15;
+    deskGadget(new THREE.BoxGeometry(.82,.48,.68),gadgetDark,mx,.28,mz);
+    deskGadget(new THREE.BoxGeometry(.76,.035,.62),gadgetMetal,mx,.535,mz);
+    deskGadget(new THREE.BoxGeometry(.62,.025,.035),modemGlow,mx,.56,mz-.25);
+    for(let led=0;led<4;led++)deskGadget(new THREE.BoxGeometry(.045,.025,.025),led%2?gadgetGold:modemGlow,mx-.22+led*.14,.56,mz+.2);
+    for(const side of [-1,1]){
+      const antenna=deskGadget(new THREE.CylinderGeometry(.025,.035,.62,8),gadgetDark,mx+side*.3,.78,mz+.22);
+      antenna.rotation.z=side*.12;
+    }
+    // Rear Ethernet sockets and tiny activity lights.
+    for(let port=0;port<4;port++){
+      deskGadget(new THREE.BoxGeometry(.105,.075,.025),gadgetMetal,mx-.22+port*.145,.31,mz-.35);
+      deskGadget(new THREE.BoxGeometry(.035,.018,.018),modemGlow,mx-.22+port*.145,.39,mz-.37);
+    }
+  }
+  // Three thick, visibly hanging network leads run from each monitor down to its modem.
+  const cableMaterials=[
+    new THREE.MeshStandardMaterial({color:0x101820,roughness:.68}),
+    new THREE.MeshStandardMaterial({color:0x167eaa,roughness:.48}),
+    new THREE.MeshStandardMaterial({color:0x9b8050,metalness:.55,roughness:.4})
+  ];
+  for(let i=0;i<3;i++){
+    const sx=[-1.68,0,1.68][i],endX=modemPositions[i];
+    const points=[
+      new THREE.Vector3(sx,1.72,1.58),
+      new THREE.Vector3(sx+.12,1.42,1.52),
+      new THREE.Vector3(sx+.18,.92,1.62),
+      new THREE.Vector3((sx+endX)/2,.18,1.86),
+      new THREE.Vector3(endX,.12,2.02)
+    ];
+    const curve=new THREE.CatmullRomCurve3(points);
+    const cable=new THREE.Mesh(new THREE.TubeGeometry(curve,28,.027,8,false),cableMaterials[i]);cable.castShadow=true;scene.add(cable);
+    const connector=deskGadget(new THREE.BoxGeometry(.12,.08,.08),gadgetMetal,sx,1.7,1.58);
+    connector.rotation.z=.18;
+  }
   // Sector transporter pod: a floor-mounted portal station directly in front of the computer workstation.
   const transporterRig=new THREE.Group();transporterRig.position.set(0,0,-1.55);scene.add(transporterRig);
   const transporterDark=new THREE.MeshStandardMaterial({color:0x17232d,metalness:.88,roughness:.2});
