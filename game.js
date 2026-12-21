@@ -88,8 +88,9 @@ function makePerson(){
   g.userData={mascot:true,leftLeg,rightLeg,leftArm,rightArm,walkPhase:0};
   scene.add(g);return g;
 }
-const player=makePerson(0x293a42);player.position.set(0,.12,4.45);player.rotation.y=0;
+const player=makePerson(0x293a42);player.position.set(0,.12,4.45);player.rotation.y=0;player.visible=false;
 let yaw=0,moveX=0,moveY=0,started=false,outside=false,attackHeld=false,coins=0,ram=0,kills=0,health=100,energy=100,ammo=30,maxAmmo=30,reloadUntil=0,lastShot=0,fireTime=0,gameTime=0;
+let worldBuilt=false;
 let homeLevel=1,relationshipPoints=0,relationshipLevel=0,partnerType='',partnerFigure=null;
 let scrap=0,bikeBuild={frame:false,engine:false,wheels:false},dirtbikeRig=null,bikeVisualParts={};
 const maxEnergy=100;
@@ -420,7 +421,7 @@ function spawnEnemy(big=false){const g=new THREE.Group();const material=new THRE
 function shoot(){if(ammo<=0){if(!reloadUntil)reloadUntil=performance.now()+2200;return}ammo--;updateHud();const origin=player.position.clone().add(new THREE.Vector3(0,1.4,0));const direction=new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw));const mesh=sphere(.09,new THREE.MeshBasicMaterial({color:0xffd47b}),origin.x,origin.y,origin.z);scene.add(mesh);projectiles.push({mesh,velocity:direction.multiplyScalar(22),life:2})}
 function toastMsg(s){toast.textContent=s;clearTimeout(toastMsg.t);toastMsg.t=setTimeout(()=>toast.textContent='',2300)}
 function updateHud(){const set=(id,value)=>{const el=document.getElementById(id);if(el)el.style.width=Math.max(0,Math.min(100,value))+'%'};set('healthFill',health);set('energyFill',energy);set('ammoFill',ammo/maxAmmo*100);const hp=document.getElementById('healthValue'),ep=document.getElementById('energyValue'),ap=document.getElementById('ammoValue');if(hp)hp.textContent=Math.ceil(health);if(ep)ep.textContent=Math.ceil(energy);if(ap)ap.textContent=ammo+'/'+maxAmmo;const money=document.getElementById('moneyValue'),ramEl=document.getElementById('ramValue');if(money)money.textContent='$'+coins.toLocaleString('en-US');if(ramEl)ramEl.textContent=ram.toLocaleString('en-US');stats.textContent='KILLS '+kills+' · MONEY $'+coins+' · RAM '+ram}
-function startGame(){started=true;seated=true;layingDown=false;restingFurniture=restFurniture.find(x=>x.name==='Computer Chair')||null;setSeatedPose();gameRoot.classList.remove('prestart');controls.classList.remove('hidden');getUpBtn.style.display='inline-block';actionBtn.style.display='none';objective.textContent='Your sky home is your world. Decorate, upgrade, collect, and build your life here.';toastMsg('WELCOME HOME TO BLUUNBI ROOM')}
+function startGame(){if(started)return;if(!worldBuilt){buildHouse();worldBuilt=true;}player.visible=true;started=true;seated=true;layingDown=false;restingFurniture=restFurniture.find(x=>x.name==='Computer Chair')||null;setSeatedPose();gameRoot.classList.remove('prestart');document.getElementById('startScreen').classList.add('hidden');controls.classList.remove('hidden');getUpBtn.style.display='inline-block';actionBtn.style.display='none';objective.textContent='Your sky home is your world. Decorate, upgrade, collect, and build your life here.';toastMsg('WELCOME HOME TO BLUUNBI ROOM')}
 let seated=true,layingDown=false,restingFurniture=null;
 let skyBaseMode=false,missionActive=false,jumpingToMission=false,jumpStartedAt=0,jumpOrigin=null;
 let skyDeckObjects=[];
@@ -667,7 +668,7 @@ function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-prev
   camera.position.lerp(desired,.14);
   if(!outside){camera.position.x=THREE.MathUtils.clamp(camera.position.x,-15.25,15.25);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-17.25,17.25);}else if(skyBaseMode){camera.position.x=THREE.MathUtils.clamp(camera.position.x,-11,11);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-29,-6);}
   const look=player.position.clone().add(new THREE.Vector3(-Math.sin(yaw)*2,1.35,-Math.cos(yaw)*2));camera.lookAt(look);renderer.render(scene,camera)}
-buildHouse();gameRoot.classList.add('prestart');controls.classList.remove('hidden');objective.textContent='';camera.position.set(0,3.0,8.2);camera.lookAt(0,1.2,1.2);
+gameRoot.classList.add('prestart');controls.classList.add('hidden');objective.textContent='';camera.position.set(0,3.0,8.2);camera.lookAt(0,1.2,1.2);document.getElementById('startGameButton').addEventListener('click',startGame);
 function nearestRestSpot(){if(outside)return null;let nearest=null,best=Infinity;for(const item of restFurniture){const d=player.position.distanceTo(item.position);if(d<item.radius&&d<best){best=d;nearest=item}}return nearest;}
 function nearestRoomInteractable(){
   if(outside)return null;
