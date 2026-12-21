@@ -383,7 +383,7 @@ function buildHouse(){
     connector.rotation.z=.18;
   }
   // Sector transporter pod: a floor-mounted portal station directly in front of the computer workstation.
-  const transporterRig=new THREE.Group();transporterRig.position.set(0,0,-1.55);scene.add(transporterRig);
+  const transporterRig=new THREE.Group();transporterRig.position.set(0,0,7.8);scene.add(transporterRig);
   const transporterDark=new THREE.MeshStandardMaterial({color:0x17232d,metalness:.88,roughness:.2});
   const transporterGold=new THREE.MeshStandardMaterial({color:0xc5a46a,metalness:.92,roughness:.18});
   const transporterGlow=new THREE.MeshStandardMaterial({color:0x55e9ff,emissive:0x087f9d,emissiveIntensity:1.6,metalness:.48,roughness:.2});
@@ -401,15 +401,15 @@ function buildHouse(){
   }
   const podTop=new THREE.Mesh(new THREE.SphereGeometry(.24,20,12),transporterGlow);podTop.position.set(0,2.72,0);transporterRig.add(podTop);
   // Suspended cyan halo and focused downlight illuminate the transporter pad.
-  const overheadRig=new THREE.Group();overheadRig.position.set(0,6.65,-1.55);scene.add(overheadRig);
+  const overheadRig=new THREE.Group();overheadRig.position.set(0,6.65,7.8);scene.add(overheadRig);
   const overheadMetal=new THREE.MeshStandardMaterial({color:0x17232d,metalness:.9,roughness:.2}),overheadGlow=new THREE.MeshStandardMaterial({color:0x62eaff,emissive:0x16b9df,emissiveIntensity:2.1,metalness:.35,roughness:.18});
   const overheadHaloOuter=new THREE.Mesh(new THREE.TorusGeometry(1.72,.075,12,72),overheadMetal);overheadHaloOuter.rotation.x=Math.PI/2;overheadRig.add(overheadHaloOuter);
   const overheadHaloInner=new THREE.Mesh(new THREE.TorusGeometry(1.48,.035,8,72),overheadGlow);overheadHaloInner.rotation.x=Math.PI/2;overheadRig.add(overheadHaloInner);
   for(let i=0;i<8;i++){const a=i*Math.PI/4,emitter=new THREE.Mesh(new THREE.BoxGeometry(.34,.055,.12),overheadGlow);emitter.position.set(Math.cos(a)*1.58,0,Math.sin(a)*1.58);emitter.rotation.y=-a;overheadRig.add(emitter)}
   const downBeam=new THREE.Mesh(new THREE.CylinderGeometry(.42,1.42,4.9,32,1,true),new THREE.MeshBasicMaterial({color:0x42dfff,transparent:true,opacity:.075,side:THREE.DoubleSide,depthWrite:false}));downBeam.position.y=-2.5;overheadRig.add(downBeam);
-  transporterPulseLight=new THREE.SpotLight(0x63eaff,5.2,11,Math.PI/5,.55,1.25);transporterPulseLight.position.set(0,6.25,-1.55);transporterPulseLight.target.position.set(0,.1,-1.55);scene.add(transporterPulseLight,transporterPulseLight.target);
-  const transporterFloorGlow=new THREE.PointLight(0x35dfff,1.8,5.5);transporterFloorGlow.position.set(0,.55,-1.55);scene.add(transporterFloorGlow);transporterPulseMaterials=[overheadGlow,transporterGlow];
-  addRoomInteractable('SECTOR TRANSPORTER',0,-1.55,'Travel between worlds and locations across the sectors.',2.6,'transporter');
+  transporterPulseLight=new THREE.SpotLight(0x63eaff,5.2,11,Math.PI/5,.55,1.25);transporterPulseLight.position.set(0,6.25,7.8);transporterPulseLight.target.position.set(0,.1,7.8);scene.add(transporterPulseLight,transporterPulseLight.target);
+  const transporterFloorGlow=new THREE.PointLight(0x35dfff,1.8,5.5);transporterFloorGlow.position.set(0,.55,7.8);scene.add(transporterFloorGlow);transporterPulseMaterials=[overheadGlow,transporterGlow];
+  addRoomInteractable('SECTOR TRANSPORTER',0,-3.5,'Step up to travel to other worlds.',2.8,'transporter');
 
   // Rotate the entire workstation assembly as one unit so the monitor faces point toward the doorway.
   const workstationParts=scene.children.splice(workstationStart);
@@ -476,7 +476,7 @@ function buildHouse(){
   // Register nearby objects for physical walk-up interactions
   roomInteractables.length=0;
   // Re-register the transporter after clearing the room interaction list.
-  addRoomInteractable('SECTOR TRANSPORTER',0,-1.55,'Step onto the pad to choose a world.',2.5,'transporter');
+  addRoomInteractable('SECTOR TRANSPORTER',0,-3.5,'Step up to travel to other worlds.',2.8,'transporter');
   addRoomInteractable('SHOOTING RANGE GATE',14.15,10,'Reach Level 80 to unlock the shooting range.',3.0,'rangeGate');
   // Four physical homebase stations: each has a distinct silhouette, lit console and walk-up interaction.
   const stationMetal=new THREE.MeshStandardMaterial({color:0x202b35,metalness:.78,roughness:.28});
@@ -1581,7 +1581,7 @@ function nearestRoomInteractable(){
 function updateRoomActionPrompt(){
   const rest=nearestRestSpot();const item=nearestRoomInteractable();
   const canInteract=!!(rest||item);
-  actionBtn.textContent=rest?(rest.kind==='bed'?'LAY DOWN':'SIT DOWN'):(item?(item.station==='transporter'?'SELECT WORLD':item.station==='rangeGate'&&playerLevel<80?'LOCKED · LEVEL 80 REQUIRED':item.station==='rangeGate'?'OPEN SHOOTING RANGE':item.station==='bike'&&playerLevel<30?'LOCKED · LEVEL 30 REQUIRED':'USE '+item.name):'');
+  actionBtn.textContent=rest?(rest.kind==='bed'?'LAY DOWN':'SIT DOWN'):(item?(item.station==='transporter'?'TRAVEL TO OTHER WORLDS':item.station==='rangeGate'&&playerLevel<80?'LOCKED · LEVEL 80 REQUIRED':item.station==='rangeGate'?'OPEN SHOOTING RANGE':item.station==='bike'&&playerLevel<30?'LOCKED · LEVEL 30 REQUIRED':'USE '+item.name):'');
   actionBtn.style.display=canInteract&&!seated&&!layingDown?'inline-block':'none';
 }
 getUpBtn.addEventListener('click',()=>{if(!started||outside||(!seated&&!layingDown))return;seated=false;layingDown=false;restingFurniture=null;if(partnerFigure){scene.remove(partnerFigure);partnerFigure=null}getUpBtn.style.display='none';actionBtn.style.display='inline-block';updateRoomActionPrompt();objective.textContent='You are standing in your room. Walk to the doorway to explore outside.';toastMsg('YOU GOT UP')});
