@@ -222,12 +222,11 @@ function buildHouse(){
     box(2.1,.07,1.35,labVent,x,8.29,z);
     for(let k=0;k<5;k++)box(1.8,.035,.045,labCeilingMetal,x,8.245,z-.48+k*.24);
   }
-  // Front wall: exactly two large windows, one on each side of the Explore World door.
+  // Front wall: the entrance door is precisely centered at x=0; the remaining left window stays.
   const frontGlass=new THREE.MeshPhysicalMaterial({color:0xdaf2fa,metalness:.05,roughness:.1,transmission:.28,transparent:true,opacity:.42,depthWrite:false,side:THREE.DoubleSide});
   const frontFrame=new THREE.MeshStandardMaterial({color:0xe9edf0,metalness:.9,roughness:.18});
   for(const side of [-1,1]){
     const cx=side*10.8,ww=3.8,wh=4.35,bottom=1.08,top=bottom+wh;
-    // Masonry around the openings; the right-hand opening is now solid wall for the TV.
     box(2.9,7,.5,garageWall,side*14.55,3.25,-18);
     box(2.4,7,.5,garageWall,side*7.7,3.25,-18);
     if(side===1){
@@ -242,8 +241,15 @@ function buildHouse(){
     }
   }
   box(13,2,.5,garageWall,0,6,-18);
-  // The front entrance is currently a plain, empty opening. No visible door leaves,
-  // portal frame, destination sign, sky backdrop or outside scenery are built yet.
+  // Centered entrance door and architectural surround.
+  const doorFrameMat=new THREE.MeshStandardMaterial({color:0xc9d6df,metalness:.88,roughness:.2});
+  const doorPanelMat=new THREE.MeshPhysicalMaterial({color:0x142735,metalness:.68,roughness:.22,transmission:.12,transparent:true,opacity:.94});
+  box(3.65,6.15,.28,doorFrameMat,0,3.075,-17.68);
+  box(3.25,5.75,.18,doorPanelMat,0,2.875,-17.48);
+  box(.07,5.48,.08,frontFrame,0,2.875,-17.36);
+  for(const x of [-1.55,1.55])box(.1,5.8,.12,worldScreenTrim,x,2.875,-17.34);
+  const doorHandle=new THREE.Mesh(new THREE.SphereGeometry(.075,12,8),new THREE.MeshStandardMaterial({color:0xe4bd70,metalness:.9,roughness:.18}));
+  doorHandle.position.set(1.28,2.9,-17.34);scene.add(doorHandle);
   // The bedroom bed has been removed to open up the home-base floor space.
   // Subtle ceiling lighting remains, without extra furniture.
   for(const [lx,lz] of [[-1,-1],[3,4]]){const lamp=sphere(.12,new THREE.MeshStandardMaterial({color:0xffc46a,emissive:0xff9d34,emissiveIntensity:1.5}),lx,5.35,lz);const light=new THREE.PointLight(0xffbd68,1.0,6);light.position.set(lx,5.2,lz);scene.add(light)}
@@ -419,13 +425,14 @@ function buildHouse(){
   const worldScreenFrame=new THREE.MeshStandardMaterial({color:0x111820,metalness:.88,roughness:.2});
   const worldScreenTrim=new THREE.MeshStandardMaterial({color:0x6bdcf5,emissive:0x1688a5,emissiveIntensity:1.1,metalness:.65,roughness:.2});
   const worldScreen=new THREE.Group();worldScreen.position.set(10.8,3.25,-17.42);scene.add(worldScreen);
-  // Half-size wall display with an animated world feed and live player progression.
-  const tvBody=new THREE.Mesh(new THREE.BoxGeometry(5.4,2.85,.42),worldScreenFrame);tvBody.castShadow=true;worldScreen.add(tvBody);
+  // Double the previous display size; centered in the right-hand wall bay between door and corner.
+  worldScreen.position.set(8,3.45,-17.42);
+  const tvBody=new THREE.Mesh(new THREE.BoxGeometry(10.8,5.7,.42),worldScreenFrame);tvBody.castShadow=true;worldScreen.add(tvBody);
   const tvCanvas=document.createElement('canvas');tvCanvas.width=1280;tvCanvas.height=680;const tvCtx=tvCanvas.getContext('2d');
   const tvTexture=new THREE.CanvasTexture(tvCanvas);tvTexture.colorSpace=THREE.SRGBColorSpace;
-  const tvPanel=new THREE.Mesh(new THREE.PlaneGeometry(5.225,2.67),new THREE.MeshBasicMaterial({map:tvTexture,toneMapped:false}));tvPanel.position.set(0,0,.225);worldScreen.add(tvPanel);
-  for(const y of [-1.4,1.4]){const trim=new THREE.Mesh(new THREE.BoxGeometry(5.4,.055,.06),worldScreenTrim);trim.position.set(0,y,.25);worldScreen.add(trim)}
-  const tvGlow=new THREE.PointLight(0x56cfff,1.05,9);tvGlow.position.set(10.8,3.25,-15.9);scene.add(tvGlow);
+  const tvPanel=new THREE.Mesh(new THREE.PlaneGeometry(10.45,5.34),new THREE.MeshBasicMaterial({map:tvTexture,toneMapped:false}));tvPanel.position.set(0,0,.225);worldScreen.add(tvPanel);
+  for(const y of [-2.8,2.8]){const trim=new THREE.Mesh(new THREE.BoxGeometry(10.8,.07,.06),worldScreenTrim);trim.position.set(0,y,.25);worldScreen.add(trim)}
+  const tvGlow=new THREE.PointLight(0x56cfff,1.25,13);tvGlow.position.set(8,3.45,-15.9);scene.add(tvGlow);
   updateLivingWorldPreview=(time=0)=>{
     const ctx=tvCtx,w=1280,h=680,feedW=760;
     const sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#193a58');sky.addColorStop(.58,'#8ab6c4');sky.addColorStop(1,'#e1c99b');ctx.fillStyle=sky;ctx.fillRect(0,0,feedW,h);
