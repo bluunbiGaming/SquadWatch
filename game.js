@@ -453,7 +453,7 @@ function buildHouse(){
     const partsDone=Object.values(bikeBuild).filter(Boolean).length;
     bar('DIRTBIKE BUILD',partsDone,3,325,'#8fe0a5');
     ctx.fillStyle='#8beaff';ctx.font='bold 23px Arial';ctx.fillText('UNLOCKS',feedW+34,405);
-    const unlocks=[['EARTH CITY',true],['DIRTBIKE · LVL 30',playerLevel>=30],['SHOOTING RANGE · LVL 80',playerLevel>=80],['KITCHEN & HALLWAY · LVL 100',playerLevel>=100],['MAX LEVEL · 165',playerLevel>=165]];
+    const unlocks=[['EARTH CITY',true],['DIRTBIKE · LVL 30',playerLevel>=30],['SHOOTING RANGE · LVL 80',playerLevel>=80],['MAX LEVEL · 165',playerLevel>=165]];
     unlocks.forEach((u,i)=>{const y=450+i*48;ctx.fillStyle=u[1]?'#8ff0bf':'#9aabb7';ctx.font='bold 19px Arial';ctx.fillText((u[1]?'✓ ':'LOCKED · ')+u[0],feedW+34,y)});
     ctx.fillStyle='#8beaff';ctx.font='bold 19px Arial';ctx.fillText('RAM '+ram.toLocaleString('en-US')+'   CASH $'+coins.toLocaleString('en-US'),feedW+34,655);
     ctx.fillStyle='#07121d';ctx.fillRect(20,20,480,72);ctx.fillStyle='#8beaff';ctx.font='bold 26px Arial';ctx.fillText('BLUUNBI WORLD NETWORK',40,51);ctx.fillStyle='#fff';ctx.font='bold 20px Arial';ctx.fillText((cityWorldMode?'EARTH · CITY DISTRICT':'HOME BASE')+' / LIVE FEED',40,79);
@@ -745,8 +745,8 @@ function buildHouse(){
     girlPart(new THREE.CapsuleGeometry(.09,.43,4,8),girlPants,.57+side*.12,.9,-.62,Math.PI/2);
     girlPart(new THREE.BoxGeometry(.18,.12,.28),girlShoe,.57+side*.12,.9,-1.0);
   }
-  // Female companion is kept inside the locked kitchen wing until its Level 100 unlock.
-  bedGirl.rotation.x=-Math.PI/2;bedGirl.position.set(9.35,0,1.0);scene.add(bedGirl);
+  // Female companion remains on the bedroom bed until the kitchen wing is safely rebuilt.
+  bedGirl.position.set(0,.28,0);bedroomBed.add(bedGirl);
   registerRestFurniture('Home Base Bed','bed',bedroomBed.position,bedroomBed.rotation.y);
   addRoomInteractable('HOME BASE BED',-2.2,14.35,'Rest on your bed.',2.35,'bed');
   // Walk-in gear closet with illuminated hanging rails and a full-length mirror.
@@ -838,50 +838,6 @@ function buildHouse(){
   const cribGlow=new THREE.PointLight(0x65d9e8,1.1,7);cribGlow.position.set(0,2.5,.5);cribStation.add(cribGlow);
   // This station is intentionally a visual placeholder; room-customization purchases and mechanics come later.
 
-  // Compact luxury kitchen beside HOOK THE CRIB UP, connected to an industrial hallway.
-  const kitchenFloorMat=new THREE.MeshStandardMaterial({color:0x202a33,metalness:.48,roughness:.34});
-  const kitchenCabinet=new THREE.MeshStandardMaterial({color:0x17232c,metalness:.7,roughness:.24});
-  const kitchenStone=new THREE.MeshStandardMaterial({color:0xc2cbd0,metalness:.32,roughness:.2});
-  const kitchenAccent=new THREE.MeshStandardMaterial({color:0x75d9e9,emissive:0x1b7d8c,emissiveIntensity:.55,metalness:.55,roughness:.22});
-  const kitchenGlass=new THREE.MeshPhysicalMaterial({color:0x83cfe0,metalness:.2,roughness:.12,transparent:true,opacity:.42});
-  box(24.2,.16,9.4,kitchenFloorMat,17.45,.02,0);
-  for(const z of [-4.72,4.72]){
-    box(24.2,5.2,.24,garageWall,17.45,2.6,z);
-    for(let x=7;x<29;x+=4)box(.12,4.9,.1,kitchenAccent,x,2.6,z+(z<0?.14:-.14));
-  }
-  box(.24,5.2,9.4,garageWall,29.55,2.6,0);
-  // Cabinets, stone worktop, sink, cooktop and refrigerator.
-  box(6.9,.95,.72,kitchenCabinet,8.75,.72,-3.55);
-  box(7.05,.13,.82,kitchenStone,8.75,1.25,-3.55);
-  for(let x=5.55;x<=11.95;x+=1.6){box(.055,.7,.045,kitchenAccent,x,.72,-3.17);box(.72,.06,.04,kitchenAccent,x,.45,-3.15)}
-  box(1.05,1.9,.9,kitchenCabinet,5.95,1.0,-2.55);
-  box(.88,1.55,.05,kitchenGlass,5.95,1.05,-2.07);
-  box(.62,.06,.07,kitchenAccent,5.95,1.72,-2.02);
-  box(1.1,.16,.78,kitchenStone,8.4,1.34,-3.55);
-  box(.75,.09,.52,kitchenCabinet,8.4,1.43,-3.55);
-  for(let i=0;i<4;i++){const burner=new THREE.Mesh(new THREE.TorusGeometry(.16,.025,8,24),kitchenAccent);burner.position.set(9.75+(i%2)*.48,1.34,-3.72+Math.floor(i/2)*.34);scene.add(burner)}
-  box(2.7,.95,1.25,kitchenCabinet,9.4,.75,.25);
-  box(2.85,.12,1.38,kitchenStone,9.4,1.29,.25);
-  for(const x of [8.75,10.05]){cylinder(.22,.22,.08,kitchenAccent,x,.48,1.35,20);cylinder(.07,.07,.72,kitchenCabinet,x,.23,1.35,12)}
-  // Industrial hallway trim and lighting match the shooting-range corridor.
-  box(16.3,.12,7.9,kitchenFloorMat,21.35,.08,0);
-  for(let x=14.5;x<=28.5;x+=3.5){
-    box(.12,4.9,.12,kitchenAccent,x,2.55,-4.56);box(.12,4.9,.12,kitchenAccent,x,2.55,4.56);
-    box(1.3,.08,.35,kitchenAccent,x,5.05,0);
-    const hallLight=new THREE.PointLight(0x66d9f2,.55,7);hallLight.position.set(x,4.65,0);scene.add(hallLight);
-  }
-  for(let x=15;x<29;x+=2.8)box(1.5,.035,.16,kitchenAccent,x,.17,0);
-  // Security gate keeps the kitchen and hallway locked until Level 100.
-  const kitchenGateGroup=new THREE.Group();kitchenGateGroup.position.set(5.35,0,0);scene.add(kitchenGateGroup);kitchenWingGate=kitchenGateGroup;
-  const gateFrameMat=new THREE.MeshStandardMaterial({color:0x26343e,metalness:.85,roughness:.2});
-  const gateGlowMat=new THREE.MeshStandardMaterial({color:0x6bdcf5,emissive:0x1688a5,emissiveIntensity:1.15,metalness:.6,roughness:.2});
-  const gateBar=(w,h,d,x,y,z,mat=gateFrameMat)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;kitchenGateGroup.add(m);return m};
-  gateBar(.28,.2,9.25,0,4.5,0);gateBar(.28,.2,9.25,0,.1,0);
-  for(let z=-4.35;z<=4.36;z+=.62)gateBar(.12,4.25,.12,0,2.25,z,gateGlowMat);
-  const kitchenLockCanvas=document.createElement('canvas');kitchenLockCanvas.width=768;kitchenLockCanvas.height=192;const kitchenLockCtx=kitchenLockCanvas.getContext('2d');
-  kitchenLockCtx.fillStyle='#07131e';kitchenLockCtx.fillRect(0,0,768,192);kitchenLockCtx.strokeStyle='#6bdcf5';kitchenLockCtx.lineWidth=8;kitchenLockCtx.strokeRect(5,5,758,182);kitchenLockCtx.fillStyle='#ffffff';kitchenLockCtx.font='bold 54px Arial';kitchenLockCtx.textAlign='center';kitchenLockCtx.textBaseline='middle';kitchenLockCtx.fillText('KITCHEN · LEVEL 100',384,98);
-  const kitchenLockSign=new THREE.Mesh(new THREE.PlaneGeometry(3.8,.95),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(kitchenLockCanvas),toneMapped:false,side:THREE.DoubleSide}));kitchenLockSign.position.set(-.18,3.35,0);kitchenLockSign.rotation.y=Math.PI/2;kitchenGateGroup.add(kitchenLockSign);
-  addRoomInteractable('KITCHEN & HALLWAY SECURITY GATE',3.65,0,'Reach Level 100 to enter the kitchen and hallway.',2.8,'kitchenGate');
   // room pillars
   for(const xx of [-15.5,15.5])for(const zz of [-17.5,17.5]){box(.6,8.1,.6,garageCeiling,xx,4,zz);box(.9,.25,.9,garageCeiling,xx,8.1,zz)}
   // Small companion dog prototype: a friendly cream-and-tan pup that roams the home.
@@ -937,7 +893,7 @@ function buildSkyBalcony(){
   const beacon=new THREE.PointLight(0x8be8ff,1.8,18);beacon.position.set(0,2,-27);scene.add(beacon);
 }
 let cityWorldMode=false,cityWorldRoot=null,cityCars=[],cityPedestrians=[],cityStreetLights=[],cityReturnPoint=new THREE.Vector3(9.2,0,3.5);
-let shootingRangeGate=null,shootingRangeUnlocked=false,kitchenWingGate=null,kitchenWingUnlocked=false;
+let shootingRangeGate=null,shootingRangeUnlocked=false;
 let houseDog=null,houseDogWaypoints=[],houseDogWaypoint=0,houseDogClock=0;
 function buildEarthCity(){
   cityWorldRoot=new THREE.Group();scene.add(cityWorldRoot);cityCars=[];cityPedestrians=[];cityStreetLights=[];
@@ -1178,9 +1134,7 @@ function movePerson(obj,dt){
       // The transporter pad remains walkable so players can step onto it.
       // The shooting-range gate blocks the full entrance until Level 80.
       ...(!shootingRangeUnlocked?[{minX:15.75,maxX:16.55,minZ:6,maxZ:14}]:[]),
-      ...(!kitchenWingUnlocked?[{minX:4.85,maxX:5.85,minZ:-4.8,maxZ:4.8}]:[]),
-      // Kitchen-wing side walls and hallway end wall.
-      {minX:5.35,maxX:29.7,minZ:-5.05,maxZ:-4.4},{minX:5.35,maxX:29.7,minZ:4.4,maxZ:5.05},{minX:29.35,maxX:29.85,minZ:-4.7,maxZ:4.7},
+
       // Shooting-range corridor side walls and far target wall.
       {minX:16,maxX:30,minZ:5.55,maxZ:6.45},
       {minX:16,maxX:30,minZ:13.55,maxZ:14.45},
@@ -1571,7 +1525,7 @@ function nearestRoomInteractable(){
 function updateRoomActionPrompt(){
   const rest=nearestRestSpot();const item=nearestRoomInteractable();
   const canInteract=!!(rest||item);
-  actionBtn.textContent=rest?(rest.kind==='bed'?'LAY DOWN':'SIT DOWN'):(item?(item.station==='transporter'?'SELECT WORLD':item.station==='rangeGate'&&playerLevel<80?'LOCKED · LEVEL 80 REQUIRED':item.station==='rangeGate'?'OPEN SHOOTING RANGE':item.station==='kitchenGate'&&playerLevel<100?'LOCKED · LEVEL 100 REQUIRED':item.station==='kitchenGate'?'OPEN KITCHEN & HALLWAY':item.station==='bike'&&playerLevel<30?'LOCKED · LEVEL 30 REQUIRED':'USE '+item.name):'');
+  actionBtn.textContent=rest?(rest.kind==='bed'?'LAY DOWN':'SIT DOWN'):(item?(item.station==='transporter'?'SELECT WORLD':item.station==='rangeGate'&&playerLevel<80?'LOCKED · LEVEL 80 REQUIRED':item.station==='rangeGate'?'OPEN SHOOTING RANGE':item.station==='bike'&&playerLevel<30?'LOCKED · LEVEL 30 REQUIRED':'USE '+item.name):'');
   actionBtn.style.display=canInteract&&!seated&&!layingDown?'inline-block':'none';
 }
 getUpBtn.addEventListener('click',()=>{if(!started||outside||(!seated&&!layingDown))return;seated=false;layingDown=false;restingFurniture=null;if(partnerFigure){scene.remove(partnerFigure);partnerFigure=null}getUpBtn.style.display='none';actionBtn.style.display='inline-block';updateRoomActionPrompt();objective.textContent='You are standing in your room. Walk to the doorway to explore outside.';toastMsg('YOU GOT UP')});
@@ -1579,7 +1533,7 @@ actionBtn.addEventListener('click',()=>{if(!started){startGame();return;}if(!out
   const rest=nearestRestSpot();
   if(rest){restingFurniture=rest;seated=rest.kind==='chair';layingDown=rest.kind==='bed';if(seated)setSeatedPose();else setLyingPose();player.position.set(rest.position.x-.58,rest.kind==='bed'? 1.16:.12,rest.kind==='bed'?rest.position.z-1.0:rest.position.z);player.rotation.y=rest.rotation;if(rest.kind==='bed'&&partnerType&&relationshipPoints>=100)spawnPartnerOnBed();getUpBtn.textContent=rest.kind==='bed'?'GET UP':'STAND UP';getUpBtn.style.display='inline-block';actionBtn.style.display='none';objective.textContent=rest.kind==='bed'?(partnerType&&relationshipPoints>=100?'You are relaxing together. Press GET UP when ready.':'You are resting on the bed. Press GET UP when ready.'):'You are sitting down. Press STAND UP when you are ready.';toastMsg(rest.kind==='bed'?(partnerType&&relationshipPoints>=100?'RELAXING TOGETHER':'YOU LIE DOWN'):'YOU SAT DOWN');return}
   const item=nearestRoomInteractable();
-  if(item){if(item.station==='transporter'){openWorldSelector();playSfx('interact');return}if(item.station==='rangeGate'){if(playerLevel<80){toastMsg('SHOOTING RANGE LOCKED · REACH LEVEL 80');playUiTone(180);return}if(shootingRangeGate){scene.remove(shootingRangeGate);shootingRangeGate=null}shootingRangeUnlocked=true;const gateIndex=roomInteractables.findIndex(interactable=>interactable.station==='rangeGate');if(gateIndex!==-1)roomInteractables.splice(gateIndex,1);toastMsg('SHOOTING RANGE UNLOCKED');playSfx('reward');updateRoomActionPrompt();return}if(item.station==='kitchenGate'){if(playerLevel<100){toastMsg('KITCHEN & HALLWAY LOCKED · REACH LEVEL 100');playUiTone(180);return}if(kitchenWingGate){scene.remove(kitchenWingGate);kitchenWingGate=null}kitchenWingUnlocked=true;const gateIndex=roomInteractables.findIndex(interactable=>interactable.station==='kitchenGate');if(gateIndex!==-1)roomInteractables.splice(gateIndex,1);toastMsg('KITCHEN & HALLWAY UNLOCKED');playSfx('reward');updateRoomActionPrompt();return}if(item.station==='bike'&&playerLevel<30){toastMsg('DIRTBIKE WORKSHOP LOCKED · REACH LEVEL 30');playUiTone(180);return}if(item.station){showStation(item.station);playUiTone(680);playSfx('interact')}else toastMsg(item.message);return}
+  if(item){if(item.station==='transporter'){openWorldSelector();playSfx('interact');return}if(item.station==='rangeGate'){if(playerLevel<80){toastMsg('SHOOTING RANGE LOCKED · REACH LEVEL 80');playUiTone(180);return}if(shootingRangeGate){scene.remove(shootingRangeGate);shootingRangeGate=null}shootingRangeUnlocked=true;const gateIndex=roomInteractables.findIndex(interactable=>interactable.station==='rangeGate');if(gateIndex!==-1)roomInteractables.splice(gateIndex,1);toastMsg('SHOOTING RANGE UNLOCKED');playSfx('reward');updateRoomActionPrompt();return}if(item.station==='bike'&&playerLevel<30){toastMsg('DIRTBIKE WORKSHOP LOCKED · REACH LEVEL 30');playUiTone(180);return}if(item.station){showStation(item.station);playUiTone(680);playSfx('interact')}else toastMsg(item.message);return}
   toastMsg('Walk up to an object or station to interact. The house exit is temporarily disabled.');
 }else if(cityWorldMode){const npc=nearestCityNpc();if(npc)interactWithCityNpc(npc);else if(player.position.distanceTo(cityReturnPoint)<3.2)returnFromEarthCity();else toastMsg('WALK UP TO A RESIDENT OR THE HOME BASE PAD')}else if(skyBaseMode){if(player.position.z<-26.2)startMissionJump();else toastMsg('WALK TO THE GLOWING EDGE BEFORE JUMPING')}else{toastMsg('FOLLOW THE ROAD INTO THE RUINS')}});attackBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();attackHeld=true;if(attackBtn.setPointerCapture)attackBtn.setPointerCapture(e.pointerId)});['pointerup','pointercancel','pointerleave','lostpointercapture'].forEach(ev=>attackBtn.addEventListener(ev,e=>{e.preventDefault();e.stopPropagation();attackHeld=false}));attackBtn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation()});
 let stickPointer=null;function setStick(e){const r=stickArea.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=39,len=Math.hypot(dx,dy)||1;if(len>max){dx=dx/len*max;dy=dy/len*max}stick.style.transform='translate('+dx+'px,'+dy+'px)';moveX=dx/max;moveY=dy/max}
