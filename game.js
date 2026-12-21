@@ -247,7 +247,7 @@ function buildHouse(){
   box(3.65,6.15,.28,doorFrameMat,0,3.075,-17.68);
   box(3.25,5.75,.18,doorPanelMat,0,2.875,-17.48);
   box(.07,5.48,.08,frontFrame,0,2.875,-17.36);
-  for(const x of [-1.55,1.55])box(.1,5.8,.12,worldScreenTrim,x,2.875,-17.34);
+  for(const x of [-1.55,1.55])box(.1,5.8,.12,frontFrame,x,2.875,-17.34);
   const doorHandle=new THREE.Mesh(new THREE.SphereGeometry(.075,12,8),new THREE.MeshStandardMaterial({color:0xe4bd70,metalness:.9,roughness:.18}));
   doorHandle.position.set(1.28,2.9,-17.34);scene.add(doorHandle);
   // The bedroom bed has been removed to open up the home-base floor space.
