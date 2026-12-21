@@ -112,28 +112,28 @@ function buildHouse(){
   for(let i=0;i<30;i++){const a=i*2.399,rad=10.8+(i%4)*.85;const puff=sphere(1,i%4===0?foundationShade:foundationCloud,Math.cos(a)*rad,-2.05-(i%3)*.35,Math.sin(a)*rad);puff.scale.set(1.8+(i%3)*.35,.78+(i%2)*.18,1.7+(i%4)*.2)}
   // stone chamber and flagstone floor
   box(32,.5,36,mats.floor,0,-.28,0);box(32,7,.5,mats.stone,0,3.25,-18);
-  // Four panoramic windows: two on each side wall, with open wall sections for real views.
-  for(const side of [-1,1]){
-    for(const [z1,z2] of [[-18,-12],[-6,5],[11,18]]){const len=z2-z1;box(.5,7,len,mats.stone,side*16,3.25,(z1+z2)/2)}
-    for(const z of [-9,8]){
-      const windowGroup=new THREE.Group();windowGroup.position.set(side*15.72,3.35,z);windowGroup.rotation.y=side*Math.PI/2;scene.add(windowGroup);
-      // One uninterrupted panoramic glass pane: no clouds, sun, moon or stars.
-      const glassMat=new THREE.MeshPhysicalMaterial({color:0xdaf2fa,metalness:0,roughness:.12,transmission:.22,transparent:true,opacity:.34,depthWrite:false,side:THREE.DoubleSide});
-      const glass=new THREE.Mesh(new THREE.PlaneGeometry(5.5,4.2),glassMat);glass.position.z=-.02;windowGroup.add(glass);
-      const frameMat=mats.gold;
-      for(const zz of [-2.78,2.78]){const post=box(.22,4.55,.22,frameMat,side*15.72,3.35,z+zz);post.rotation.y=0}
-      box(.22,.22,5.75,frameMat,side*15.72,5.62,z);box(.22,.22,5.75,frameMat,side*15.72,1.08,z);
-      const clockCanvas=document.createElement('canvas');clockCanvas.width=512;clockCanvas.height=128;const clockCtx=clockCanvas.getContext('2d');clockCtx.fillStyle='#07131e';clockCtx.fillRect(0,0,512,128);clockCtx.fillStyle='#f4f8ff';clockCtx.font='bold 58px Arial';clockCtx.textAlign='center';clockCtx.textBaseline='middle';clockCtx.fillText('08:00 AM',256,64);
-      const clockTexture=new THREE.CanvasTexture(clockCanvas);clockTexture.colorSpace=THREE.SRGBColorSpace;
-      const clockSign=new THREE.Mesh(new THREE.PlaneGeometry(2.1,.52),new THREE.MeshBasicMaterial({map:clockTexture,toneMapped:false}));clockSign.position.set(side*15.5,5.95,z);clockSign.rotation.y=side*Math.PI/2;scene.add(clockSign);
-      dayCycleWindows.push({clockCtx,clockTexture});
-    }
-  }
+  // Solid side walls: all side-wall windows have been removed.
+  for(const side of [-1,1])box(.5,7,36,mats.stone,side*16,3.25,0);
+
   // back wall and heavy rafters
   box(32,7,.5,mats.darkStone,0,3.25,18);box(32,.45,36,mats.wood,0,6.6,0);
   for(let i=-8;i<=8;i++){const beam=box(.32,.38,36,mats.wood,i*1.8,6.25,0);beam.rotation.z=i*.015}
-  // front wall split around the arched entrance
-  box(9.5,7,.5,mats.stone,-11.25,3.25,-18);box(9.5,7,.5,mats.stone,11.25,3.25,-18);box(13,2,.5,mats.stone,0,6,-18);
+  // Front wall: exactly two large windows, one on each side of the Explore World door.
+  const frontGlass=new THREE.MeshPhysicalMaterial({color:0xdaf2fa,metalness:.05,roughness:.1,transmission:.28,transparent:true,opacity:.42,depthWrite:false,side:THREE.DoubleSide});
+  const frontFrame=new THREE.MeshStandardMaterial({color:0xc5a46a,metalness:.88,roughness:.2});
+  for(const side of [-1,1]){
+    const cx=side*10.8,ww=3.8,wh=4.35,bottom=1.08,top=bottom+wh;
+    // Masonry around each opening; the glass sits inside a real wall opening.
+    box(2.9,7,.5,mats.stone,side*14.55,3.25,-18);
+    box(2.4,7,.5,mats.stone,side*7.7,3.25,-18);
+    box(ww,1.57,.5,mats.stone,cx,6.215,-18);
+    box(ww,bottom,.5,mats.stone,cx,bottom/2,-18);
+    const pane=new THREE.Mesh(new THREE.PlaneGeometry(ww,wh),frontGlass);pane.position.set(cx,bottom+wh/2,-17.735);scene.add(pane);
+    for(const x of [cx-ww/2-.1,cx+ww/2+.1])box(.2,wh+.35,.22,frontFrame,x,bottom+wh/2,-17.72);
+    box(ww+.4,.2,.22,frontFrame,cx,bottom-.05,-17.72);
+    box(ww+.4,.2,.22,frontFrame,cx,top+.05,-17.72);
+  }
+  box(13,2,.5,mats.stone,0,6,-18);
   // One grand, open double-door portal is the obvious route into the outside world.
   box(.34,5.2,.75,mats.gold,-4.5,2.6,-17.62);box(.34,5.2,.75,mats.gold,4.5,2.6,-17.62);box(9.25,.34,.8,mats.gold,0,5.22,-17.62);
   const doorMat=new THREE.MeshStandardMaterial({color:0x202b34,metalness:.72,roughness:.3});
@@ -341,6 +341,20 @@ function buildHouse(){
   const bikePaint=new THREE.MeshStandardMaterial({color:0x9a3026,metalness:.35,roughness:.62});
   const bikeGlow=new THREE.MeshStandardMaterial({color:0xe7b75f,emissive:0x8b4d16,emissiveIntensity:.4});
   dirtbikeRig=new THREE.Group();dirtbikeRig.position.set(-11.4,0,13.2);dirtbikeRig.rotation.y=Math.PI;dirtbikeRig.scale.setScalar(1.38);scene.add(dirtbikeRig);
+  // Full-footprint glossy carbon-fiber bay floor, beneath the bike and complete workbench.
+  const carbonCanvas=document.createElement('canvas');carbonCanvas.width=512;carbonCanvas.height=512;
+  const carbonCtx=carbonCanvas.getContext('2d');carbonCtx.fillStyle='#10151b';carbonCtx.fillRect(0,0,512,512);
+  for(let y=0;y<512;y+=16)for(let x=0;x<512;x+=16){
+    const light=((Math.floor(x/16)+Math.floor(y/16))%2)===0;
+    carbonCtx.fillStyle=light?'#26313b':'#080c11';carbonCtx.fillRect(x,y,16,16);
+    carbonCtx.strokeStyle=light?'#46525c':'#151d25';carbonCtx.lineWidth=2;
+    carbonCtx.beginPath();carbonCtx.moveTo(x+2,y+14);carbonCtx.lineTo(x+14,y+2);carbonCtx.stroke();
+  }
+  const carbonTexture=new THREE.CanvasTexture(carbonCanvas);carbonTexture.wrapS=carbonTexture.wrapT=THREE.RepeatWrapping;carbonTexture.repeat.set(2,2);
+  const carbonMaterial=new THREE.MeshPhysicalMaterial({map:carbonTexture,color:0xb8c2cc,metalness:.82,roughness:.19,clearcoat:1,clearcoatRoughness:.12});
+  const carbonPlatform=new THREE.Mesh(new THREE.BoxGeometry(6.5,.12,6.2),carbonMaterial);carbonPlatform.position.set(0,.025,.95);carbonPlatform.receiveShadow=true;carbonPlatform.castShadow=true;dirtbikeRig.add(carbonPlatform);
+  const carbonEdge=new THREE.MeshStandardMaterial({color:0x87939d,metalness:.92,roughness:.2});
+  const carbonTrim=new THREE.Mesh(new THREE.BoxGeometry(6.58,.07,6.28),carbonEdge);carbonTrim.position.set(0,-.035,.95);dirtbikeRig.add(carbonTrim);
   const bikeAdd=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;dirtbikeRig.add(m);return m};
   bikeVisualParts.frontWheel=bikeAdd(new THREE.TorusGeometry(.48,.095,10,24),bikeRubber,-.95,.58,0);bikeVisualParts.frontWheel.rotation.y=Math.PI/2;bikeVisualParts.frontWheel.visible=false;
   bikeVisualParts.rearWheel=bikeAdd(new THREE.TorusGeometry(.48,.095,10,24),bikeRubber,.95,.58,0);bikeVisualParts.rearWheel.rotation.y=Math.PI/2;
