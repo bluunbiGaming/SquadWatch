@@ -974,8 +974,6 @@ function movePerson(obj,dt){
     const bodyRadius=.42;
     const solidFurniture=[
       {minX:-2.58,maxX:2.58,minZ:1.25,maxZ:3.08},
-      {minX:-5.35,maxX:-3.95,minZ:-4.48,maxZ:-3.02},
-      {minX:3.95,maxX:5.35,minZ:-4.48,maxZ:-3.02},
       // Bed frame and mattress footprint.
       {minX:-3.7,maxX:-.7,minZ:12.35,maxZ:16.35},
       // Wardrobe cabinet, including its side panels and projecting frame.
