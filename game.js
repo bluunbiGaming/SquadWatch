@@ -411,20 +411,36 @@ function buildHouse(){
     workstationRig.add(part);
   });
   workstationRig.rotation.y=Math.PI;
-  // Matrix-inspired black leather operator chair with sculpted segmented padding and red piping.
-  const chairRig=new THREE.Group();chairRig.position.set(0,3.08,-1.55);scene.add(chairRig); // Suspended above the transporter as a visual centerpiece; it is not a usable seat.
-  const chairLeather=new THREE.MeshStandardMaterial({color:0x080b10,roughness:.28,metalness:.12}),chairCushion=new THREE.MeshStandardMaterial({color:0x171d25,roughness:.42,metalness:.08}),chairRed=new THREE.MeshStandardMaterial({color:0x8d1827,emissive:0x26030a,emissiveIntensity:.38,roughness:.3,metalness:.35}),chairChrome=new THREE.MeshStandardMaterial({color:0x87949d,metalness:.9,roughness:.2});
-  const chairPart=(w,h,d,mat,x,y,z,rx=0,ry=0,rz=0)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=true;m.receiveShadow=true;chairRig.add(m);return m};
-  const chairCylinder=(rt,rb,h,mat,x,y,z,seg=16)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),mat);m.position.set(x,y,z);m.castShadow=true;chairRig.add(m);return m};
-  chairPart(1.18,.22,1.02,chairLeather,0,.82,0);chairPart(1.02,.17,.82,chairCushion,0,.96,-.015);
-  chairPart(1.2,1.62,.24,chairLeather,0,1.68,.48,-.08);chairPart(.88,1.38,.13,chairCushion,0,1.69,.335,-.08);
-  for(const xx of [-.49,.49]){chairPart(.2,1.28,.25,chairLeather,xx,1.68,.46,-.08,0,xx<0?-.08:.08);chairPart(.055,1.18,.035,chairRed,xx*1.08,1.68,.315,-.08)}
-  for(let i=0;i<5;i++){const yy=1.18+i*.205;chairPart(.76,.105,.075,i%2?chairLeather:chairCushion,0,yy,.245-i*.014,-.08);chairPart(.56,.026,.022,chairRed,0,yy-.064,.205-i*.014,-.08)}
-  chairPart(.68,.34,.2,chairCushion,0,2.48,.39,-.08);chairPart(.54,.035,.025,chairRed,0,2.47,.275,-.08);
-  for(const xx of [-.69,.69]){chairPart(.22,.12,.72,chairLeather,xx,1.19,.02);chairPart(.12,.48,.14,chairChrome,xx,1.0,.06,0,0,xx<0?-.12:.12);chairPart(.16,.07,.58,chairRed,xx,1.255,.02)}
-  chairCylinder(.11,.16,.58,chairChrome,0,.43,0);chairCylinder(.2,.13,.13,chairLeather,0,.13,0);
-  for(let i=0;i<5;i++){const a=i*Math.PI*2/5;chairPart(.78,.085,.14,chairChrome,Math.cos(a)*.34,.105,Math.sin(a)*.34,0,-a);chairCylinder(.105,.105,.13,chairLeather,Math.cos(a)*.68,.08,Math.sin(a)*.68,12)}
-  const chairUnderglow=new THREE.PointLight(0xb51d38,.65,2.8);chairUnderglow.position.set(0,.48,0);chairRig.add(chairUnderglow);
+  // Oversized living-world display replaces the suspended chair above the transporter.
+  const worldScreenFrame=new THREE.MeshStandardMaterial({color:0x111820,metalness:.88,roughness:.2});
+  const worldScreenTrim=new THREE.MeshStandardMaterial({color:0x6bdcf5,emissive:0x1688a5,emissiveIntensity:1.1,metalness:.65,roughness:.2});
+  const worldScreen=new THREE.Group();worldScreen.position.set(0,4.45,-1.55);scene.add(worldScreen);
+  const tvBody=new THREE.Mesh(new THREE.BoxGeometry(10.8,5.7,.42),worldScreenFrame);tvBody.castShadow=true;worldScreen.add(tvBody);
+  const tvCanvas=document.createElement('canvas');tvCanvas.width=1280;tvCanvas.height=680;const tvCtx=tvCanvas.getContext('2d');
+  const tvTexture=new THREE.CanvasTexture(tvCanvas);tvTexture.colorSpace=THREE.SRGBColorSpace;
+  const tvPanel=new THREE.Mesh(new THREE.PlaneGeometry(10.45,5.34),new THREE.MeshBasicMaterial({map:tvTexture,toneMapped:false}));tvPanel.position.set(0,0,.225);worldScreen.add(tvPanel);
+  for(const y of [-2.78,2.78]){const trim=new THREE.Mesh(new THREE.BoxGeometry(10.8,.055,.06),worldScreenTrim);trim.position.set(0,y,.25);worldScreen.add(trim)}
+  const tvGlow=new THREE.PointLight(0x56cfff,1.35,15);tvGlow.position.set(0,4.4,-4.1);scene.add(tvGlow);
+  function drawLivingWorldPreview(time=0){
+    const ctx=tvCtx,w=1280,h=680;const sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#193a58');sky.addColorStop(.58,'#8ab6c4');sky.addColorStop(1,'#e1c99b');ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+    ctx.fillStyle='#f4d99a';ctx.beginPath();ctx.arc(1030,135,62,0,Math.PI*2);ctx.fill();
+    for(let i=0;i<13;i++){const x=i*104-20,bh=150+(i*47%190);ctx.fillStyle=['#344b5b','#526777','#6d7e87'][i%3];ctx.fillRect(x,300-bh,78,bh);ctx.fillStyle='#d9e6dd';for(let yy=320-bh;yy<285;yy+=36)for(let xx=x+13;xx<x+68;xx+=25)ctx.fillRect(xx,yy,10,15)}
+    ctx.fillStyle='#3e514e';ctx.fillRect(0,430,w,250);ctx.fillStyle='#343b40';ctx.fillRect(0,500,w,180);ctx.fillStyle='#e7d9ad';for(let x=0;x<w;x+=160)ctx.fillRect(x,584,82,7);
+    for(let i=0;i<9;i++){const x=((i*177+time*(18+i%3*7))%(w+100))-50,y=438+(i%3)*15,s=.78+(i%4)*.1;ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.strokeStyle='#18212a';ctx.lineWidth=9;ctx.lineCap='round';const stride=Math.sin(time*.006+i*1.7)*17;ctx.beginPath();ctx.moveTo(0,-42);ctx.lineTo(-stride,-4);ctx.moveTo(0,-42);ctx.lineTo(stride,0);ctx.stroke();ctx.fillStyle=['#b64b45','#e3b95c','#4e91a8','#d5d9df'][i%4];ctx.fillRect(-12,-75,24,38);ctx.fillStyle='#b98162';ctx.beginPath();ctx.arc(0,-87,11,0,Math.PI*2);ctx.fill();ctx.restore()}
+    for(let i=0;i<4;i++){const x=((i*350+time*(.045+i*.004))%(w+180))-90;ctx.fillStyle=['#c94e48','#e1e5e6','#3e82a8','#c8a24d'][i];ctx.fillRect(x,535,118,38);ctx.fillStyle='#a9d0dc';ctx.fillRect(x+23,540,39,17);ctx.fillStyle='#111820';ctx.beginPath();ctx.arc(x+25,575,11,0,Math.PI*2);ctx.arc(x+91,575,11,0,Math.PI*2);ctx.fill()}
+    ctx.fillStyle='#07121d';ctx.fillRect(28,24,470,76);ctx.fillStyle='#8beaff';ctx.font='bold 28px Arial';ctx.fillText('BLUUNBI WORLD NETWORK',50,56);ctx.fillStyle='#fff';ctx.font='bold 22px Arial';ctx.fillText('EARTH · CITY DISTRICT / LIVE FEED',50,85);tvTexture.needsUpdate=true;
+  }
+  drawLivingWorldPreview(0);
+  // Industrial extraction duct above the dirtbike workshop on the back-left wall.
+  const ventMetal=new THREE.MeshStandardMaterial({color:0x3a454d,metalness:.82,roughness:.28});const ventGlow=new THREE.MeshStandardMaterial({color:0x79dff4,emissive:0x2aaac7,emissiveIntensity:1.25,metalness:.35,roughness:.25});
+  const extractionDuct=new THREE.Group();extractionDuct.position.set(-15.55,5.55,10.1);scene.add(extractionDuct);
+  const ductHousing=new THREE.Mesh(new THREE.BoxGeometry(.72,1.75,3.2),ventMetal);ductHousing.castShadow=true;extractionDuct.add(ductHousing);
+  const ductMouth=new THREE.Mesh(new THREE.BoxGeometry(.08,1.35,2.65),new THREE.MeshStandardMaterial({color:0x10191f,metalness:.45,roughness:.55}));ductMouth.position.x=.39;extractionDuct.add(ductMouth);
+  for(let i=0;i<9;i++){const slat=new THREE.Mesh(new THREE.BoxGeometry(.09,.055,2.45),ventGlow);slat.position.set(.45,-.56+i*.14,0);extractionDuct.add(slat)}
+  const ductPipe=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,3.5,20),ventMetal);ductPipe.rotation.z=Math.PI/2;ductPipe.position.set(-.65,1.25,0);extractionDuct.add(ductPipe);
+  const ventParticles=[],ventMist=new THREE.MeshStandardMaterial({color:0xb9d8df,transparent:true,opacity:.22,roughness:1,depthWrite:false});
+  for(let i=0;i<18;i++){const puff=new THREE.Mesh(new THREE.SphereGeometry(.11+(i%3)*.035,8,7),ventMist.clone());puff.position.set(-12.7-(i%4)*.35,3+(i%5)*.34,9.4+(i%4)*.38);puff.scale.set(1.8,1,.8);scene.add(puff);ventParticles.push(puff)}
+  function updateWorkshopVent(dt,time){for(let i=0;i<ventParticles.length;i++){const p=ventParticles[i];p.position.x-=dt*(.65+(i%4)*.12);p.position.y+=Math.sin(time*.001+i)*dt*.13;p.position.z+=Math.sin(time*.0008+i*2)*dt*.12;if(p.position.x<-15.05){p.position.x=-12.7-(i%4)*.35;p.position.y=3+(i%5)*.34;p.position.z=9.4+(i%4)*.38}p.material.opacity=.12+(.5+Math.sin(time*.002+i)*.5)*.13}}
   // Wall-mounted shield remains; loose decorative wood, books and floor clutter removed.
   cylinder(.48,.48,.12,mats.gold,0,3.45,-9.12,12).rotation.x=Math.PI/2;
   cylinder(.37,.37,.13,mats.iron,0,3.45,-9.2,12).rotation.x=Math.PI/2;
@@ -1331,8 +1347,8 @@ function showStation(kind){
   desktop.querySelector('#desktopTabs').style.display='none';
   if(kind==='transporter'){
     desktop.querySelector('#desktopTitle').textContent='BLUUNBI ROOM / SECTOR TRANSPORT';
-    desktopContent.innerHTML='<div class="desktopCard"><strong>SELECT A DESTINATION</strong><p>Choose a world to travel to from your home base.</p></div><div class="desktopCard"><div class="desktopRow"><strong>EARTH · CITY DISTRICT</strong><span>SECTOR 01</span></div><p>A modern city street with sidewalks, moving traffic, pedestrians and neighborhood buildings.</p><button class="desktopAction" id="travelEarthCity">TRAVEL TO THIS PLACE</button></div><div class="desktopCard"><strong>MORE WORLDS & LOCATIONS</strong><p>New destinations will be added here as we build them.</p><div class="desktopHint">ADDITIONAL SECTORS · COMING LATER</div></div>';
-    desktopContent.querySelector('#travelEarthCity').addEventListener('click',()=>{desktop.classList.remove('open');desktop.querySelector('#desktopTabs').style.display='flex';enterEarthCity();playUiTone(760)});
+    desktopContent.innerHTML='<div class="desktopCard"><strong>SELECT A DESTINATION</strong><p>Choose a world to travel to from your home base.</p></div><div class="desktopCard"><div class="desktopRow"><strong>EARTH · CITY DISTRICT</strong><span>SECTOR 01</span></div><p>A modern city street with sidewalks, moving traffic, pedestrians and neighborhood buildings.</p><button class="desktopAction" id="travelEarthCityDesktop">TRAVEL TO THIS PLACE</button></div><div class="desktopCard"><strong>MORE WORLDS & LOCATIONS</strong><p>New destinations will be added here as we build them.</p><div class="desktopHint">ADDITIONAL SECTORS · COMING LATER</div></div>';
+    desktopContent.querySelector('#travelEarthCityDesktop').addEventListener('click',()=>{desktop.classList.remove('open');desktop.querySelector('#desktopTabs').style.display='flex';enterEarthCity();playUiTone(760)});
     return;
   }
   if(kind==='wardrobe'){
@@ -1433,7 +1449,7 @@ function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-prev
   dayClockHours=(dayClockHours+dt/60)%24;const hour=dayClockHours;const daylight=THREE.MathUtils.clamp((Math.sin((hour-6)*Math.PI/12)+.12)/1.12,0,1);moon.intensity=.22+daylight*1.8;scene.children.forEach(o=>{if(o.isHemisphereLight)o.intensity=.35+daylight*1.35});
   const hh=Math.floor(hour),mm=Math.floor((hour-hh)*60),minuteKey=hh*60+mm,clockText=(hh%12||12).toString().padStart(2,'0')+':'+mm.toString().padStart(2,'0')+(hh<12?' AM':' PM');
   for(const w of dayCycleWindows){if(minuteKey!==lastDisplayedMinute){w.clockCtx.clearRect(0,0,512,128);w.clockCtx.fillStyle='#07131e';w.clockCtx.fillRect(0,0,512,128);w.clockCtx.fillStyle='#f4f8ff';w.clockCtx.font='bold 58px Arial';w.clockCtx.textAlign='center';w.clockCtx.textBaseline='middle';w.clockCtx.fillText(clockText,256,64);w.clockTexture.needsUpdate=true}}lastDisplayedMinute=minuteKey;
-  if(reloadUntil&&now>=reloadUntil){ammo=maxAmmo;reloadUntil=0;toastMsg('AMMO RELOADED');updateHud()}if(transporterPulseLight){const pulse=1+Math.sin(now*.0024)*.16;transporterPulseLight.intensity=5.2*pulse;transporterPulseMaterials.forEach(mat=>mat.emissiveIntensity=1.75+Math.sin(now*.0024)*.42)}if(started){if(!outside){yaw=THREE.MathUtils.euclideanModulo(yaw-cameraMoveX*dt*2.35*cameraSensitivity+Math.PI,Math.PI*2)-Math.PI;cameraPitch=THREE.MathUtils.clamp(cameraPitch-cameraMoveY*dt*1.25,-.55,.55)}gameTime+=dt;updateHouseDog(dt);if(cityWorldMode)updateEarthCity(dt);if(jumpingToMission){const t=Math.min(1,(now-jumpStartedAt)/1550);player.position.x=jumpOrigin.x;player.position.z=jumpOrigin.z-5.2*t;player.position.y=Math.sin(Math.PI*t)*5.8;if(t>=1)launchMissionWorld()}else{movePerson(player,dt);if(!outside&&!seated&&!layingDown&&player.position.z<=-17.15)enterOutside();else if(skyBaseMode&&!jumpingToMission&&player.position.z>-16.85)returnToHomeBase()}updateEnemies(dt);updateShots(dt);if(cityWorldMode)updateCityActionPrompt();else if(!outside)updateRoomActionPrompt();else if(skyBaseMode)updateSkyActionPrompt();if(missionActive&&attackHeld&&now-lastShot>650){shoot();lastShot=now}if(Math.floor(now/250)!==Math.floor((now-dt*1000)/250))updateHud();fireTime+=dt;fireLight.intensity=3.5+Math.sin(now*.012)*.45}
+  if(reloadUntil&&now>=reloadUntil){ammo=maxAmmo;reloadUntil=0;toastMsg('AMMO RELOADED');updateHud()}if(transporterPulseLight){const pulse=1+Math.sin(now*.0024)*.16;transporterPulseLight.intensity=5.2*pulse;transporterPulseMaterials.forEach(mat=>mat.emissiveIntensity=1.75+Math.sin(now*.0024)*.42)}if(started){drawLivingWorldPreview(now);updateWorkshopVent(dt,now);if(!outside){yaw=THREE.MathUtils.euclideanModulo(yaw-cameraMoveX*dt*2.35*cameraSensitivity+Math.PI,Math.PI*2)-Math.PI;cameraPitch=THREE.MathUtils.clamp(cameraPitch-cameraMoveY*dt*1.25,-.55,.55)}gameTime+=dt;updateHouseDog(dt);if(cityWorldMode)updateEarthCity(dt);if(jumpingToMission){const t=Math.min(1,(now-jumpStartedAt)/1550);player.position.x=jumpOrigin.x;player.position.z=jumpOrigin.z-5.2*t;player.position.y=Math.sin(Math.PI*t)*5.8;if(t>=1)launchMissionWorld()}else{movePerson(player,dt);if(!outside&&!seated&&!layingDown&&player.position.z<=-17.15)enterOutside();else if(skyBaseMode&&!jumpingToMission&&player.position.z>-16.85)returnToHomeBase()}updateEnemies(dt);updateShots(dt);if(cityWorldMode)updateCityActionPrompt();else if(!outside)updateRoomActionPrompt();else if(skyBaseMode)updateSkyActionPrompt();if(missionActive&&attackHeld&&now-lastShot>650){shoot();lastShot=now}if(Math.floor(now/250)!==Math.floor((now-dt*1000)/250))updateHud();fireTime+=dt;fireLight.intensity=3.5+Math.sin(now*.012)*.45}
   const camOffset=new THREE.Vector3(Math.sin(yaw)*5,3.2+cameraPitch*2.0,Math.cos(yaw)*5.5);const desired=player.position.clone().add(camOffset);
   // Keep the indoor follow camera inside the room instead of letting it pass through walls.
   if(!outside){desired.x=THREE.MathUtils.clamp(desired.x,-15.25,29.15);desired.z=THREE.MathUtils.clamp(desired.z,-17.25,17.25);}else if(skyBaseMode){desired.x=THREE.MathUtils.clamp(desired.x,-11,11);desired.z=THREE.MathUtils.clamp(desired.z,-29,-6);}
