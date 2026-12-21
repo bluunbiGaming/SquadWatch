@@ -297,7 +297,7 @@ function buildHouse(){
   chairCylinder(.09,.09,.62,mats.iron,0,.42,0);
   for(let i=0;i<5;i++){const a=i*Math.PI*2/5;const leg=chairPart(.65,.08,.1,mats.iron,Math.cos(a)*.28,.12,Math.sin(a)*.28);leg.rotation.y=-a;chairCylinder(.09,.09,.12,mats.iron,Math.cos(a)*.56,.08,Math.sin(a)*.56,10)}
   // Modern bedroom bed restored as the player's new starting landmark.
-  const bedRig=new THREE.Group();bedRig.position.set(-11.25,0,7.4);scene.add(bedRig);
+  const bedRig=new THREE.Group();bedRig.position.set(-11.25,0,5.4);scene.add(bedRig);
   registerRestFurniture('Bedroom Bed','bed',bedRig.position);
   restFurniture[restFurniture.length-1].radius=3.15;
   const bedFrameMat=new THREE.MeshStandardMaterial({color:0x202a34,metalness:.78,roughness:.28});
@@ -646,7 +646,7 @@ function startGame(){
   try{
     if(!worldBuilt){buildHouse();worldBuilt=true;}
     // Spawn standing beside the restored bedroom bed, facing into the room.
-    player.position.set(-8.6,.12,7.4);
+    player.position.set(-8.6,.12,5.4);
     yaw=0;player.rotation.set(0,0,0);
     player.visible=true;
     seated=false;layingDown=false;restingFurniture=null;
@@ -689,7 +689,7 @@ function movePerson(obj,dt){
     const bodyRadius=.42;
     const solidFurniture=[
       {minX:-2.58,maxX:2.58,minZ:1.25,maxZ:3.08},
-      {minX:-13.2,maxX:-9.3,minZ:4.85,maxZ:9.95},
+      {minX:-13.2,maxX:-9.3,minZ:2.85,maxZ:7.95},
       {minX:-5.35,maxX:-3.95,minZ:-4.48,maxZ:-3.02},
       {minX:-2.25,maxX:-.85,minZ:-4.48,maxZ:-3.02},
       {minX:.85,maxX:2.25,minZ:-4.48,maxZ:-3.02},
@@ -1061,6 +1061,6 @@ controls.classList.remove('hidden');
 objective.textContent='';
 const startScreen=document.getElementById('startScreen');
 if(startScreen)startScreen.remove();
-camera.position.set(-8.6,3.32,12.9);
-camera.lookAt(-8.6,1.35,5.4);
+camera.position.set(-8.6,3.32,10.9);
+camera.lookAt(-8.6,1.35,3.4);
 startGame();
