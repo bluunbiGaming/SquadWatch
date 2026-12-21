@@ -567,7 +567,30 @@ function updateHud(){
   if(money)money.textContent='$'+coins.toLocaleString('en-US');if(ramEl)ramEl.textContent=ram.toLocaleString('en-US');
   if(stats)stats.textContent='LEVEL '+playerLevel+' · XP '+playerXp+'/100 · KILLS '+kills+' · MONEY $'+coins+' · RAM '+ram+' · SCRAP '+scrap;
 }
-function startGame(){if(started)return;if(!worldBuilt){buildHouse();worldBuilt=true;}player.visible=true;started=true;gameRoot.classList.add('started');seated=true;layingDown=false;restingFurniture=restFurniture.find(x=>x.name==='Computer Chair')||null;setSeatedPose();gameRoot.classList.remove('prestart');document.getElementById('startScreen').classList.add('hidden');controls.classList.remove('hidden');getUpBtn.style.display='inline-block';actionBtn.style.display='none';objective.textContent='Your sky home is your world. Decorate, upgrade, collect, and build your life here.';toastMsg('WELCOME HOME TO BLUUNBI ROOM')}
+function startGame(){
+  if(started)return;
+  const startButton=document.getElementById('startGameButton');
+  try{
+    if(!worldBuilt){buildHouse();worldBuilt=true;}
+  }catch(error){
+    console.error('BLUUNBI ROOM buildHouse failed during start:',error);
+    toastMsg('ROOM LOADING WITH A RECOVERY WARNING');
+  }
+  player.visible=true;
+  started=true;
+  gameRoot.classList.add('started');
+  seated=true;layingDown=false;
+  restingFurniture=restFurniture.find(x=>x.name==='Computer Chair')||null;
+  try{setSeatedPose()}catch(error){console.error('Seated pose setup failed:',error)}
+  gameRoot.classList.remove('prestart');
+  document.getElementById('startScreen').classList.add('hidden');
+  controls.classList.remove('hidden');
+  getUpBtn.style.display='inline-block';
+  actionBtn.style.display='none';
+  objective.textContent='Your sky home is your world. Decorate, upgrade, collect, and build your life here.';
+  if(startButton)startButton.disabled=true;
+  toastMsg('WELCOME HOME TO BLUUNBI ROOM');
+}
 let seated=true,layingDown=false,restingFurniture=null;
 let skyBaseMode=false,missionActive=false,jumpingToMission=false,jumpStartedAt=0,jumpOrigin=null;
 let skyDeckObjects=[];
@@ -889,7 +912,14 @@ function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-prev
   camera.position.lerp(desired,.14);
   if(!outside){camera.position.x=THREE.MathUtils.clamp(camera.position.x,-15.25,15.25);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-17.25,17.25);}else if(skyBaseMode){camera.position.x=THREE.MathUtils.clamp(camera.position.x,-11,11);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-29,-6);}
   const look=player.position.clone().add(new THREE.Vector3(-Math.sin(yaw)*2,1.35,-Math.cos(yaw)*2));camera.lookAt(look);captureRecoverySnapshot(now);renderer.render(scene,camera)}
-gameRoot.classList.add('prestart');controls.classList.add('hidden');objective.textContent='';camera.position.set(0,3.0,8.2);camera.lookAt(0,1.2,1.2);document.getElementById('startGameButton').addEventListener('click',startGame);
+gameRoot.classList.add('prestart');controls.classList.add('hidden');objective.textContent='';camera.position.set(0,3.0,8.2);camera.lookAt(0,1.2,1.2);
+const startGameButton=document.getElementById('startGameButton');
+function launchFromStart(event){if(event){event.preventDefault();event.stopPropagation();}if(!started)startGame();}
+if(startGameButton){
+  startGameButton.addEventListener('pointerup',launchFromStart);
+  startGameButton.addEventListener('click',launchFromStart);
+  startGameButton.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();launchFromStart(event)}});
+}
 function nearestRestSpot(){if(outside)return null;let nearest=null,best=Infinity;for(const item of restFurniture){const d=player.position.distanceTo(item.position);if(d<item.radius&&d<best){best=d;nearest=item}}return nearest;}
 function nearestRoomInteractable(){
   if(outside)return null;
