@@ -121,8 +121,56 @@ function buildHouse(){
   for(let i=0;i<30;i++){const a=i*2.399,rad=10.8+(i%4)*.85;const puff=sphere(1,i%4===0?foundationShade:foundationCloud,Math.cos(a)*rad,-2.05-(i%3)*.35,Math.sin(a)*rad);puff.scale.set(1.8+(i%3)*.35,.78+(i%2)*.18,1.7+(i%4)*.2)}
   // stone chamber and flagstone floor
   box(32,.5,36,garageFloor,0,-.28,0);box(32,9,.5,garageWall,0,4.25,-18);
-  // Solid side walls: all side-wall windows have been removed.
-  for(const side of [-1,1])box(.5,9,36,garageWall,side*16,4.25,0);
+  // Solid left wall. The right wall has a wide opening into the new range wing.
+  box(.5,9,36,garageWall,-16,4.25,0);
+  box(.5,9,24,garageWall,16,4.25,-6);
+  box(.5,9,4,garageWall,16,4.25,16);
+  // A short side hallway extends from the upper-right corner of the home base.
+  // It shares the same floor height and ceiling style so it feels like one building.
+  box(14,.5,8,garageFloor,23,-.28,10);
+  box(14,1.6,8,foundationShade,23,-1.35,10);
+  box(14,9,.5,garageWall,23,4.25,6);
+  box(14,9,.5,garageWall,23,4.25,14);
+  box(.5,9,8,garageWall,30,4.25,10);
+  box(14,.45,8,garageCeiling,23,8.6,10);
+  // Laboratory-style trim and lighting guide the player down the range.
+  const rangeTrim=new THREE.MeshStandardMaterial({color:0x53616d,metalness:.82,roughness:.24});
+  const rangeGlow=new THREE.MeshStandardMaterial({color:0x8ceaff,emissive:0x3abce8,emissiveIntensity:1.5,metalness:.2,roughness:.22});
+  for(const z of [6.45,13.55]){
+    box(13.7,.08,.12,rangeTrim,23,8.27,z);
+    box(13.2,.045,.055,rangeGlow,23,8.22,z);
+  }
+  for(const x of [19,24,28]){
+    box(.16,.05,6.8,rangeTrim,x,8.3,10);
+    box(.08,.045,6.4,rangeGlow,x,8.25,10);
+    const rangeLamp=new THREE.PointLight(0x8bdfff,1.15,8);rangeLamp.position.set(x,7.9,10);scene.add(rangeLamp);
+  }
+  // Non-functional practice targets for the first shooting-range visual prototype.
+  const targetFrame=new THREE.MeshStandardMaterial({color:0x202a32,metalness:.72,roughness:.3});
+  const targetWhite=new THREE.MeshStandardMaterial({color:0xe7edf0,roughness:.58});
+  const targetRed=new THREE.MeshStandardMaterial({color:0xb52d38,roughness:.48});
+  const targetGold=new THREE.MeshStandardMaterial({color:0xd8b35c,metalness:.55,roughness:.3});
+  for(const z of [8,10,12]){
+    box(.18,2.7,1.45,targetFrame,29.05,1.75,z);
+    box(.07,2.45,1.2,targetWhite,28.92,1.75,z);
+    for(const [radius,material] of [[.48,targetRed],[.31,targetWhite],[.15,targetRed]]){
+      const ring=new THREE.Mesh(new THREE.TorusGeometry(radius,.055,8,32),material);
+      ring.rotation.y=Math.PI/2;ring.position.set(28.86,2.0,z);scene.add(ring);
+    }
+    const center=new THREE.Mesh(new THREE.SphereGeometry(.09,12,10),targetGold);
+    center.position.set(28.82,2,z);scene.add(center);
+    box(.22,.16,1.7,targetFrame,28.9,.32,z);
+  }
+  // Range nameplate at the entrance, facing players arriving from the main room.
+  const rangeSignCanvas=document.createElement('canvas');rangeSignCanvas.width=768;rangeSignCanvas.height=192;
+  const rangeSignCtx=rangeSignCanvas.getContext('2d');
+  rangeSignCtx.fillStyle='#101b25';rangeSignCtx.fillRect(0,0,768,192);
+  rangeSignCtx.strokeStyle='#72dfff';rangeSignCtx.lineWidth=8;rangeSignCtx.strokeRect(8,8,752,176);
+  rangeSignCtx.fillStyle='#e8f8ff';rangeSignCtx.font='bold 58px Arial';rangeSignCtx.textAlign='center';
+  rangeSignCtx.fillText('BLUUNBI  //  SHOOTING RANGE',384,116);
+  const rangeSignTexture=new THREE.CanvasTexture(rangeSignCanvas);rangeSignTexture.colorSpace=THREE.SRGBColorSpace;
+  const rangeSign=new THREE.Mesh(new THREE.PlaneGeometry(5.2,1.3),new THREE.MeshBasicMaterial({map:rangeSignTexture,side:THREE.DoubleSide}));
+  rangeSign.position.set(18.1,5.4,10);rangeSign.rotation.y=Math.PI/2;scene.add(rangeSign);
 
   // Futuristic laboratory ceiling: smooth white acoustic panels, metal seams,
   // recessed LED strips and flush ventilation panels. No timber beams or boards.
@@ -980,7 +1028,11 @@ function movePerson(obj,dt){
       // Wardrobe cabinet, including its side panels and projecting frame.
       {minX:.75,maxX:4.55,minZ:14.75,maxZ:16.65},
       // Transporter footprint; the Matrix chair now floats directly above its capsule.
-      {minX:-1.75,maxX:1.75,minZ:-3.35,maxZ:.25}
+      {minX:-1.75,maxX:1.75,minZ:-3.35,maxZ:.25},
+      // Shooting-range corridor side walls and far target wall.
+      {minX:16,maxX:30,minZ:5.55,maxZ:6.45},
+      {minX:16,maxX:30,minZ:13.55,maxZ:14.45},
+      {minX:29.55,maxX:30.45,minZ:6,maxZ:14}
     ];
     for(const obstacle of solidFurniture){
       const inside=(x,z)=>x>obstacle.minX-bodyRadius&&x<obstacle.maxX+bodyRadius&&z>obstacle.minZ-bodyRadius&&z<obstacle.maxZ+bodyRadius;
@@ -996,7 +1048,7 @@ function movePerson(obj,dt){
   player.rotation.y+=angleDiff*Math.min(1,dt*24);
   // Keep the seat and its base directly aligned with the seated character's turn.
   if(seated&&!outside&&restingFurniture?.name==='Computer Chair')chairRig.rotation.y=player.rotation.y;
-  if(skyBaseMode){player.position.x=THREE.MathUtils.clamp(player.position.x,-10.5,10.5);player.position.z=THREE.MathUtils.clamp(player.position.z,-27.4,-7.8)}else if(!outside){player.position.x=THREE.MathUtils.clamp(player.position.x,-15.25,15.25);player.position.z=THREE.MathUtils.clamp(player.position.z,-17.25,17.25)}else{player.position.z=Math.min(5,player.position.z+0);if(player.position.z<-65)player.position.z=-65}
+  if(skyBaseMode){player.position.x=THREE.MathUtils.clamp(player.position.x,-10.5,10.5);player.position.z=THREE.MathUtils.clamp(player.position.z,-27.4,-7.8)}else if(!outside){player.position.x=THREE.MathUtils.clamp(player.position.x,-15.25,29.15);player.position.z=THREE.MathUtils.clamp(player.position.z,-17.25,17.25)}else{player.position.z=Math.min(5,player.position.z+0);if(player.position.z<-65)player.position.z=-65}
   const rig=player.userData;
   if(seated){
     setSeatedPose();
@@ -1315,9 +1367,9 @@ function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-prev
   if(reloadUntil&&now>=reloadUntil){ammo=maxAmmo;reloadUntil=0;toastMsg('AMMO RELOADED');updateHud()}if(transporterPulseLight){const pulse=1+Math.sin(now*.0024)*.16;transporterPulseLight.intensity=5.2*pulse;transporterPulseMaterials.forEach(mat=>mat.emissiveIntensity=1.75+Math.sin(now*.0024)*.42)}if(started){if(!outside){yaw=THREE.MathUtils.euclideanModulo(yaw-cameraMoveX*dt*2.35*cameraSensitivity+Math.PI,Math.PI*2)-Math.PI;cameraPitch=THREE.MathUtils.clamp(cameraPitch-cameraMoveY*dt*1.25,-.55,.55)}gameTime+=dt;updateHouseDog(dt);if(cityWorldMode)updateEarthCity(dt);if(jumpingToMission){const t=Math.min(1,(now-jumpStartedAt)/1550);player.position.x=jumpOrigin.x;player.position.z=jumpOrigin.z-5.2*t;player.position.y=Math.sin(Math.PI*t)*5.8;if(t>=1)launchMissionWorld()}else{movePerson(player,dt);if(!outside&&!seated&&!layingDown&&player.position.z<=-17.15)enterOutside();else if(skyBaseMode&&!jumpingToMission&&player.position.z>-16.85)returnToHomeBase()}updateEnemies(dt);updateShots(dt);if(cityWorldMode)updateCityActionPrompt();else if(!outside)updateRoomActionPrompt();else if(skyBaseMode)updateSkyActionPrompt();if(missionActive&&attackHeld&&now-lastShot>650){shoot();lastShot=now}if(Math.floor(now/250)!==Math.floor((now-dt*1000)/250))updateHud();fireTime+=dt;fireLight.intensity=3.5+Math.sin(now*.012)*.45}
   const camOffset=new THREE.Vector3(Math.sin(yaw)*5,3.2+cameraPitch*2.0,Math.cos(yaw)*5.5);const desired=player.position.clone().add(camOffset);
   // Keep the indoor follow camera inside the room instead of letting it pass through walls.
-  if(!outside){desired.x=THREE.MathUtils.clamp(desired.x,-15.25,15.25);desired.z=THREE.MathUtils.clamp(desired.z,-17.25,17.25);}else if(skyBaseMode){desired.x=THREE.MathUtils.clamp(desired.x,-11,11);desired.z=THREE.MathUtils.clamp(desired.z,-29,-6);}
+  if(!outside){desired.x=THREE.MathUtils.clamp(desired.x,-15.25,29.15);desired.z=THREE.MathUtils.clamp(desired.z,-17.25,17.25);}else if(skyBaseMode){desired.x=THREE.MathUtils.clamp(desired.x,-11,11);desired.z=THREE.MathUtils.clamp(desired.z,-29,-6);}
   camera.position.lerp(desired,.14);
-  if(!outside){camera.position.x=THREE.MathUtils.clamp(camera.position.x,-15.25,15.25);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-17.25,17.25);}else if(skyBaseMode){camera.position.x=THREE.MathUtils.clamp(camera.position.x,-11,11);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-29,-6);}
+  if(!outside){camera.position.x=THREE.MathUtils.clamp(camera.position.x,-15.25,29.15);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-17.25,17.25);}else if(skyBaseMode){camera.position.x=THREE.MathUtils.clamp(camera.position.x,-11,11);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-29,-6);}
   const look=player.position.clone().add(new THREE.Vector3(-Math.sin(yaw)*2,1.35+cameraPitch*2.2,-Math.cos(yaw)*2));camera.lookAt(look);captureRecoverySnapshot(now);renderer.render(scene,camera)}
 // Skip the unreliable start overlay and enter the home base automatically.
 gameRoot.classList.remove('prestart');
