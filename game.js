@@ -1143,7 +1143,8 @@ function updateHud(){
   if(xpEl)xpEl.textContent=playerLevel>=playerLevelCeiling?'MAX LEVEL':playerXp+' / 100 XP';
   if(xpFill)xpFill.style.width=(playerLevel>=playerLevelCeiling?100:Math.max(0,Math.min(100,playerXp)))+'%';
   if(trackEl)trackEl.textContent=Math.round(playerLevel/playerLevelCeiling*100)+'% LEVEL TRACK';
-  if(stats)stats.textContent='LEVEL '+playerLevel+' · XP '+playerXp+'/100 · KILLS '+kills+' · MONEY 
+  if(stats)stats.textContent='LEVEL '+playerLevel+' XP '+playerXp+'/100 KILLS '+kills+' MONEY $'+coins+' RAM '+ram;
+}
 function startGame(){
   if(started)return;
   const startButton=document.getElementById('startGameButton');
