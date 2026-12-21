@@ -621,6 +621,38 @@ function buildHouse(){
   // This station is intentionally a visual placeholder; room-customization purchases and mechanics come later.
   // room pillars
   for(const xx of [-15.5,15.5])for(const zz of [-17.5,17.5]){box(.6,8.1,.6,garageCeiling,xx,4,zz);box(.9,.25,.9,garageCeiling,xx,8.1,zz)}
+  // Small companion dog prototype: a friendly cream-and-tan pup that roams the home.
+  houseDog=new THREE.Group();houseDog.name='Home Companion Dog';scene.add(houseDog);
+  const dogFur=new THREE.MeshStandardMaterial({color:0xc58a4d,roughness:.9});
+  const dogCream=new THREE.MeshStandardMaterial({color:0xf2dfbd,roughness:.95});
+  const dogDark=new THREE.MeshStandardMaterial({color:0x30251e,roughness:.55});
+  const dogEye=new THREE.MeshStandardMaterial({color:0x090b0d,roughness:.22});
+  const dogPart=(parent,geometry,material,x,y,z,sx=1,sy=1,sz=1)=>{const m=new THREE.Mesh(geometry,material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m};
+  dogPart(houseDog,new THREE.SphereGeometry(.34,18,14),dogFur,0,.48,.12,1.22,.78,1.48);
+  dogPart(houseDog,new THREE.SphereGeometry(.23,16,12),dogCream,0,.34,-.12,1.03,.55,1.18);
+  const dogHead=new THREE.Group();dogHead.position.set(0,.72,-.38);houseDog.add(dogHead);
+  dogPart(dogHead,new THREE.SphereGeometry(.27,18,14),dogFur,0,0,-.12,1.05,1,.92);
+  dogPart(dogHead,new THREE.SphereGeometry(.15,16,12),dogCream,0,-.105,-.31,1.05,.68,.9);
+  dogPart(dogHead,new THREE.SphereGeometry(.065,12,10),dogDark,0,-.055,-.435,1,.8,.72);
+  for(const side of [-1,1]){
+    dogPart(dogHead,new THREE.SphereGeometry(.115,14,10),dogDark,side*.205,.17,-.055,.7,1.45,.55);
+    dogPart(dogHead,new THREE.SphereGeometry(.052,12,10),dogEye,side*.145,.045,-.35);
+    dogPart(dogHead,new THREE.SphereGeometry(.018,8,8),dogCream,side*.158,.063,-.392);
+  }
+  const dogLegs=[];
+  for(const x of [-.2,.2])for(const z of [-.19,.38]){
+    const leg=new THREE.Group();leg.position.set(x,.34,z);houseDog.add(leg);
+    dogPart(leg,new THREE.CapsuleGeometry(.075,.22,4,8),dogFur,0,-.12,0,.9,1,.9);
+    dogPart(leg,new THREE.SphereGeometry(.09,12,10),dogCream,0,-.255,-.025,1,.55,1.15);
+    dogLegs.push(leg);
+  }
+  const dogTail=new THREE.Group();dogTail.position.set(0,.58,.52);houseDog.add(dogTail);
+  dogPart(dogTail,new THREE.CapsuleGeometry(.065,.24,4,8),dogFur,0,.12,.12,1,1,1);
+  dogTail.rotation.x=-.8;
+  houseDog.userData.legs=dogLegs;houseDog.userData.tail=dogTail;houseDog.userData.head=dogHead;
+  houseDog.position.set(-8,0,-10);
+  houseDogWaypoints=[new THREE.Vector3(-10,0,-11),new THREE.Vector3(-11,0,5),new THREE.Vector3(-7,0,10),new THREE.Vector3(7,0,10),new THREE.Vector3(11,0,5),new THREE.Vector3(10,0,-10),new THREE.Vector3(3,0,-13),new THREE.Vector3(-8,0,-10)];
+  houseDogWaypoint=0;houseDogClock=0;
   homeBaseObjects=scene.children.slice(homeStart);
 }
 function buildSkyBalcony(){
@@ -642,6 +674,7 @@ function buildSkyBalcony(){
   const beacon=new THREE.PointLight(0x8be8ff,1.8,18);beacon.position.set(0,2,-27);scene.add(beacon);
 }
 let cityWorldMode=false,cityWorldRoot=null,cityCars=[],cityPedestrians=[],cityReturnPoint=new THREE.Vector3(9.2,0,3.5);
+let houseDog=null,houseDogWaypoints=[],houseDogWaypoint=0,houseDogClock=0;
 function buildEarthCity(){
   cityWorldRoot=new THREE.Group();scene.add(cityWorldRoot);cityCars=[];cityPedestrians=[];
   const mat=(color,roughness=.85,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
@@ -718,6 +751,26 @@ function returnFromEarthCity(){
   actionBtn.style.display='inline-block';actionBtn.textContent='USE SECTOR TRANSPORTER';
   updateHud();updateRoomActionPrompt();objective.textContent='HOME BASE · Welcome back. Your transporter is ready for another destination.';
   toastMsg('RETURNED TO HOME BASE');
+}
+function updateHouseDog(dt){
+  if(!houseDog)return;
+  houseDog.visible=!outside&&!cityWorldMode&&!missionActive;
+  if(!houseDog.visible)return;
+  const target=houseDogWaypoints[houseDogWaypoint];
+  const dx=target.x-houseDog.position.x,dz=target.z-houseDog.position.z;
+  const distance=Math.hypot(dx,dz);
+  if(distance<.28){houseDogWaypoint=(houseDogWaypoint+1)%houseDogWaypoints.length;return;}
+  const speed=1.05,step=Math.min(distance,speed*dt);
+  houseDog.position.x+=dx/distance*step;houseDog.position.z+=dz/distance*step;
+  houseDog.rotation.y=Math.atan2(-dx,-dz);
+  houseDogClock+=dt*7.5;
+  const stride=Math.sin(houseDogClock)*.42;
+  houseDog.children.forEach((part)=>{if(part.isGroup&&part!==houseDog.children[1]){}});
+  const legs=houseDog.children.filter(part=>part.userData.dogLeg);
+  if(legs.length===4){legs[0].rotation.x=stride;legs[1].rotation.x=-stride;legs[2].rotation.x=-stride;legs[3].rotation.x=stride;}
+  if(houseDog.userData.legs){const l=houseDog.userData.legs;l[0].rotation.x=stride;l[1].rotation.x=-stride;l[2].rotation.x=-stride;l[3].rotation.x=stride;}
+  if(houseDog.userData.tail)houseDog.userData.tail.rotation.z=Math.sin(houseDogClock*1.7)*.32;
+  if(houseDog.userData.head)houseDog.userData.head.rotation.x=Math.sin(houseDogClock*.65)*.035;
 }
 function updateEarthCity(dt){
   if(!cityWorldMode)return;
@@ -1179,7 +1232,7 @@ function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-prev
   dayClockHours=(dayClockHours+dt/60)%24;const hour=dayClockHours;const daylight=THREE.MathUtils.clamp((Math.sin((hour-6)*Math.PI/12)+.12)/1.12,0,1);moon.intensity=.22+daylight*1.8;scene.children.forEach(o=>{if(o.isHemisphereLight)o.intensity=.35+daylight*1.35});
   const hh=Math.floor(hour),mm=Math.floor((hour-hh)*60),minuteKey=hh*60+mm,clockText=(hh%12||12).toString().padStart(2,'0')+':'+mm.toString().padStart(2,'0')+(hh<12?' AM':' PM');
   for(const w of dayCycleWindows){if(minuteKey!==lastDisplayedMinute){w.clockCtx.clearRect(0,0,512,128);w.clockCtx.fillStyle='#07131e';w.clockCtx.fillRect(0,0,512,128);w.clockCtx.fillStyle='#f4f8ff';w.clockCtx.font='bold 58px Arial';w.clockCtx.textAlign='center';w.clockCtx.textBaseline='middle';w.clockCtx.fillText(clockText,256,64);w.clockTexture.needsUpdate=true}}lastDisplayedMinute=minuteKey;
-  if(reloadUntil&&now>=reloadUntil){ammo=maxAmmo;reloadUntil=0;toastMsg('AMMO RELOADED');updateHud()}if(transporterPulseLight){const pulse=1+Math.sin(now*.0024)*.16;transporterPulseLight.intensity=5.2*pulse;transporterPulseMaterials.forEach(mat=>mat.emissiveIntensity=1.75+Math.sin(now*.0024)*.42)}if(started){gameTime+=dt;if(cityWorldMode)updateEarthCity(dt);if(jumpingToMission){const t=Math.min(1,(now-jumpStartedAt)/1550);player.position.x=jumpOrigin.x;player.position.z=jumpOrigin.z-5.2*t;player.position.y=Math.sin(Math.PI*t)*5.8;if(t>=1)launchMissionWorld()}else{movePerson(player,dt);if(!outside&&!seated&&!layingDown&&player.position.z<=-17.15)enterOutside();else if(skyBaseMode&&!jumpingToMission&&player.position.z>-16.85)returnToHomeBase()}updateEnemies(dt);updateShots(dt);if(cityWorldMode)updateCityActionPrompt();else if(!outside)updateRoomActionPrompt();else if(skyBaseMode)updateSkyActionPrompt();if(missionActive&&attackHeld&&now-lastShot>650){shoot();lastShot=now}if(Math.floor(now/250)!==Math.floor((now-dt*1000)/250))updateHud();fireTime+=dt;fireLight.intensity=3.5+Math.sin(now*.012)*.45}
+  if(reloadUntil&&now>=reloadUntil){ammo=maxAmmo;reloadUntil=0;toastMsg('AMMO RELOADED');updateHud()}if(transporterPulseLight){const pulse=1+Math.sin(now*.0024)*.16;transporterPulseLight.intensity=5.2*pulse;transporterPulseMaterials.forEach(mat=>mat.emissiveIntensity=1.75+Math.sin(now*.0024)*.42)}if(started){gameTime+=dt;updateHouseDog(dt);if(cityWorldMode)updateEarthCity(dt);if(jumpingToMission){const t=Math.min(1,(now-jumpStartedAt)/1550);player.position.x=jumpOrigin.x;player.position.z=jumpOrigin.z-5.2*t;player.position.y=Math.sin(Math.PI*t)*5.8;if(t>=1)launchMissionWorld()}else{movePerson(player,dt);if(!outside&&!seated&&!layingDown&&player.position.z<=-17.15)enterOutside();else if(skyBaseMode&&!jumpingToMission&&player.position.z>-16.85)returnToHomeBase()}updateEnemies(dt);updateShots(dt);if(cityWorldMode)updateCityActionPrompt();else if(!outside)updateRoomActionPrompt();else if(skyBaseMode)updateSkyActionPrompt();if(missionActive&&attackHeld&&now-lastShot>650){shoot();lastShot=now}if(Math.floor(now/250)!==Math.floor((now-dt*1000)/250))updateHud();fireTime+=dt;fireLight.intensity=3.5+Math.sin(now*.012)*.45}
   const camOffset=new THREE.Vector3(Math.sin(yaw)*5,3.2,Math.cos(yaw)*5.5);const desired=player.position.clone().add(camOffset);
   // Keep the indoor follow camera inside the room instead of letting it pass through walls.
   if(!outside){desired.x=THREE.MathUtils.clamp(desired.x,-15.25,15.25);desired.z=THREE.MathUtils.clamp(desired.z,-17.25,17.25);}else if(skyBaseMode){desired.x=THREE.MathUtils.clamp(desired.x,-11,11);desired.z=THREE.MathUtils.clamp(desired.z,-29,-6);}
