@@ -99,6 +99,11 @@ function registerRestFurniture(name,kind,position,rotation=0){
 }
 function clearWorld(){while(scene.children.length){const o=scene.children[scene.children.length-1];scene.remove(o)}}
 function buildHouse(){
+  // Floating cloud foundation beneath the entire home, visible from the sky terrace.
+  const foundationCloud=new THREE.MeshStandardMaterial({color:0xeaf6fc,roughness:1});
+  const foundationShade=new THREE.MeshStandardMaterial({color:0xb8d8e9,roughness:1});
+  box(15,1.8,19,foundationShade,0,-1.65,0);
+  for(let i=0;i<30;i++){const a=i*2.399,rad=7.8+(i%4)*.75;const puff=sphere(1,i%4===0?foundationShade:foundationCloud,Math.cos(a)*rad,-2.05-(i%3)*.35,Math.sin(a)*rad);puff.scale.set(1.8+(i%3)*.35,.78+(i%2)*.18,1.7+(i%4)*.2)}
   // stone chamber and flagstone floor
   box(13,.5,17,mats.floor,0,-.28,0);box(13,7,.5,mats.stone,0,3.25,-8.5);box(.5,7,17,mats.stone,-6.5,3.25,0);box(.5,7,17,mats.stone,6.5,3.25,0);
   // back wall and heavy rafters
