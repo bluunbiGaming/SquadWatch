@@ -3,6 +3,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 const host=document.getElementById('scene'),stats=document.getElementById('stats'),objective=document.getElementById('objective');
 const controls=document.getElementById('controls'),gameRoot=document.getElementById('gameRoot');
 const actionBtn=document.getElementById('action'),getUpBtn=document.getElementById('getUp'),attackBtn=document.getElementById('attack'),stickArea=document.getElementById('stickArea'),stick=document.getElementById('stick'),toast=document.getElementById('toast');
+const phoneButton=document.getElementById('phoneButton'),phonePanel=document.getElementById('phonePanel');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x83bfe4);scene.fog=new THREE.Fog(0x83bfe4,38,125);
 const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,150);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
@@ -558,7 +559,7 @@ function gainPlayerXp(amount){
   refreshBikeUnlockSign();
 }
 function updateHud(){const set=(id,value)=>{const el=document.getElementById(id);if(el)el.style.width=Math.max(0,Math.min(100,value))+'%'};set('healthFill',health);set('energyFill',energy);set('ammoFill',ammo/maxAmmo*100);const hp=document.getElementById('healthValue'),ep=document.getElementById('energyValue'),ap=document.getElementById('ammoValue');if(hp)hp.textContent=Math.ceil(health);if(ep)ep.textContent=Math.ceil(energy);if(ap)ap.textContent=ammo+'/'+maxAmmo;const money=document.getElementById('moneyValue'),ramEl=document.getElementById('ramValue');if(money)money.textContent='$'+coins.toLocaleString('en-US');if(ramEl)ramEl.textContent=ram.toLocaleString('en-US');stats.textContent='LEVEL '+playerLevel+' · XP '+playerXp+'/100 · KILLS '+kills+' · MONEY 
-function startGame(){if(started)return;if(!worldBuilt){buildHouse();worldBuilt=true;}player.visible=true;started=true;seated=true;layingDown=false;restingFurniture=restFurniture.find(x=>x.name==='Computer Chair')||null;setSeatedPose();gameRoot.classList.remove('prestart');document.getElementById('startScreen').classList.add('hidden');controls.classList.remove('hidden');getUpBtn.style.display='inline-block';actionBtn.style.display='none';objective.textContent='Your sky home is your world. Decorate, upgrade, collect, and build your life here.';toastMsg('WELCOME HOME TO BLUUNBI ROOM')}
+function startGame(){if(started)return;if(!worldBuilt){buildHouse();worldBuilt=true;}player.visible=true;started=true;gameRoot.classList.add('started');seated=true;layingDown=false;restingFurniture=restFurniture.find(x=>x.name==='Computer Chair')||null;setSeatedPose();gameRoot.classList.remove('prestart');document.getElementById('startScreen').classList.add('hidden');controls.classList.remove('hidden');getUpBtn.style.display='inline-block';actionBtn.style.display='none';objective.textContent='Your sky home is your world. Decorate, upgrade, collect, and build your life here.';toastMsg('WELCOME HOME TO BLUUNBI ROOM')}
 let seated=true,layingDown=false,restingFurniture=null;
 let skyBaseMode=false,missionActive=false,jumpingToMission=false,jumpStartedAt=0,jumpOrigin=null;
 let skyDeckObjects=[];
@@ -825,6 +826,80 @@ function showStation(kind){
 desktop.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{playUiTone();showDesktop(Number(b.dataset.tab))}));
 desktop.querySelector('#desktopClose').addEventListener('click',()=>{desktop.classList.remove('open');desktop.querySelector('#desktopTabs').style.display='flex';playUiTone(420)});
 
+
+let recoverySnapshots=[],lastRecoveryCapture=0;
+function captureRecoverySnapshot(now){
+  if(!started||now-lastRecoveryCapture<250)return;
+  lastRecoveryCapture=now;
+  recoverySnapshots.push({
+    time:now,position:player.position.clone(),yaw,rotation:player.rotation.clone(),
+    cameraPosition:camera.position.clone(),cameraQuaternion:camera.quaternion.clone(),
+    outside,skyBaseMode,seated,layingDown,restingFurniture
+  });
+  while(recoverySnapshots.length&&now-recoverySnapshots[0].time>9000)recoverySnapshots.shift();
+}
+function recoverToSafeCheckpoint(){
+  const now=performance.now(),targetTime=now-5000;
+  const compatible=recoverySnapshots.filter(point=>point.outside===outside&&point.skyBaseMode===skyBaseMode);
+  let checkpoint=null;
+  for(const point of compatible){if(point.time<=targetTime)checkpoint=point;else break}
+  if(!checkpoint)checkpoint=compatible[0]||recoverySnapshots[0];
+  if(!checkpoint){toastMsg('SAFE CHECKPOINT IS NOT READY YET');return}
+  player.position.copy(checkpoint.position);player.rotation.copy(checkpoint.rotation);yaw=checkpoint.yaw;
+  camera.position.copy(checkpoint.cameraPosition);camera.quaternion.copy(checkpoint.cameraQuaternion);
+  seated=checkpoint.seated;layingDown=checkpoint.layingDown;restingFurniture=checkpoint.restingFurniture;
+  if(seated)setSeatedPose();else if(layingDown)setLyingPose();
+  endCameraDrag({});resetStick();attackHeld=false;
+  if(typeof desktop!=='undefined')desktop.classList.remove('open');
+  phonePanel.classList.remove('open');
+  getUpBtn.style.display=(seated||layingDown)?'inline-block':'none';
+  actionBtn.style.display=(seated||layingDown)?'none':'inline-block';
+  updateRoomActionPrompt();
+  toastMsg('SAFE POSITION RESTORED · YOUR PROGRESS IS KEPT');
+  playUiTone(620);
+}
+
+
+phoneButton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();phonePanel.classList.add('open');playUiTone(520)});
+document.getElementById('phoneClose').addEventListener('click',()=>{phonePanel.classList.remove('open');playUiTone(420)});
+phonePanel.addEventListener('click',e=>{if(e.target===phonePanel)phonePanel.classList.remove('open')});
+document.getElementById('phoneSettings').addEventListener('click',()=>{phonePanel.classList.remove('open');showDesktop(2);playUiTone(620)});
+document.getElementById('phoneDevelopment').addEventListener('click',()=>{phonePanel.classList.remove('open');showDesktop(1);playUiTone(620)});
+document.getElementById('phoneRecover').addEventListener('click',recoverToSafeCheckpoint);
+
+
+let recoverySnapshots=[],lastRecoveryCapture=0;
+function captureRecoverySnapshot(now){
+  if(!started||now-lastRecoveryCapture<250)return;
+  lastRecoveryCapture=now;
+  recoverySnapshots.push({
+    time:now,position:player.position.clone(),yaw,rotation:player.rotation.clone(),
+    cameraPosition:camera.position.clone(),cameraQuaternion:camera.quaternion.clone(),
+    outside,skyBaseMode,seated,layingDown,restingFurniture
+  });
+  while(recoverySnapshots.length&&now-recoverySnapshots[0].time>9000)recoverySnapshots.shift();
+}
+function recoverToSafeCheckpoint(){
+  const now=performance.now(),targetTime=now-5000;
+  const compatible=recoverySnapshots.filter(point=>point.outside===outside&&point.skyBaseMode===skyBaseMode);
+  let checkpoint=null;
+  for(const point of compatible){if(point.time<=targetTime)checkpoint=point;else break}
+  if(!checkpoint)checkpoint=compatible[0]||recoverySnapshots[0];
+  if(!checkpoint){toastMsg('SAFE CHECKPOINT IS NOT READY YET');return}
+  player.position.copy(checkpoint.position);player.rotation.copy(checkpoint.rotation);yaw=checkpoint.yaw;
+  camera.position.copy(checkpoint.cameraPosition);camera.quaternion.copy(checkpoint.cameraQuaternion);
+  seated=checkpoint.seated;layingDown=checkpoint.layingDown;restingFurniture=checkpoint.restingFurniture;
+  if(seated)setSeatedPose();else if(layingDown)setLyingPose();
+  endCameraDrag({});resetStick();attackHeld=false;
+  if(typeof desktop!=='undefined')desktop.classList.remove('open');
+  phonePanel.classList.remove('open');
+  getUpBtn.style.display=(seated||layingDown)?'inline-block':'none';
+  actionBtn.style.display=(seated||layingDown)?'none':'inline-block';
+  updateRoomActionPrompt();
+  toastMsg('SAFE POSITION RESTORED · YOUR PROGRESS IS KEPT');
+  playUiTone(620);
+}
+
 let previous=performance.now();
 function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-previous)/1000,.04);previous=now;
   // One complete in-game day lasts 24 real minutes: one game hour per real minute.
@@ -837,7 +912,7 @@ function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-prev
   if(!outside){desired.x=THREE.MathUtils.clamp(desired.x,-15.25,15.25);desired.z=THREE.MathUtils.clamp(desired.z,-17.25,17.25);}else if(skyBaseMode){desired.x=THREE.MathUtils.clamp(desired.x,-11,11);desired.z=THREE.MathUtils.clamp(desired.z,-29,-6);}
   camera.position.lerp(desired,.14);
   if(!outside){camera.position.x=THREE.MathUtils.clamp(camera.position.x,-15.25,15.25);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-17.25,17.25);}else if(skyBaseMode){camera.position.x=THREE.MathUtils.clamp(camera.position.x,-11,11);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-29,-6);}
-  const look=player.position.clone().add(new THREE.Vector3(-Math.sin(yaw)*2,1.35,-Math.cos(yaw)*2));camera.lookAt(look);renderer.render(scene,camera)}
+  const look=player.position.clone().add(new THREE.Vector3(-Math.sin(yaw)*2,1.35,-Math.cos(yaw)*2));camera.lookAt(look);captureRecoverySnapshot(now);renderer.render(scene,camera)}
 gameRoot.classList.add('prestart');controls.classList.add('hidden');objective.textContent='';camera.position.set(0,3.0,8.2);camera.lookAt(0,1.2,1.2);document.getElementById('startGameButton').addEventListener('click',startGame);
 function nearestRestSpot(){if(outside)return null;let nearest=null,best=Infinity;for(const item of restFurniture){const d=player.position.distanceTo(item.position);if(d<item.radius&&d<best){best=d;nearest=item}}return nearest;}
 function nearestRoomInteractable(){
