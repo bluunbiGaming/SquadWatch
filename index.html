@@ -20,6 +20,12 @@
 .walletLine:last-of-type strong{color:#70e2f0}
 #objective{z-index:4}
 @media(max-width:480px){.topHud{padding-left:10px;padding-right:10px}.hudLeft .brand{font-size:8px}.statusMeters{width:128px}.meterLabel,.meterLabel b,.walletLine span{font-size:8px}.walletLine strong{font-size:15px}}
+#gameRoot.prestart #controls{display:none!important}
+#startScreen{position:absolute;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:24px;background:#050706;color:#f2e4c5;text-align:center}
+#startScreen.hidden{display:none!important}
+#startScreen .startTitle{font:900 clamp(28px,7vw,54px)/1 Arial,sans-serif;letter-spacing:5px;color:#f0e5ce;text-shadow:0 4px 24px #000}
+#startGameButton{width:min(82vw,440px);min-height:104px;padding:28px 34px;border:2px solid #d2b77f;border-radius:8px;background:linear-gradient(180deg,#82643b,#382819);color:#fff0d0;font:900 clamp(22px,5vw,32px) Arial,sans-serif;letter-spacing:4px;box-shadow:0 10px 38px #000c,inset 0 1px #fff5;touch-action:manipulation}
+#startGameButton:active{transform:scale(.98);background:linear-gradient(180deg,#9a7748,#493421)}
 </style>
 </head>
 <body>
@@ -36,6 +42,10 @@
     <div class="rightControls"><button id="getUp" type="button" style="display:none">GET UP</button><button id="action">START GAME</button><button id="attack" type="button">ATTACK</button></div>
   </div>
   <div id="toast"></div>
+  <div id="startScreen" aria-label="Start game screen">
+    <div class="startTitle">START GAME</div>
+    <button id="startGameButton" type="button">START GAME</button>
+  </div>
 </div>
 <script type="module" src="game.js"></script>
 </body>
