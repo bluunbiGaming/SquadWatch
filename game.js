@@ -1101,6 +1101,14 @@ function startGame(){
     if(startButton){startButton.disabled=false;startButton.textContent='TRY AGAIN';}
     const title=document.querySelector('#startScreen .startTitle');
     if(title)title.textContent='ROOM LOADING ERROR';
+    let detail=document.getElementById('roomErrorDetail');
+    if(!detail){
+      detail=document.createElement('pre');
+      detail.id='roomErrorDetail';
+      detail.style.cssText='max-width:min(92vw,760px);max-height:28vh;overflow:auto;margin:12px 0 0;padding:12px 14px;border:1px solid #ff7777;background:#160b10;color:#ffdede;border-radius:8px;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.45 ui-monospace,monospace;z-index:60';
+      document.querySelector('#startScreen .start-center')?.appendChild(detail);
+    }
+    detail.textContent='STARTUP DIAGNOSTIC\\n'+String(error?.stack||error?.message||error);
   }
 }
 let skyBaseMode=false,missionActive=false,jumpingToMission=false,jumpStartedAt=0,jumpOrigin=null;
