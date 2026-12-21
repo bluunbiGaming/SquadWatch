@@ -122,9 +122,31 @@ function buildHouse(){
   // Solid side walls: all side-wall windows have been removed.
   for(const side of [-1,1])box(.5,9,36,garageWall,side*16,4.25,0);
 
-  // back wall and heavy rafters
-  box(32,9,.5,garageCeiling,0,4.25,18);box(32,.45,36,garageCeiling,0,8.6,0);
-  for(let i=-8;i<=8;i++){const beam=box(.32,.38,36,garageCeiling,i*1.8,8.2,0);beam.rotation.z=i*.015}
+  // Futuristic laboratory ceiling: smooth white acoustic panels, metal seams,
+  // recessed LED strips and flush ventilation panels. No timber beams or boards.
+  box(32,9,.5,garageCeiling,0,4.25,18);
+  const labCeilingPanel=new THREE.MeshStandardMaterial({color:0xf4f7f9,metalness:.28,roughness:.3});
+  const labCeilingMetal=new THREE.MeshStandardMaterial({color:0x65717a,metalness:.82,roughness:.24});
+  const labCeilingLight=new THREE.MeshStandardMaterial({color:0xe7fbff,emissive:0xb9efff,emissiveIntensity:1.8,metalness:.08,roughness:.2});
+  const labVent=new THREE.MeshStandardMaterial({color:0x303b43,metalness:.72,roughness:.38});
+  box(32,.45,36,labCeilingPanel,0,8.6,0);
+  // Fine metallic panel seams create a clean modular laboratory ceiling grid.
+  for(let x=-14;x<=14;x+=4)box(.045,.035,35.8,labCeilingMetal,x,8.355,0);
+  for(let z=-16;z<=16;z+=4)box(31.8,.035,.045,labCeilingMetal,0,8.355,z);
+  // Recessed, bright linear laboratory lighting.
+  for(const x of [-10,-3,3,10]){
+    box(.16,.055,29,labCeilingMetal,x,8.31,0);
+    box(.09,.045,27.5,labCeilingLight,x,8.27,0);
+  }
+  for(const z of [-12,-4,4,12]){
+    box(23,.055,.16,labCeilingMetal,0,8.31,z);
+    box(21.5,.045,.09,labCeilingLight,0,8.27,z);
+  }
+  // Flush air-return grilles at the ceiling edges.
+  for(const x of [-13,13])for(const z of [-14,14]){
+    box(2.1,.07,1.35,labVent,x,8.29,z);
+    for(let k=0;k<5;k++)box(1.8,.035,.045,labCeilingMetal,x,8.245,z-.48+k*.24);
+  }
   // Front wall: exactly two large windows, one on each side of the Explore World door.
   const frontGlass=new THREE.MeshPhysicalMaterial({color:0xdaf2fa,metalness:.05,roughness:.1,transmission:.28,transparent:true,opacity:.42,depthWrite:false,side:THREE.DoubleSide});
   const frontFrame=new THREE.MeshStandardMaterial({color:0xe9edf0,metalness:.9,roughness:.18});
