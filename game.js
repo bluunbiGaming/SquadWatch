@@ -8,10 +8,13 @@ const phoneButton=document.getElementById('phoneButton'),phonePanel=document.get
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x83bfe4);scene.fog=new THREE.Fog(0x83bfe4,38,125);
 const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,150);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.28;renderer.toneMapping=THREE.ACESFilmicToneMapping;host.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xffdfc1,0x51433a,1.55));
-const moon=new THREE.DirectionalLight(0xffc18a,2.25);moon.position.set(-8,12,-5);moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);scene.add(moon);
-const fireLight=new THREE.PointLight(0xff9a55,3.2,10);fireLight.position.set(-4,1.5,-3);scene.add(fireLight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.16;host.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xeaf5ff,0x4a5260,1.25));
+const moon=new THREE.DirectionalLight(0xffe0bd,2.45);moon.position.set(-8,16,-5);moon.castShadow=true;moon.shadow.mapSize.set(2048,2048);moon.shadow.camera.left=-34;moon.shadow.camera.right=34;moon.shadow.camera.top=28;moon.shadow.camera.bottom=-28;moon.shadow.camera.near=.5;moon.shadow.camera.far=75;moon.shadow.bias=-.00018;moon.shadow.normalBias=.025;scene.add(moon);
+const roomFillLight=new THREE.PointLight(0xb9eaff,1.35,34,1.8);roomFillLight.position.set(0,7.1,1);scene.add(roomFillLight);
+const warmRoomLight=new THREE.PointLight(0xffd1a1,.8,22,1.8);warmRoomLight.position.set(-9,5.4,9);scene.add(warmRoomLight);
+const coolRoomLight=new THREE.PointLight(0x86dfff,1.05,24,1.8);coolRoomLight.position.set(9,5.8,9);scene.add(coolRoomLight);
+const fireLight=new THREE.PointLight(0xff9a55,2.4,10);fireLight.position.set(-4,1.5,-3);scene.add(fireLight);
 const mats={stone:new THREE.MeshStandardMaterial({color:0x77746d,roughness:.92}),darkStone:new THREE.MeshStandardMaterial({color:0x373b3d,roughness:.92}),wood:new THREE.MeshStandardMaterial({color:0x59402f,roughness:.82}),floor:new THREE.MeshStandardMaterial({color:0x777064,roughness:.95}),iron:new THREE.MeshStandardMaterial({color:0x343b40,metalness:.65,roughness:.38}),flame:new THREE.MeshStandardMaterial({color:0xff7a25,emissive:0xff4a0b,emissiveIntensity:2}),cloth:new THREE.MeshStandardMaterial({color:0x293b43,roughness:1}),skin:new THREE.MeshStandardMaterial({color:0xb68b6a,roughness:.9}),enemy:new THREE.MeshStandardMaterial({color:0x4c2927,roughness:1}),gold:new THREE.MeshStandardMaterial({color:0x9c7946,metalness:.6,roughness:.45})};
 function box(w,h,d,mat,x,y,z,shadow=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=shadow;m.receiveShadow=true;scene.add(m);return m}
 function cylinder(rt,rb,h,mat,x,y,z,seg=12){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),mat);m.position.set(x,y,z);m.castShadow=true;scene.add(m);return m}
@@ -162,15 +165,22 @@ function buildHouse(){
     box(.22,.16,1.7,targetFrame,28.9,.32,z);
   }
   // Range nameplate at the entrance, facing players arriving from the main room.
-  const rangeSignCanvas=document.createElement('canvas');rangeSignCanvas.width=768;rangeSignCanvas.height=192;
+  // Rustic western-style wooden sign. The range remains in the back-right wing.
+  const rangeSignWood=new THREE.MeshStandardMaterial({color:0x563321,roughness:.88,metalness:.04});
+  const rangeSignBoard=new THREE.Mesh(new THREE.BoxGeometry(5.0,1.38,.18),rangeSignWood);rangeSignBoard.position.set(18.1,5.4,10);rangeSignBoard.rotation.y=Math.PI/2;rangeSignBoard.castShadow=true;rangeSignBoard.receiveShadow=true;scene.add(rangeSignBoard);
+  const rangeSignCanvas=document.createElement('canvas');rangeSignCanvas.width=1024;rangeSignCanvas.height=256;
   const rangeSignCtx=rangeSignCanvas.getContext('2d');
-  rangeSignCtx.fillStyle='#101b25';rangeSignCtx.fillRect(0,0,768,192);
-  rangeSignCtx.strokeStyle='#72dfff';rangeSignCtx.lineWidth=8;rangeSignCtx.strokeRect(8,8,752,176);
-  rangeSignCtx.fillStyle='#e8f8ff';rangeSignCtx.font='bold 58px Arial';rangeSignCtx.textAlign='center';
-  rangeSignCtx.fillText('BLUUNBI  //  SHOOTING RANGE',384,116);
+  const woodWash=rangeSignCtx.createLinearGradient(0,0,0,256);woodWash.addColorStop(0,'#8a5838');woodWash.addColorStop(.5,'#70432d');woodWash.addColorStop(1,'#4a2a1e');
+  rangeSignCtx.fillStyle=woodWash;rangeSignCtx.fillRect(0,0,1024,256);
+  for(let y=22;y<256;y+=34){rangeSignCtx.strokeStyle='rgba(35,15,8,.28)';rangeSignCtx.lineWidth=3;rangeSignCtx.beginPath();rangeSignCtx.moveTo(18,y);rangeSignCtx.bezierCurveTo(260,y-8,680,y+8,1006,y-3);rangeSignCtx.stroke()}
+  rangeSignCtx.strokeStyle='#d2a36b';rangeSignCtx.lineWidth=13;rangeSignCtx.strokeRect(12,12,1000,232);
+  rangeSignCtx.strokeStyle='#2d1711';rangeSignCtx.lineWidth=5;rangeSignCtx.strokeRect(31,31,962,194);
+  rangeSignCtx.textAlign='center';rangeSignCtx.textBaseline='middle';rangeSignCtx.fillStyle='#f2d7b2';rangeSignCtx.font='bold 34px Georgia';rangeSignCtx.fillText('★',75,128);rangeSignCtx.fillText('★',949,128);
+  rangeSignCtx.fillStyle='#a9141b';rangeSignCtx.shadowColor='#260708';rangeSignCtx.shadowBlur=3;rangeSignCtx.font='900 76px Georgia';
+  rangeSignCtx.fillText('SHOOTING RANGE',512,130,820);rangeSignCtx.shadowBlur=0;
   const rangeSignTexture=new THREE.CanvasTexture(rangeSignCanvas);rangeSignTexture.colorSpace=THREE.SRGBColorSpace;
-  const rangeSign=new THREE.Mesh(new THREE.PlaneGeometry(5.2,1.3),new THREE.MeshBasicMaterial({map:rangeSignTexture,side:THREE.DoubleSide}));
-  rangeSign.position.set(18.1,5.4,10);rangeSign.rotation.y=Math.PI/2;scene.add(rangeSign);
+  const rangeSign=new THREE.Mesh(new THREE.PlaneGeometry(4.78,1.2),new THREE.MeshBasicMaterial({map:rangeSignTexture,side:THREE.DoubleSide,toneMapped:false}));
+  rangeSign.position.set(17.99,5.4,10);rangeSign.rotation.y=Math.PI/2;scene.add(rangeSign);
 
   // Futuristic laboratory ceiling: smooth white acoustic panels, metal seams,
   // recessed LED strips and flush ventilation panels. No timber beams or boards.
@@ -674,7 +684,7 @@ function buildHouse(){
     girlPart(new THREE.CapsuleGeometry(.09,.43,4,8),girlPants,.57+side*.12,.9,-.62,Math.PI/2);
     girlPart(new THREE.BoxGeometry(.18,.12,.28),girlShoe,.57+side*.12,.9,-1.0);
   }
-  bedGirl.position.set(0,0,0);bedroomBed.add(bedGirl);
+  bedGirl.position.set(0,.28,0);bedroomBed.add(bedGirl);
   registerRestFurniture('Home Base Bed','bed',bedroomBed.position,bedroomBed.rotation.y);
   addRoomInteractable('HOME BASE BED',-2.2,14.35,'Rest on your bed.',2.35,'bed');
   // Walk-in gear closet with illuminated hanging rails and a full-length mirror.
@@ -1078,7 +1088,7 @@ function movePerson(obj,dt){
   }else if(layingDown){
     setLyingPose();
     if(restingFurniture){player.position.x=restingFurniture.position.x;player.position.z=restingFurniture.position.z;player.rotation.y=restingFurniture.rotation;}
-    player.position.y=.86;player.position.x=restingFurniture.position.x-.58;player.position.z=restingFurniture.position.z-1.0;
+    player.position.y=1.16;player.position.x=restingFurniture.position.x-.58;player.position.z=restingFurniture.position.z-1.0;
   }else if(inputAmount>.04){
     // Walking stride with opposing arms and a little body bounce.
     rig.walkPhase+=dt*(outside?10.5:8.5)*(.45+inputAmount*.55);
@@ -1389,7 +1399,7 @@ function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-prev
   const camOffset=new THREE.Vector3(Math.sin(yaw)*5,3.2+cameraPitch*2.0,Math.cos(yaw)*5.5);const desired=player.position.clone().add(camOffset);
   // Keep the indoor follow camera inside the room instead of letting it pass through walls.
   if(!outside){desired.x=THREE.MathUtils.clamp(desired.x,-15.25,29.15);desired.z=THREE.MathUtils.clamp(desired.z,-17.25,17.25);}else if(skyBaseMode){desired.x=THREE.MathUtils.clamp(desired.x,-11,11);desired.z=THREE.MathUtils.clamp(desired.z,-29,-6);}
-  camera.position.lerp(desired,.14);
+  camera.position.lerp(desired,1-Math.exp(-dt*8.5));
   if(!outside){camera.position.x=THREE.MathUtils.clamp(camera.position.x,-15.25,29.15);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-17.25,17.25);}else if(skyBaseMode){camera.position.x=THREE.MathUtils.clamp(camera.position.x,-11,11);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-29,-6);}
   const look=player.position.clone().add(new THREE.Vector3(-Math.sin(yaw)*2,1.35+cameraPitch*2.2,-Math.cos(yaw)*2));camera.lookAt(look);captureRecoverySnapshot(now);renderer.render(scene,camera)}
 // Skip the unreliable start overlay and enter the home base automatically.
@@ -1415,7 +1425,7 @@ function updateRoomActionPrompt(){
 getUpBtn.addEventListener('click',()=>{if(!started||outside||(!seated&&!layingDown))return;seated=false;layingDown=false;restingFurniture=null;if(partnerFigure){scene.remove(partnerFigure);partnerFigure=null}getUpBtn.style.display='none';actionBtn.style.display='inline-block';updateRoomActionPrompt();objective.textContent='You are standing in your room. Walk to the doorway to explore outside.';toastMsg('YOU GOT UP')});
 actionBtn.addEventListener('click',()=>{if(!started){startGame();return;}if(!outside){
   const rest=nearestRestSpot();
-  if(rest){restingFurniture=rest;seated=rest.kind==='chair';layingDown=rest.kind==='bed';if(seated)setSeatedPose();else setLyingPose();player.position.set(rest.position.x-.58,rest.kind==='bed'? .86:.12,rest.kind==='bed'?rest.position.z-1.0:rest.position.z);player.rotation.y=rest.rotation;if(rest.kind==='bed'&&partnerType&&relationshipPoints>=100)spawnPartnerOnBed();getUpBtn.textContent=rest.kind==='bed'?'GET UP':'STAND UP';getUpBtn.style.display='inline-block';actionBtn.style.display='none';objective.textContent=rest.kind==='bed'?(partnerType&&relationshipPoints>=100?'You are relaxing together. Press GET UP when ready.':'You are resting on the bed. Press GET UP when ready.'):'You are sitting down. Press STAND UP when you are ready.';toastMsg(rest.kind==='bed'?(partnerType&&relationshipPoints>=100?'RELAXING TOGETHER':'YOU LIE DOWN'):'YOU SAT DOWN');return}
+  if(rest){restingFurniture=rest;seated=rest.kind==='chair';layingDown=rest.kind==='bed';if(seated)setSeatedPose();else setLyingPose();player.position.set(rest.position.x-.58,rest.kind==='bed'? 1.16:.12,rest.kind==='bed'?rest.position.z-1.0:rest.position.z);player.rotation.y=rest.rotation;if(rest.kind==='bed'&&partnerType&&relationshipPoints>=100)spawnPartnerOnBed();getUpBtn.textContent=rest.kind==='bed'?'GET UP':'STAND UP';getUpBtn.style.display='inline-block';actionBtn.style.display='none';objective.textContent=rest.kind==='bed'?(partnerType&&relationshipPoints>=100?'You are relaxing together. Press GET UP when ready.':'You are resting on the bed. Press GET UP when ready.'):'You are sitting down. Press STAND UP when you are ready.';toastMsg(rest.kind==='bed'?(partnerType&&relationshipPoints>=100?'RELAXING TOGETHER':'YOU LIE DOWN'):'YOU SAT DOWN');return}
   const item=nearestRoomInteractable();
   if(item){if(item.station==='bike'&&playerLevel<30){toastMsg('DIRTBIKE WORKSHOP LOCKED · REACH LEVEL 30');playUiTone(180);return}if(item.station){showStation(item.station);playUiTone(680)}else toastMsg(item.message);return}
   toastMsg('Walk up to an object or station to interact. The house exit is temporarily disabled.');
