@@ -253,11 +253,11 @@ function buildHouse(){
   const stationGlow=[0x57d9f5,0x80e2ad,0xc49cff,0xffc36b];
   const stationDefs=[
     {name:'WEAPON FORGE',x:-11,z:-8.5,kind:'weapon',message:'Weapon Forge ready. Upgrade your weapon here.'},
-    {name:'GEAR ARMOR',x:-3.7,z:-8.5,kind:'gear',message:'Gear station ready. Improve your armor here.'},
-    {name:'FABRICATOR',x:11,z:-8.5,kind:'craft',message:'Fabricator ready. Craft useful equipment here.'}
+    {name:'GEAR ARMOR',x:-15.2,y:1.15,z:-5.2,kind:'gear',wallMounted:true,interactX:-13.55,message:'Gear station ready. Improve your armor here.'},
+    {name:'FABRICATOR',x:-15.2,y:1.15,z:7.0,kind:'craft',wallMounted:true,interactX:-13.55,message:'Fabricator ready. Craft useful equipment here.'}
   ];
   for(let i=0;i<stationDefs.length;i++){
-    const def=stationDefs[i],rig=new THREE.Group();rig.position.set(def.x,0,def.z);scene.add(rig);
+    const def=stationDefs[i],rig=new THREE.Group();rig.position.set(def.x,def.y||0,def.z);if(def.wallMounted)rig.rotation.y=Math.PI/2;scene.add(rig);
     const glow=new THREE.MeshStandardMaterial({color:stationGlow[i],emissive:stationGlow[i],emissiveIntensity:.7,metalness:.25,roughness:.3});
     const part=(w,h,d,mat,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;rig.add(m);return m};
     part(1.18,.18,.88,stationMetal,0,.12,0);
@@ -306,13 +306,13 @@ function buildHouse(){
       addHolo(new THREE.BoxGeometry(.32,.32,.32),holoSolid,0,.02,0);
       for(let a=0;a<8;a++){const angle=a*Math.PI/4;addHolo(new THREE.BoxGeometry(.13,.13,.12),holoSolid,Math.cos(angle)*.43,.02+Math.sin(angle)*.43,0)}
     }
-    const labelCanvas=document.createElement('canvas');labelCanvas.width=1024;labelCanvas.height=192;
-    const labelCtx=labelCanvas.getContext('2d');labelCtx.fillStyle='#07131e';labelCtx.fillRect(0,0,1024,192);
-    labelCtx.strokeStyle='#'+stationGlow[i].toString(16).padStart(6,'0');labelCtx.lineWidth=10;labelCtx.strokeRect(8,8,1008,176);
-    labelCtx.fillStyle='#ffffff';labelCtx.font='bold 76px Arial';labelCtx.textAlign='center';labelCtx.textBaseline='middle';labelCtx.shadowColor='#'+stationGlow[i].toString(16).padStart(6,'0');labelCtx.shadowBlur=18;labelCtx.fillText(def.name,512,98);
+    const labelCanvas=document.createElement('canvas');labelCanvas.width=1200;labelCanvas.height=240;
+    const labelCtx=labelCanvas.getContext('2d');labelCtx.fillStyle='#07131e';labelCtx.fillRect(0,0,1200,240);
+    labelCtx.strokeStyle='#'+stationGlow[i].toString(16).padStart(6,'0');labelCtx.lineWidth=12;labelCtx.strokeRect(10,10,1180,220);
+    labelCtx.fillStyle='#ffffff';labelCtx.font='bold 92px Arial';labelCtx.textAlign='center';labelCtx.textBaseline='middle';labelCtx.shadowColor='#'+stationGlow[i].toString(16).padStart(6,'0');labelCtx.shadowBlur=20;labelCtx.fillText(def.name,600,122);
     const labelTex=new THREE.CanvasTexture(labelCanvas);labelTex.colorSpace=THREE.SRGBColorSpace;
-    const label=new THREE.Mesh(new THREE.PlaneGeometry(3.7,.7),new THREE.MeshBasicMaterial({map:labelTex,toneMapped:false}));label.position.set(0,5.25,.05);rig.add(label);
-    addRoomInteractable(def.name,def.x,def.z,def.message,2.05,def.kind);
+    const label=new THREE.Mesh(new THREE.PlaneGeometry(def.wallMounted?4.25:3.7,def.wallMounted?.86:.7),new THREE.MeshBasicMaterial({map:labelTex,toneMapped:false,side:THREE.DoubleSide}));label.position.set(0,def.wallMounted?4.1:5.25,.05);rig.add(label);
+    addRoomInteractable(def.name,def.interactX??def.x,def.z,def.message,2.4,def.kind);
   }
   // Wall-mounted COMPANION POD: fixed to the left wall and facing into the room.
   // The old freestanding pet console has been removed from the station lineup.
