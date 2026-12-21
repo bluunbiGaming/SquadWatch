@@ -893,7 +893,7 @@ function buildSkyBalcony(){
   const beacon=new THREE.PointLight(0x8be8ff,1.8,18);beacon.position.set(0,2,-27);scene.add(beacon);
 }
 let cityWorldMode=false,cityWorldRoot=null,cityCars=[],cityPedestrians=[],cityStreetLights=[],cityReturnPoint=new THREE.Vector3(9.2,0,3.5);
-let combatWorldMode=false,activeCombatWorld='',combatWorldRoot=null,combatReturnPoint=new THREE.Vector3(0,0,8);
+let combatWorldMode=false,activeCombatWorld='',combatWorldRoot=null,combatReturnPoint=new THREE.Vector3(0,0,3.5);
 let shootingRangeGate=null,shootingRangeUnlocked=false;
 let houseDog=null,houseDogWaypoints=[],houseDogWaypoint=0,houseDogClock=0;
 function buildEarthCity(){
@@ -1071,10 +1071,10 @@ function buildCombatWorld(id){
   for(let z=-12;z>-115;z-=24){box(38,.18,.35,wall,0,9.2,z);for(let x of [-13,0,13])box(2.2,.12,1.1,lamp,x,8.95,z)}
   for(let i=0;i<7;i++)box(2.2,1.8,2.2,cargo,(i%2?1:-1)*(3+(i%3)),.9,-13-i*13);
  }
- const pad=new THREE.Mesh(new THREE.CylinderGeometry(1.55,1.75,.24,36),mat(0x142631,.3,.8));pad.position.set(0,.05,8);r.add(pad);
- const ring=new THREE.Mesh(new THREE.TorusGeometry(1.38,.075,10,48),mat(0x57eaff,.2,.55,0x087f9d));ring.rotation.x=Math.PI/2;ring.position.set(0,.22,8);r.add(ring);
+ const pad=new THREE.Mesh(new THREE.CylinderGeometry(1.55,1.75,.24,36),mat(0x142631,.3,.8));pad.position.set(0,.05,3.5);r.add(pad);
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(1.38,.075,10,48),mat(0x57eaff,.2,.55,0x087f9d));ring.rotation.x=Math.PI/2;ring.position.set(0,.22,3.5);r.add(ring);
  const c=document.createElement('canvas');c.width=512;c.height=128;const x=c.getContext('2d');x.fillStyle='#06121d';x.fillRect(0,0,512,128);x.fillStyle='#9af2ff';x.font='bold 40px Arial';x.textAlign='center';x.fillText('RETURN HOME',256,78);
- const label=new THREE.Mesh(new THREE.PlaneGeometry(3.5,.85),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true}));label.position.set(0,2.7,10.3);r.add(label);
+ const label=new THREE.Mesh(new THREE.PlaneGeometry(3.5,.85),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true}));label.position.set(0,2.7,5.7);r.add(label);
 }
 function enterCombatWorld(id){
  if(combatWorldMode)return;activeCombatWorld=id;combatWorldMode=true;cityWorldMode=false;outside=true;skyBaseMode=false;missionActive=true;seated=false;layingDown=false;restingFurniture=null;attackHeld=false;gameTime=0;health=100;ammo=maxAmmo;
