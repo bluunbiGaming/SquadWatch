@@ -1631,7 +1631,7 @@ actionBtn.addEventListener('click',()=>{if(!started){startGame();return;}if(!out
   toastMsg('Walk up to an object or station to interact. The house exit is temporarily disabled.');
 }else if(cityWorldMode){const npc=nearestCityNpc();if(npc)interactWithCityNpc(npc);else if(player.position.distanceTo(cityReturnPoint)<3.2)returnFromEarthCity();else toastMsg('WALK UP TO A RESIDENT OR THE HOME BASE PAD')}else if(skyBaseMode){if(player.position.z<-26.2)startMissionJump();else toastMsg('WALK TO THE GLOWING EDGE BEFORE JUMPING')}else{toastMsg('FOLLOW THE ROAD INTO THE RUINS')}});attackBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();attackHeld=true;if(attackBtn.setPointerCapture)attackBtn.setPointerCapture(e.pointerId)});['pointerup','pointercancel','pointerleave','lostpointercapture'].forEach(ev=>attackBtn.addEventListener(ev,e=>{e.preventDefault();e.stopPropagation();attackHeld=false}));attackBtn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation()});
 let stickPointer=null;function setStick(e){const r=stickArea.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=39,len=Math.hypot(dx,dy)||1;if(len>max){dx=dx/len*max;dy=dy/len*max}stick.style.transform='translate('+dx+'px,'+dy+'px)';moveX=dx/max;moveY=dy/max}
-stickArea.addEventListener('pointerdown',e=>{stickPointer=e.pointerId;stickArea.setPointerCapture(e.pointerId);setStick(e)});stickArea.addEventListener('pointermove',e=>{if(e.pointerId===stickPointer)setStick(e)});function resetStick(){stickPointer=null;moveX=0;moveY=0;stick.style.transform='translate(0,0)'}stickArea.addEventListener('pointerup',resetStick);stickArea.addEventListener('pointercancel',resetStick);
+stickArea.addEventListener('pointerdown',e=>{if(stickPointer!==null)return;e.preventDefault();e.stopPropagation();stickPointer=e.pointerId;try{stickArea.setPointerCapture(e.pointerId)}catch(_){}setStick(e)});stickArea.addEventListener('pointermove',e=>{if(e.pointerId===stickPointer){e.preventDefault();setStick(e)}});function resetStick(e){if(e&&e.pointerId!==undefined&&e.pointerId!==stickPointer)return;stickPointer=null;moveX=0;moveY=0;stick.style.transform='translate(0,0)'}['pointerup','pointercancel','lostpointercapture'].forEach(ev=>stickArea.addEventListener(ev,resetStick));
 let cameraStickPointer=null;
 function setCameraStick(e){
   const r=cameraStickArea.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
@@ -1643,9 +1643,7 @@ function setCameraStick(e){
 cameraStickArea.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();cameraStickPointer=e.pointerId;cameraStickArea.setPointerCapture(e.pointerId);setCameraStick(e)});
 cameraStickArea.addEventListener('pointermove',e=>{if(e.pointerId===cameraStickPointer){e.preventDefault();setCameraStick(e)}});
 function resetCameraStick(){cameraStickPointer=null;cameraMoveX=0;cameraMoveY=0;cameraStick.style.transform='translate(0,0)'}
-cameraStickArea.addEventListener('pointerup',resetCameraStick);
-cameraStickArea.addEventListener('pointercancel',resetCameraStick);
-cameraStickArea.addEventListener('lostpointercapture',resetCameraStick);
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>cameraStickArea.addEventListener(ev,resetCameraStick));
 
 // Tap one of the three visible monitor displays while seated to open its desktop app.
 const monitorRaycaster=new THREE.Raycaster(),monitorPointer=new THREE.Vector2();
@@ -1669,7 +1667,7 @@ renderer.domElement.addEventListener('pointerdown',e=>{
 });
 renderer.domElement.addEventListener('pointermove',e=>{
   if(cameraPointer!==e.pointerId||!lastTouch)return;
-  const dx=e.clientX-lastTouch.x;
+  const dx=THREE.MathUtils.clamp(e.clientX-lastTouch.x,-36,36);
   yaw=THREE.MathUtils.euclideanModulo(yaw-dx*.004*cameraSensitivity+Math.PI,Math.PI*2)-Math.PI;
   lastTouch={x:e.clientX,y:e.clientY};
   e.preventDefault();
@@ -1688,6 +1686,9 @@ window.addEventListener('blur',()=>{
   attackHeld=false;
   resetStick();resetCameraStick();
 });
+document.getElementById('gameRoot').addEventListener('touchmove',e=>{e.preventDefault()},{passive:false});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){endCameraDrag({});attackHeld=false;resetStick();resetCameraStick()}});
+
 window.addEventListener('keydown',e=>{if(e.key==='w'||e.key==='ArrowUp')moveY=-1;if(e.key==='s'||e.key==='ArrowDown')moveY=1;if(e.key==='a'||e.key==='ArrowLeft')moveX=-1;if(e.key==='d'||e.key==='ArrowRight')moveX=1;if(e.key===' ')attackHeld=true});window.addEventListener('keyup',e=>{if(['w','s','ArrowUp','ArrowDown'].includes(e.key))moveY=0;if(['a','d','ArrowLeft','ArrowRight'].includes(e.key))moveX=0;if(e.key===' ')attackHeld=false});
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 updateHud();requestAnimationFrame(animate);
