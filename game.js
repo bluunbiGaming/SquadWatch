@@ -94,7 +94,7 @@ let homeLevel=1,relationshipPoints=0,relationshipLevel=0,partnerType='',partnerF
 let scrap=0,bikeBuild={frame:false,engine:false,wheels:false},dirtbikeRig=null,bikeVisualParts={};
 const maxEnergy=100;
 const enemies=[],projectiles=[];const monitorScreens=[];let moveSpeedMultiplier=1,cameraSensitivity=1,audioVolume=.65,audioContext=null;let doorTarget=new THREE.Vector3(0,0,-7.5);
-const roomInteractables=[];
+const roomInteractables=[];\nconst dayCycleWindows=[];let dayClockHours=8;
 const restFurniture=[];
 function addRoomInteractable(name,x,z,message,radius=2.15,station=null){roomInteractables.push({name,position:new THREE.Vector3(x,0,z),message,radius,station});}
 function registerRestFurniture(name,kind,position,rotation=0){
@@ -109,7 +109,29 @@ function buildHouse(){
   box(34,1.6,38,foundationShade,0,-1.35,0);
   for(let i=0;i<30;i++){const a=i*2.399,rad=10.8+(i%4)*.85;const puff=sphere(1,i%4===0?foundationShade:foundationCloud,Math.cos(a)*rad,-2.05-(i%3)*.35,Math.sin(a)*rad);puff.scale.set(1.8+(i%3)*.35,.78+(i%2)*.18,1.7+(i%4)*.2)}
   // stone chamber and flagstone floor
-  box(32,.5,36,mats.floor,0,-.28,0);box(32,7,.5,mats.stone,0,3.25,-18);box(.5,7,36,mats.stone,-16,3.25,0);box(.5,7,36,mats.stone,16,3.25,0);
+  box(32,.5,36,mats.floor,0,-.28,0);box(32,7,.5,mats.stone,0,3.25,-18);
+  // Four panoramic windows: two on each side wall, with open wall sections for real views.
+  for(const side of [-1,1]){
+    for(const [z1,z2] of [[-18,-12],[-6,5],[11,18]]){const len=z2-z1;box(.5,7,len,mats.stone,side*16,3.25,(z1+z2)/2)}
+    for(const z of [-9,8]){
+      const windowGroup=new THREE.Group();windowGroup.position.set(side*15.72,3.35,z);windowGroup.rotation.y=side*Math.PI/2;scene.add(windowGroup);
+      const skyMat=new THREE.MeshBasicMaterial({color:0x76c8f4});
+      const sky=new THREE.Mesh(new THREE.PlaneGeometry(5.5,4.2),skyMat);sky.position.z=-.12;windowGroup.add(sky);
+      const sunBall=new THREE.Mesh(new THREE.SphereGeometry(.38,18,14),new THREE.MeshBasicMaterial({color:0xffdf87}));sunBall.position.set(1.55,1.15,.02);windowGroup.add(sunBall);
+      const moonBall=new THREE.Mesh(new THREE.SphereGeometry(.3,18,14),new THREE.MeshBasicMaterial({color:0xe6edff}));moonBall.position.set(1.55,1.15,.03);moonBall.visible=false;windowGroup.add(moonBall);
+      const stars=new THREE.Group();windowGroup.add(stars);
+      for(let k=0;k<18;k++){const star=new THREE.Mesh(new THREE.SphereGeometry(.025,6,6),new THREE.MeshBasicMaterial({color:0xffffff}));star.position.set(-2.35+(k%6)*.9,-1.45+Math.floor(k/6)*1.25,.04);stars.add(star)}
+      const glass=new THREE.Mesh(new THREE.PlaneGeometry(5.5,4.2),new THREE.MeshBasicMaterial({color:0xb9e5f4,transparent:true,opacity:.12,depthWrite:false}));glass.position.z=.08;windowGroup.add(glass);
+      const frameMat=mats.gold;
+      for(const zz of [-2.78,2.78]){const post=box(.22,4.55,.22,frameMat,side*15.72,3.35,z+zz);post.rotation.y=0}
+      box(.22,.22,5.75,frameMat,side*15.72,5.62,z);box(.22,.22,5.75,frameMat,side*15.72,1.08,z);
+      box(.18,4.25,.16,frameMat,side*15.72,3.35,z);
+      const clockCanvas=document.createElement('canvas');clockCanvas.width=512;clockCanvas.height=128;const clockCtx=clockCanvas.getContext('2d');clockCtx.fillStyle='#07131e';clockCtx.fillRect(0,0,512,128);clockCtx.fillStyle='#f4f8ff';clockCtx.font='bold 58px Arial';clockCtx.textAlign='center';clockCtx.textBaseline='middle';clockCtx.fillText('08:00 AM',256,64);
+      const clockTexture=new THREE.CanvasTexture(clockCanvas);clockTexture.colorSpace=THREE.SRGBColorSpace;
+      const clockSign=new THREE.Mesh(new THREE.PlaneGeometry(2.1,.52),new THREE.MeshBasicMaterial({map:clockTexture,toneMapped:false}));clockSign.position.set(0,5.95,.12);scene.add(clockSign);
+      dayCycleWindows.push({skyMat,sunBall,moonBall,stars,clockCtx,clockTexture});
+    }
+  }
   // back wall and heavy rafters
   box(32,7,.5,mats.darkStone,0,3.25,18);box(32,.45,36,mats.wood,0,6.6,0);
   for(let i=-8;i<=8;i++){const beam=box(.32,.38,36,mats.wood,i*1.8,6.25,0);beam.rotation.z=i*.015}
@@ -634,7 +656,7 @@ desktop.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=
 desktop.querySelector('#desktopClose').addEventListener('click',()=>{desktop.classList.remove('open');desktop.querySelector('#desktopTabs').style.display='flex';playUiTone(420)});
 
 let previous=performance.now();
-function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-previous)/1000,.04);previous=now;if(reloadUntil&&now>=reloadUntil){ammo=maxAmmo;reloadUntil=0;toastMsg('AMMO RELOADED');updateHud()}if(started){gameTime+=dt;if(jumpingToMission){const t=Math.min(1,(now-jumpStartedAt)/1550);player.position.x=jumpOrigin.x;player.position.z=jumpOrigin.z-5.2*t;player.position.y=Math.sin(Math.PI*t)*5.8;if(t>=1)launchMissionWorld()}else movePerson(player,dt);updateEnemies(dt);updateShots(dt);if(!outside)updateRoomActionPrompt();else if(skyBaseMode)updateSkyActionPrompt();if(missionActive&&attackHeld&&now-lastShot>650){shoot();lastShot=now}if(Math.floor(now/250)!==Math.floor((now-dt*1000)/250))updateHud();fireTime+=dt;fireLight.intensity=3.5+Math.sin(now*.012)*.45}
+function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-previous)/1000,.04);previous=now;\n  // One complete in-game day lasts 24 real minutes: one game hour per real minute.\n  dayClockHours=(dayClockHours+dt/60)%24;const hour=dayClockHours;const daylight=THREE.MathUtils.clamp((Math.sin((hour-6)*Math.PI/12)+.12)/1.12,0,1);moon.intensity=.22+daylight*1.8;scene.children.forEach(o=>{if(o.isHemisphereLight)o.intensity=.35+daylight*1.35});\n  const hh=Math.floor(hour),mm=Math.floor((hour-hh)*60),clockText=(hh%12||12).toString().padStart(2,'0')+':'+mm.toString().padStart(2,'0')+(hh<12?' AM':' PM');\n  for(const w of dayCycleWindows){w.skyMat.color.setRGB(.025+.42*daylight,.035+.62*daylight,.12+.78*daylight);w.sunBall.visible=hour>=6&&hour<18;w.moonBall.visible=!w.sunBall.visible;w.stars.visible=!w.sunBall.visible;w.clockCtx.clearRect(0,0,512,128);w.clockCtx.fillStyle='#07131e';w.clockCtx.fillRect(0,0,512,128);w.clockCtx.fillStyle='#f4f8ff';w.clockCtx.font='bold 58px Arial';w.clockCtx.textAlign='center';w.clockCtx.textBaseline='middle';w.clockCtx.fillText(clockText,256,64);w.clockTexture.needsUpdate=true}\n  if(reloadUntil&&now>=reloadUntil){ammo=maxAmmo;reloadUntil=0;toastMsg('AMMO RELOADED');updateHud()}if(started){gameTime+=dt;if(jumpingToMission){const t=Math.min(1,(now-jumpStartedAt)/1550);player.position.x=jumpOrigin.x;player.position.z=jumpOrigin.z-5.2*t;player.position.y=Math.sin(Math.PI*t)*5.8;if(t>=1)launchMissionWorld()}else movePerson(player,dt);updateEnemies(dt);updateShots(dt);if(!outside)updateRoomActionPrompt();else if(skyBaseMode)updateSkyActionPrompt();if(missionActive&&attackHeld&&now-lastShot>650){shoot();lastShot=now}if(Math.floor(now/250)!==Math.floor((now-dt*1000)/250))updateHud();fireTime+=dt;fireLight.intensity=3.5+Math.sin(now*.012)*.45}
   const camOffset=new THREE.Vector3(Math.sin(yaw)*5,3.2,Math.cos(yaw)*5.5);const desired=player.position.clone().add(camOffset);
   // Keep the indoor follow camera inside the room instead of letting it pass through walls.
   if(!outside){desired.x=THREE.MathUtils.clamp(desired.x,-15.25,15.25);desired.z=THREE.MathUtils.clamp(desired.z,-17.25,17.25);}else if(skyBaseMode){desired.x=THREE.MathUtils.clamp(desired.x,-11,11);desired.z=THREE.MathUtils.clamp(desired.z,-29,-6);}
