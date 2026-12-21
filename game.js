@@ -891,30 +891,13 @@ function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-prev
   camera.position.lerp(desired,.14);
   if(!outside){camera.position.x=THREE.MathUtils.clamp(camera.position.x,-15.25,15.25);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-17.25,17.25);}else if(skyBaseMode){camera.position.x=THREE.MathUtils.clamp(camera.position.x,-11,11);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-29,-6);}
   const look=player.position.clone().add(new THREE.Vector3(-Math.sin(yaw)*2,1.35,-Math.cos(yaw)*2));camera.lookAt(look);captureRecoverySnapshot(now);renderer.render(scene,camera)}
-gameRoot.classList.add('prestart');controls.classList.add('hidden');objective.textContent='';camera.position.set(0,3.0,8.2);camera.lookAt(0,1.2,1.2);
-const startGameButton=document.getElementById('startGameButton');
-function launchFromStart(event){
-  if(event){event.preventDefault();event.stopPropagation();}
-  if(started)return;
-  try{
-    startGame();
-  }catch(error){
-    console.error('BLUUNBI START BUTTON ERROR:',error);
-    const title=document.querySelector('#startScreen .startTitle');
-    if(title)title.textContent='LOADING ERROR · TAP TO RETRY';
-    if(startGameButton){startGameButton.disabled=false;startGameButton.textContent='TRY AGAIN';}
-  }
-}
-if(startGameButton){
-  startGameButton.disabled=false;
-  startGameButton.style.pointerEvents='auto';
-  startGameButton.addEventListener('pointerdown',launchFromStart,{passive:false});
-  startGameButton.addEventListener('pointerup',launchFromStart,{passive:false});
-  startGameButton.addEventListener('touchend',launchFromStart,{passive:false});
-  startGameButton.addEventListener('click',launchFromStart);
-  startGameButton.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){launchFromStart(event)}});
-  startGameButton.onclick=launchFromStart;
-}
+// Skip the unreliable start overlay and enter the home base automatically.
+gameRoot.classList.remove('prestart');
+controls.classList.remove('hidden');
+objective.textContent='';
+camera.position.set(0,3.0,8.2);
+camera.lookAt(0,1.2,1.2);
+startGame();
 function nearestRestSpot(){if(outside)return null;let nearest=null,best=Infinity;for(const item of restFurniture){const d=player.position.distanceTo(item.position);if(d<item.radius&&d<best){best=d;nearest=item}}return nearest;}
 function nearestRoomInteractable(){
   if(outside)return null;
