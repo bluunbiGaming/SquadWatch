@@ -918,6 +918,10 @@ let shootingRangeGate=null,shootingRangeUnlocked=false;
 let houseDog=null,houseDogWaypoints=[],houseDogWaypoint=0,houseDogClock=0;
 function buildEarthCity(){
   cityWorldRoot=new THREE.Group();scene.add(cityWorldRoot);cityCars=[];cityPedestrians=[];cityStreetLights=[];
+  // A daylight rig and soft bounce fill make the outdoor district read separately from the home base.
+  const citySky=new THREE.HemisphereLight(0xd9edff,0x53616b,1.55);cityWorldRoot.add(citySky);
+  const citySun=new THREE.DirectionalLight(0xffe4c4,2.15);citySun.position.set(-28,34,18);citySun.castShadow=true;citySun.shadow.mapSize.set(1536,1536);citySun.shadow.camera.left=-48;citySun.shadow.camera.right=48;citySun.shadow.camera.top=48;citySun.shadow.camera.bottom=-48;citySun.shadow.camera.far=110;citySun.shadow.bias=-.0002;cityWorldRoot.add(citySun);
+  const cityBounce=new THREE.DirectionalLight(0x91c7e8,.62);cityBounce.position.set(24,12,-38);cityWorldRoot.add(cityBounce);
   const mat=(color,roughness=.85,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
   const asphalt=mat(0x303943,.96),sidewalk=mat(0x9ca6ad,.92),curb=mat(0xd5d9dc,.85),buildingA=mat(0x8a929b),buildingB=mat(0xc1b5a4),buildingC=mat(0x667985),glass=mat(0x31556a,.22,.25),line=mat(0xe8e5d9),grass=mat(0x52734c),lampMetal=mat(0x29343b,.45,.7);
   const addBox=(w,h,d,material,x,y,z,parent=cityWorldRoot)=>{const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh};
