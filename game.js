@@ -92,6 +92,7 @@ const player=makePerson(0x293a42);player.position.set(0,.12,4.45);player.rotatio
 let yaw=0,moveX=0,moveY=0,started=false,outside=false,attackHeld=false,coins=0,ram=0,kills=0,health=100,energy=100,ammo=30,maxAmmo=30,reloadUntil=0,lastShot=0,fireTime=0,gameTime=0;
 let worldBuilt=false;
 let homeLevel=1,playerLevel=1,playerXp=0,relationshipPoints=0,relationshipLevel=0,partnerType='',partnerFigure=null;
+const playerLevelCeiling=165;
 let scrap=0,bikeBuild={frame:false,engine:false,wheels:false},dirtbikeRig=null,bikeVisualParts={};
 const maxEnergy=100;
 const enemies=[],projectiles=[];const monitorScreens=[];let moveSpeedMultiplier=1,cameraSensitivity=1,audioVolume=.65,audioContext=null;let doorTarget=new THREE.Vector3(0,0,-7.5);
@@ -447,12 +448,14 @@ function refreshBikeUnlockSign(){
   ctx.textAlign='center';ctx.textBaseline='middle';
   ctx.fillStyle=playerLevel>=30?'#8dffd8':'#c8f8ff';ctx.font='bold 62px Arial';
   ctx.fillText(playerLevel>=30?'DIRTBIKE WORKSHOP UNLOCKED':'REACH LEVEL 30 TO UNLOCK',512,100);
-  ctx.fillStyle='#ffffff';ctx.font='bold 38px Arial';ctx.fillText('PLAYER LEVEL '+playerLevel+' / 30',512,184);
+  ctx.fillStyle='#ffffff';ctx.font='bold 38px Arial';ctx.fillText('PLAYER LEVEL '+playerLevel,512,184);
   bikeUnlockTexture.needsUpdate=true;
 }
 function gainPlayerXp(amount){
+  if(playerLevel>=playerLevelCeiling)return;
   playerXp+=amount;let leveled=false;
-  while(playerXp>=100){playerXp-=100;playerLevel++;leveled=true}
+  while(playerXp>=100&&playerLevel<playerLevelCeiling){playerXp-=100;playerLevel++;leveled=true}
+  if(playerLevel>=playerLevelCeiling)playerXp=0;
   if(leveled){toastMsg('LEVEL UP · LEVEL '+playerLevel);if(playerLevel===30)toastMsg('LEVEL 30 REACHED · DIRTBIKE WORKSHOP UNLOCKED')}
   refreshBikeUnlockSign();
 }
