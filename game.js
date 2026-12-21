@@ -959,6 +959,8 @@ function buildEarthCity(){
 function enterEarthCity(){
   if(cityWorldMode)return;
   cityWorldMode=true;outside=true;skyBaseMode=false;missionActive=false;seated=false;layingDown=false;restingFurniture=null;attackHeld=false;
+  // The home base is a separate location: hide its complete scene while the city is active.
+  homeBaseObjects.forEach(object=>object.visible=false);
   controls.classList.remove('sky-mode');controls.classList.add('outside-mode');gameRoot.classList.add('mission-hud');
   scene.background=new THREE.Color(0x9bb9ca);scene.fog=new THREE.Fog(0x9bb9ca,65,190);
   buildEarthCity();player.position.set(9.2,.12,9.5);yaw=0;player.rotation.y=0;
@@ -969,6 +971,8 @@ function enterEarthCity(){
 function returnFromEarthCity(){
   if(!cityWorldMode)return;
   if(cityWorldRoot)scene.remove(cityWorldRoot);cityWorldRoot=null;cityCars=[];cityPedestrians=[];cityStreetLights=[];
+  // Restore the same home base when the player returns from the city.
+  homeBaseObjects.forEach(object=>object.visible=true);
   cityWorldMode=false;outside=false;skyBaseMode=false;missionActive=false;
   controls.classList.remove('outside-mode','sky-mode');gameRoot.classList.remove('mission-hud');
   scene.background=new THREE.Color(0x83bfe4);scene.fog=new THREE.Fog(0x83bfe4,38,125);
