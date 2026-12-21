@@ -26,6 +26,25 @@
 #startScreen .startTitle{font:900 clamp(28px,7vw,54px)/1 Arial,sans-serif;letter-spacing:5px;color:#f0e5ce;text-shadow:0 4px 24px #000}
 #startGameButton{width:min(82vw,440px);min-height:104px;padding:28px 34px;border:2px solid #d2b77f;border-radius:8px;background:linear-gradient(180deg,#82643b,#382819);color:#fff0d0;font:900 clamp(22px,5vw,32px) Arial,sans-serif;letter-spacing:4px;box-shadow:0 10px 38px #000c,inset 0 1px #fff5;touch-action:manipulation}
 #startGameButton:active{transform:scale(.98);background:linear-gradient(180deg,#9a7748,#493421)}
+
+#phoneButton{position:absolute;z-index:14;right:max(18px,env(safe-area-inset-right));bottom:max(165px,calc(env(safe-area-inset-bottom) + 145px));width:66px;height:66px;border:2px solid #a98bdb;border-radius:20px;background:linear-gradient(145deg,#35234e,#11101b);color:#f3eaff;box-shadow:0 8px 25px #000b,inset 0 1px #ffffff33;font:900 10px Arial,sans-serif;letter-spacing:1px;display:none;align-items:center;justify-content:center;flex-direction:column;gap:3px;pointer-events:auto;touch-action:manipulation}
+#phoneButton .phoneGlyph{font-size:25px;line-height:1}
+#phoneButton:active{transform:scale(.96)}
+#gameRoot.started #phoneButton{display:flex}
+#phonePanel{position:absolute;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:14px;background:#02030acc;font-family:Arial,sans-serif;touch-action:pan-y}
+#phonePanel.open{display:flex}
+#phoneDevice{width:min(330px,88vw);height:min(650px,82vh);min-height:270px;padding:10px;border:3px solid #a18bbd;border-radius:34px;background:linear-gradient(145deg,#292333,#09090f);box-shadow:0 22px 80px #000e,inset 0 0 0 1px #ffffff30}
+#phoneScreen{height:100%;overflow:auto;border-radius:24px;padding:18px 15px;background:radial-gradient(ellipse at 50% 0,#40305d,#11101a 58%);color:#f4efff}
+#phoneStatus{display:flex;justify-content:space-between;color:#c7b7e2;font-size:10px;letter-spacing:1px;margin-bottom:18px}
+#phoneTitle{font-size:20px;font-weight:900;letter-spacing:2px;margin:0 0 5px}
+#phoneSubtitle{font-size:11px;color:#bdb1d0;line-height:1.45;margin:0 0 17px}
+.phoneApp{width:100%;display:flex;align-items:center;gap:12px;margin:9px 0;padding:13px;border:1px solid #9279b6;border-radius:13px;background:linear-gradient(110deg,#342648,#1b1827);color:#f5edff;text-align:left;font-weight:800;font-size:12px;letter-spacing:.7px;touch-action:manipulation}
+.phoneApp .appIcon{width:37px;height:37px;display:grid;place-items:center;border-radius:10px;background:#a17bd833;font-size:21px}
+.phoneApp small{display:block;margin-top:4px;color:#c5b6da;font-size:10px;font-weight:400;letter-spacing:0}
+#phoneRecover{border-color:#d2a16b;background:linear-gradient(110deg,#563b2b,#2b1d1a)}
+#phoneClose{width:100%;margin-top:10px;padding:12px;border:1px solid #77658f;border-radius:12px;background:#171522;color:#eee5ff;font-weight:800;touch-action:manipulation}
+#phoneSafeNote{margin:12px 3px 0;color:#b9adc9;font-size:10px;line-height:1.45;text-align:center}
+#gameRoot.prestart #phoneButton,#gameRoot.prestart #phonePanel{display:none!important}
 </style>
 </head>
 <body>
@@ -40,6 +59,20 @@
   <div id="controls">
     <div id="stickArea"><div id="stick"></div></div>
     <div class="rightControls"><button id="getUp" type="button" style="display:none">GET UP</button><button id="action">START GAME</button><button id="attack" type="button">ATTACK</button></div>
+  </div>
+
+  <button id="phoneButton" type="button" aria-label="Open player phone"><span class="phoneGlyph">▣</span><span>PHONE</span></button>
+  <div id="phonePanel" aria-label="Player phone">
+    <div id="phoneDevice"><div id="phoneScreen">
+      <div id="phoneStatus"><span>BLUUNBI MOBILE</span><span>● ● ●</span></div>
+      <h2 id="phoneTitle">PLAYER PHONE</h2>
+      <p id="phoneSubtitle">Your home-base companion. Open your settings, track your development, or recover from a camera-control glitch.</p>
+      <button class="phoneApp" id="phoneDevelopment" type="button"><span class="appIcon">◈</span><span>PLAYER DEVELOPMENT<small>Level, progress, collection and home growth</small></span></button>
+      <button class="phoneApp" id="phoneSettings" type="button"><span class="appIcon">⚙</span><span>SETTINGS<small>Camera sensitivity, audio and movement</small></span></button>
+      <button class="phoneApp" id="phoneRecover" type="button"><span class="appIcon">↶</span><span>RECOVER GAME<small>Return to your recent safe position</small></span></button>
+      <p id="phoneSafeNote">Recovery uses a rolling checkpoint from about 5 seconds earlier. Your current RAM, money, level and collection remain untouched.</p>
+      <button id="phoneClose" type="button">CLOSE PHONE</button>
+    </div></div>
   </div>
   <div id="toast"></div>
   <div id="startScreen" aria-label="Start game screen">
