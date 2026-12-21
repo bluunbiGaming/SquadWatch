@@ -708,7 +708,7 @@ function returnFromEarthCity(){
 function updateEarthCity(dt){
   if(!cityWorldMode)return;
   for(const car of cityCars){car.position.z+=car.userData.speed*dt;if(car.userData.speed<0&&car.position.z<-132)car.position.z=12;if(car.userData.speed>0&&car.position.z>14)car.position.z=-132;}
-  for(const npc of cityPedestrians){npc.position.z+=npc.userData.cityDirection*npc.userData.citySpeed*dt;if(npc.position.z<-132){npc.position.z=10;npc.userData.cityDirection=1}else if(npc.position.z>12){npc.position.z=-132;npc.userData.cityDirection=-1}npc.rotation.y=npc.userData.cityDirection<0?Math.PI:0;}
+  for(const npc of cityPedestrians){npc.position.z+=npc.userData.cityDirection*npc.userData.citySpeed*dt;if(npc.position.z<-132){npc.position.z=10;npc.userData.cityDirection=1}else if(npc.position.z>12){npc.position.z=-132;npc.userData.cityDirection=-1}npc.rotation.y=npc.userData.cityDirection<0?Math.PI:0;npc.userData.walkPhase=(npc.userData.walkPhase||0)+dt*5;npc.userData.leftLeg.rotation.x=Math.sin(npc.userData.walkPhase)*.38;npc.userData.rightLeg.rotation.x=-Math.sin(npc.userData.walkPhase)*.38;npc.userData.leftArm.rotation.x=-Math.sin(npc.userData.walkPhase)*.22;npc.userData.rightArm.rotation.x=Math.sin(npc.userData.walkPhase)*.22;}
 }
 function updateCityActionPrompt(){
   if(!cityWorldMode)return;
