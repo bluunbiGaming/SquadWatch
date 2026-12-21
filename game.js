@@ -220,6 +220,27 @@ function buildHouse(){
   box(.68,.07,.34,mats.iron,0,1.34,2.6);
   box(.13,.045,.18,mats.gold,.62,1.34,2.59);
   // Modems, routers and all visible desk cables have been removed for a clean setup.
+  // Sector transporter pod: a floor-mounted portal station directly in front of the computer workstation.
+  const transporterRig=new THREE.Group();transporterRig.position.set(0,0,-.65);scene.add(transporterRig);
+  const transporterDark=new THREE.MeshStandardMaterial({color:0x17232d,metalness:.88,roughness:.2});
+  const transporterGold=new THREE.MeshStandardMaterial({color:0xc5a46a,metalness:.92,roughness:.18});
+  const transporterGlow=new THREE.MeshStandardMaterial({color:0x55e9ff,emissive:0x087f9d,emissiveIntensity:1.6,metalness:.48,roughness:.2});
+  const transporterGlass=new THREE.MeshPhysicalMaterial({color:0x65dfff,metalness:.28,roughness:.08,transparent:true,opacity:.2,emissive:0x0b5368,emissiveIntensity:.45,side:THREE.DoubleSide});
+  const podBase=new THREE.Mesh(new THREE.CylinderGeometry(1.48,1.62,.24,48),transporterDark);podBase.position.y=.14;podBase.castShadow=true;transporterRig.add(podBase);
+  const podGoldRing=new THREE.Mesh(new THREE.TorusGeometry(1.43,.055,10,64),transporterGold);podGoldRing.rotation.x=Math.PI/2;podGoldRing.position.y=.29;transporterRig.add(podGoldRing);
+  for(let i=0;i<3;i++){const ring=new THREE.Mesh(new THREE.TorusGeometry(1.16-i*.23,.025,8,56),transporterGlow);ring.rotation.x=Math.PI/2;ring.position.y=.29+i*.012;transporterRig.add(ring)}
+  const podCenter=new THREE.Mesh(new THREE.CylinderGeometry(.62,.82,.12,40),transporterDark);podCenter.position.y=.34;transporterRig.add(podCenter);
+  const podCore=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.035,40),transporterGlow);podCore.position.y=.415;transporterRig.add(podCore);
+  const podCapsule=new THREE.Mesh(new THREE.CylinderGeometry(.62,.62,2.15,32,1,true),transporterGlass);podCapsule.position.y=1.53;transporterRig.add(podCapsule);
+  for(const side of [-1,1]){
+    const rail=new THREE.Mesh(new THREE.TorusGeometry(.88,.085,12,48,Math.PI),transporterGold);rail.position.set(0,1.58,0);rail.rotation.y=side===1?0:Math.PI;transporterRig.add(rail);
+    const support=new THREE.Mesh(new THREE.CylinderGeometry(.075,.11,2.25,12),transporterDark);support.position.set(side*.82,1.28,0);transporterRig.add(support);
+    const supportLight=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,1.72,10),transporterGlow);supportLight.position.set(side*.82,1.34,0);transporterRig.add(supportLight);
+  }
+  const podTop=new THREE.Mesh(new THREE.SphereGeometry(.24,20,12),transporterGlow);podTop.position.set(0,2.72,0);transporterRig.add(podTop);
+  const podSignCanvas=document.createElement('canvas');podSignCanvas.width=768;podSignCanvas.height=144;const podSignCtx=podSignCanvas.getContext('2d');podSignCtx.fillStyle='#07131e';podSignCtx.fillRect(0,0,768,144);podSignCtx.strokeStyle='#55e9ff';podSignCtx.lineWidth=8;podSignCtx.strokeRect(6,6,756,132);podSignCtx.fillStyle='#ffffff';podSignCtx.font='bold 50px Arial';podSignCtx.textAlign='center';podSignCtx.textBaseline='middle';podSignCtx.fillText('SECTOR TRANSPORT',384,74);
+  const podSign=new THREE.Mesh(new THREE.PlaneGeometry(2.5,.48),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(podSignCanvas),toneMapped:false,side:THREE.DoubleSide}));podSign.position.set(0,3.02,.08);transporterRig.add(podSign);
+  addRoomInteractable('SECTOR TRANSPORTER',0,-.65,'Travel between worlds and locations across the sectors.',2.6,'transporter');
 
   // Rotate the entire workstation assembly as one unit so the monitor faces point toward the doorway.
   const workstationParts=scene.children.splice(workstationStart);
@@ -953,6 +974,11 @@ function showStation(kind){
 
   desktop.classList.add('open');
   desktop.querySelector('#desktopTabs').style.display='none';
+  if(kind==='transporter'){
+    desktop.querySelector('#desktopTitle').textContent='BLUUNBI ROOM / SECTOR TRANSPORT';
+    desktopContent.innerHTML='<div class="desktopCard"><strong>WORLD & SECTOR SELECTOR</strong><p>Use this transporter to travel from your home base to the different worlds and locations that will make up the BLUUNBI universe.</p><div class="desktopRow"><span>HOME BASE</span><strong>CONNECTED</strong></div></div><div class="desktopCard"><strong>SECTOR 01 · FIRST WORLD</strong><p>Destination area is being designed. Its missions, landmarks and return point will be added when this world is built.</p><div class="desktopHint">COMING IN A FUTURE WORLD UPDATE</div></div><div class="desktopCard"><strong>MORE SECTORS</strong><p>Additional worlds and places will appear here as they are created.</p><div class="desktopHint">DESTINATIONS ARE NOT ACTIVE YET · NO TELEPORTING IS ENABLED</div></div>';
+    return;
+  }
   if(kind==='wardrobe'){
     desktop.querySelector('#desktopTitle').textContent='BLUUNBI ROOM / WARDROBE';
     const clothing=shopCatalog.filter(item=>item.category==='Gear'&&ownedItems.includes(item.name));
