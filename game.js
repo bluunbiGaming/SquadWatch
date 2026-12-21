@@ -232,6 +232,60 @@ function buildHouse(){
     workstationRig.add(part);
   });
   workstationRig.rotation.y=Math.PI;
+
+  // Secure lion habitat beside the computer workstation.
+  // A raised reinforced floor, steel cage bars, glass viewing panel and access door
+  // make this the animal's dedicated home-base enclosure.
+  const lionCage=new THREE.Group();lionCage.position.set(5.35,0,2.15);scene.add(lionCage);
+  const cageSteel=new THREE.MeshStandardMaterial({color:0x202a32,metalness:.86,roughness:.24});
+  const cageGold=new THREE.MeshStandardMaterial({color:0xc5a46a,metalness:.88,roughness:.2});
+  const cageFloor=new THREE.MeshStandardMaterial({color:0x303a40,metalness:.35,roughness:.48});
+  const cageGlass=new THREE.MeshPhysicalMaterial({color:0xbfeaf2,metalness:.08,roughness:.08,transparent:true,opacity:.18,transmission:.55,side:THREE.DoubleSide,depthWrite:false});
+  const cagePart=(w,h,d,mat,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;lionCage.add(m);return m};
+  cagePart(4.25,.22,3.55,cageFloor,0,.12,0);
+  cagePart(4.38,.12,3.68,cageGold,0,.025,0);
+  cagePart(4.1,.08,3.4,cageSteel,0,.27,0);
+  // Reinforced upper frame and vertical bars on all four sides.
+  for(const x of [-2.08,2.08])for(const z of [-1.72,1.72])cagePart(.16,2.85,.16,cageGold,x,1.68,z);
+  for(const z of [-1.72,1.72]){
+    cagePart(4.25,.13,.13,cageSteel,0,3.08,z);
+    for(let x=-1.9;x<=1.91;x+=.38)cagePart(.055,2.7,.055,cageSteel,x,1.67,z);
+  }
+  for(const x of [-2.08,2.08]){
+    cagePart(.13,.13,3.45,cageSteel,x,3.08,0);
+    for(let z=-1.5;z<=1.51;z+=.38)cagePart(.055,2.7,.055,cageSteel,x,1.67,z);
+  }
+  // Clear front viewing window and a visibly framed access gate.
+  cagePart(2.55,2.55,.035,cageGlass,-.72,1.68,1.69);
+  cagePart(1.22,2.7,.12,cageSteel,1.42,1.67,1.7);
+  for(const x of [.88,1.96])cagePart(.045,2.55,.06,cageGold,x,1.68,1.62);
+  cagePart(.42,.09,.08,cageGold,1.42,1.72,1.59);
+  // Small habitat nameplate on the front.
+  cagePart(1.85,.36,.09,cageSteel,0,3.32,1.82);
+  // Stylized resting lion inside the enclosure.
+  const lionFur=new THREE.MeshStandardMaterial({color:0xc78b3d,roughness:.86});
+  const lionMane=new THREE.MeshStandardMaterial({color:0x70401e,roughness:.94});
+  const lionCream=new THREE.MeshStandardMaterial({color:0xe6c28a,roughness:.9});
+  const lionDark=new THREE.MeshStandardMaterial({color:0x241a15,roughness:.9});
+  const lionPart=(radius,mat,x,y,z,sx=1,sy=1,sz=1)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(radius,18,14),mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;lionCage.add(m);return m};
+  lionPart(.62,lionFur,-.25,.98,-.12,1.45,.78,.82);
+  lionPart(.62,lionMane,.92,1.13,-.08,1.05,1.12,.95);
+  lionPart(.34,lionFur,1.12,1.2,.12,1,.92,.9);
+  lionPart(.16,lionCream,1.38,1.04,.35,1.1,.65,.7);
+  for(const x of [.94,1.28])lionPart(.12,lionFur,x,1.64,-.02,.8,1.1,.65);
+  for(const x of [1.2,1.48])lionPart(.045,lionDark,x,1.25,.42,.8,.8,.8);
+  for(const x of [-.85,-.45,.35,.68])lionPart(.19,lionFur,x,.55,.05,.75,1.45,.8);
+  const lionTail=new THREE.Mesh(new THREE.CatmullRomCurve3([new THREE.Vector3(-1.05,1.05,-.2),new THREE.Vector3(-1.5,.85,-.35),new THREE.Vector3(-1.65,.48,-.25)]).getPoints(16),new THREE.MeshStandardMaterial({color:0xc78b3d,roughness:.86}));
+  lionTail.geometry=new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(-1.05,1.05,-.2),new THREE.Vector3(-1.5,.85,-.35),new THREE.Vector3(-1.65,.48,-.25)]),16,.055,8,false);lionCage.add(lionTail);
+  lionPart(.12,lionDark,-1.65,.46,-.25,1.2,1,.8);
+  // Blue-white habitat lighting and clear label.
+  const habitatLight=new THREE.PointLight(0x9deaff,1.15,7);habitatLight.position.set(0,2.65,0);lionCage.add(habitatLight);
+  const habitatLabel=document.createElement('canvas');habitatLabel.width=512;habitatLabel.height=128;
+  const hctx=habitatLabel.getContext('2d');hctx.fillStyle='#101c25';hctx.fillRect(0,0,512,128);
+  hctx.fillStyle='#e7f7ff';hctx.font='bold 48px Arial';hctx.textAlign='center';hctx.fillText('LION HABITAT',256,82);
+  const habitatTexture=new THREE.CanvasTexture(habitatLabel);habitatTexture.colorSpace=THREE.SRGBColorSpace;
+  const habitatSign=cagePart(1.7,.34,.025,new THREE.MeshBasicMaterial({map:habitatTexture,toneMapped:false}),0,3.32,1.875);
+
   // Padded gaming chair is a single pivoting rig. It turns with the seated player
   // so the seat, backrest, armrests and base stay aligned under the character.
   const chairRig=new THREE.Group();chairRig.position.set(0,0,4.45);scene.add(chairRig);registerRestFurniture('Computer Chair','chair',chairRig.position);
