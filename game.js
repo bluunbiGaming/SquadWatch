@@ -91,6 +91,7 @@ function makePerson(){
 const player=makePerson(0x293a42);player.position.set(0,.12,4.45);player.rotation.y=0;
 let yaw=0,moveX=0,moveY=0,started=false,outside=false,attackHeld=false,coins=0,ram=0,kills=0,health=100,energy=100,ammo=30,maxAmmo=30,reloadUntil=0,lastShot=0,fireTime=0,gameTime=0;
 let homeLevel=1,relationshipPoints=0,relationshipLevel=0,partnerType='',partnerFigure=null;
+let scrap=0,bikeBuild={frame:false,engine:false,wheels:false},dirtbikeRig=null,bikeVisualParts={};
 const maxEnergy=100;
 const enemies=[],projectiles=[];const monitorScreens=[];let moveSpeedMultiplier=1,cameraSensitivity=1,audioVolume=.65,audioContext=null;let doorTarget=new THREE.Vector3(0,0,-7.5);
 const roomInteractables=[];
@@ -105,19 +106,25 @@ function buildHouse(){
   // Floating cloud foundation beneath the entire home, visible from the sky terrace.
   const foundationCloud=new THREE.MeshStandardMaterial({color:0xeaf6fc,roughness:1});
   const foundationShade=new THREE.MeshStandardMaterial({color:0xb8d8e9,roughness:1});
-  box(15,1.6,19,foundationShade,0,-1.35,0);
-  for(let i=0;i<30;i++){const a=i*2.399,rad=7.8+(i%4)*.75;const puff=sphere(1,i%4===0?foundationShade:foundationCloud,Math.cos(a)*rad,-2.05-(i%3)*.35,Math.sin(a)*rad);puff.scale.set(1.8+(i%3)*.35,.78+(i%2)*.18,1.7+(i%4)*.2)}
+  box(23,1.6,27,foundationShade,0,-1.35,0);
+  for(let i=0;i<30;i++){const a=i*2.399,rad=10.8+(i%4)*.85;const puff=sphere(1,i%4===0?foundationShade:foundationCloud,Math.cos(a)*rad,-2.05-(i%3)*.35,Math.sin(a)*rad);puff.scale.set(1.8+(i%3)*.35,.78+(i%2)*.18,1.7+(i%4)*.2)}
   // stone chamber and flagstone floor
-  box(13,.5,17,mats.floor,0,-.28,0);box(13,7,.5,mats.stone,0,3.25,-8.5);box(.5,7,17,mats.stone,-6.5,3.25,0);box(.5,7,17,mats.stone,6.5,3.25,0);
+  box(21,.5,25,mats.floor,0,-.28,0);box(21,7,.5,mats.stone,0,3.25,-12.5);box(.5,7,25,mats.stone,-10.5,3.25,0);box(.5,7,25,mats.stone,10.5,3.25,0);
   // back wall and heavy rafters
-  box(13,7,.5,mats.darkStone,0,3.25,8.5);box(13,.45,17,mats.wood,0,6.6,0);
-  for(let i=-3;i<=3;i++){const beam=box(.32,.38,17,mats.wood,i*1.8,6.25,0);beam.rotation.z=i*.025}
+  box(21,7,.5,mats.darkStone,0,3.25,12.5);box(21,.45,25,mats.wood,0,6.6,0);
+  for(let i=-5;i<=5;i++){const beam=box(.32,.38,25,mats.wood,i*1.8,6.25,0);beam.rotation.z=i*.025}
   // front wall split around the arched entrance
-  box(3.8,7,.5,mats.stone,-4.6,3.25,-8.5);box(3.8,7,.5,mats.stone,4.6,3.25,-8.5);box(5,2,.5,mats.stone,0,6,-8.5);
-  // doorway frame
-  box(.28,4.8,.65,mats.wood,-2.6,2.4,-8.15);box(.28,4.8,.65,mats.wood,2.6,2.4,-8.15);box(5.3,.3,.7,mats.wood,0,4.85,-8.15);
-  // cold moonlit world beyond the open door
-  const sky=new THREE.Mesh(new THREE.PlaneGeometry(5,4.8),new THREE.MeshBasicMaterial({color:0x9bd5f3}));sky.position.set(0,2.45,-90);scene.add(sky);
+  box(5.8,7,.5,mats.stone,-7.6,3.25,-12.5);box(5.8,7,.5,mats.stone,7.6,3.25,-12.5);box(9,2,.5,mats.stone,0,6,-12.5);
+  // One grand, open double-door portal is the obvious route into the outside world.
+  box(.34,5.2,.75,mats.gold,-4.5,2.6,-12.12);box(.34,5.2,.75,mats.gold,4.5,2.6,-12.12);box(9.25,.34,.8,mats.gold,0,5.22,-12.12);
+  const doorMat=new THREE.MeshStandardMaterial({color:0x202b34,metalness:.72,roughness:.3});
+  const leftDoor=box(4.15,4.7,.24,doorMat,-2.48,2.35,-12.0);leftDoor.rotation.y=-.34;
+  const rightDoor=box(4.15,4.7,.24,doorMat,2.48,2.35,-12.0);rightDoor.rotation.y=.34;
+  for(const x of [-2.48,2.48]){const handle=sphere(.09,mats.gold,x,2.2,-11.82);handle.scale.set(.7,1.8,.7)}
+  const doorCanvas=document.createElement('canvas');doorCanvas.width=1024;doorCanvas.height=256;const doorCtx=doorCanvas.getContext('2d');
+  doorCtx.fillStyle='#08131d';doorCtx.fillRect(0,0,1024,256);doorCtx.strokeStyle='#c9a96e';doorCtx.lineWidth=12;doorCtx.strokeRect(10,10,1004,236);doorCtx.fillStyle='#f0dfbb';doorCtx.font='bold 92px Arial';doorCtx.textAlign='center';doorCtx.fillText('EXPLORE WORLD',512,158);
+  const doorSign=new THREE.Mesh(new THREE.PlaneGeometry(6.2,1.55),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(doorCanvas)}));doorSign.position.set(0,4.3,-11.78);scene.add(doorSign);
+  const sky=new THREE.Mesh(new THREE.PlaneGeometry(8.6,5),new THREE.MeshBasicMaterial({color:0x9bd5f3}));sky.position.set(0,2.45,-90);scene.add(sky);
   const distantCloudMat=new THREE.MeshStandardMaterial({color:0xf4fbff,roughness:1});
   for(let i=0;i<9;i++){const cloud=sphere(1.2,distantCloudMat,-16+i*4,1+Math.sin(i)*1.5,-32-(i%3)*7);cloud.scale.set(2.8,.65,1.25)}
   // Keep the room intentionally minimal: the workstation and bedroom bed are the only furniture.
@@ -307,8 +314,37 @@ function buildHouse(){
     const label=new THREE.Mesh(new THREE.PlaneGeometry(.95,.24),new THREE.MeshBasicMaterial({map:labelTex}));label.position.set(0,1.12,.405);label.scale.set(1.55,1.55,1);rig.add(label);
     addRoomInteractable(def.name,def.x,def.z,def.message,2.05,def.kind);
   }
+  // Dirtbike repair bay: a neglected bike frame, loose parts and a battered workbench.
+  const bikeMetal=new THREE.MeshStandardMaterial({color:0x343b40,metalness:.72,roughness:.48});
+  const bikeRust=new THREE.MeshStandardMaterial({color:0x70442f,metalness:.28,roughness:.86});
+  const bikeRubber=new THREE.MeshStandardMaterial({color:0x17191b,roughness:1});
+  const bikePaint=new THREE.MeshStandardMaterial({color:0x9a3026,metalness:.35,roughness:.62});
+  const bikeGlow=new THREE.MeshStandardMaterial({color:0xe7b75f,emissive:0x8b4d16,emissiveIntensity:.4});
+  dirtbikeRig=new THREE.Group();dirtbikeRig.position.set(-6.8,0,5.2);scene.add(dirtbikeRig);
+  const bikeAdd=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;dirtbikeRig.add(m);return m};
+  // Two small wheels and a skeletal frame make the project recognisably a dirtbike.
+  bikeVisualParts.frontWheel=bikeAdd(new THREE.TorusGeometry(.48,.095,10,24),bikeRubber,-.95,.58,0);bikeVisualParts.frontWheel.rotation.y=Math.PI/2;
+  bikeVisualParts.rearWheel=bikeAdd(new THREE.TorusGeometry(.48,.095,10,24),bikeRubber,.95,.58,0);bikeVisualParts.rearWheel.rotation.y=Math.PI/2;
+  bikeAdd(new THREE.CylinderGeometry(.055,.055,.18,12),bikeMetal,-.95,.58,0).rotation.z=Math.PI/2;
+  bikeAdd(new THREE.CylinderGeometry(.055,.055,.18,12),bikeMetal,.95,.58,0).rotation.z=Math.PI/2;
+  bikeVisualParts.frame=bikeAdd(new THREE.BoxGeometry(1.65,.13,.14),bikeRust,0,.95,0);bikeVisualParts.frame.rotation.z=-.13;
+  bikeAdd(new THREE.BoxGeometry(.75,.12,.13),bikePaint,-.34,1.16,0).rotation.z=.32;
+  bikeVisualParts.engine=bikeAdd(new THREE.BoxGeometry(.58,.52,.42),bikeMetal,.12,.72,0);
+  bikeAdd(new THREE.BoxGeometry(.7,.14,.35),bikeRubber,.38,1.32,0);
+  bikeVisualParts.fork=bikeAdd(new THREE.CylinderGeometry(.055,.07,.9,10),bikeMetal,-.85,1.02,0);bikeVisualParts.fork.rotation.z=-.2;
+  bikeAdd(new THREE.CylinderGeometry(.045,.045,.8,10),bikeMetal,-.9,1.55,0).rotation.z=Math.PI/2;
+  bikeAdd(new THREE.BoxGeometry(.48,.1,.12),bikePaint,.93,1.03,0);
+  // Loose chain, toolbox and parts scattered around the repair area.
+  for(let i=0;i<4;i++){const loose=bikeAdd(new THREE.BoxGeometry(.25,.09,.16),i%2?bikeMetal:bikeRust,-1.5+(i%2)*.45,.12,1.0+Math.floor(i/2)*.32);loose.rotation.y=i*.45}
+  const workbench=box(2.5,.22,.9,mats.wood,-6.8,.92,7.2);box(2.35,.12,.78,bikeMetal,-6.8,1.09,7.2);
+  for(const x of [-7.8,-5.8])box(.14,.9,.14,mats.iron,x,.45,7.2);
+  for(let i=0;i<3;i++)box(.18,.12,.16,bikeRust,-7.45+i*.55,1.25,7.12);
+  const bikeLabelCanvas=document.createElement('canvas');bikeLabelCanvas.width=512;bikeLabelCanvas.height=128;const bikeLabelCtx=bikeLabelCanvas.getContext('2d');bikeLabelCtx.fillStyle='#10171d';bikeLabelCtx.fillRect(0,0,512,128);bikeLabelCtx.fillStyle='#e6b86c';bikeLabelCtx.font='bold 42px Arial';bikeLabelCtx.textAlign='center';bikeLabelCtx.fillText('DIRTBIKE WORKSHOP',256,80);
+  const bikeLabel=new THREE.Mesh(new THREE.PlaneGeometry(2.8,.7),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(bikeLabelCanvas)}));bikeLabel.position.set(-6.8,2.1,7.68);scene.add(bikeLabel);
+  addRoomInteractable('DIRTBIKE WORKSHOP',-6.8,6.6,'Repair and build your dirtbike here.',2.5,'bike');
+  bikeVisualParts.complete=[];
   // room pillars
-  for(const xx of [-6.8,6.8])for(const zz of [-7,7]){box(.6,6.1,.6,mats.darkStone,xx,3,zz);box(.9,.25,.9,mats.wood,xx,6.1,zz)}
+  for(const xx of [-10,10])for(const zz of [-11.8,11.8]){box(.6,6.1,.6,mats.darkStone,xx,3,zz);box(.9,.25,.9,mats.wood,xx,6.1,zz)}
   homeBaseObjects=scene.children.slice(homeStart);
 }
 function buildSkyBalcony(){
@@ -468,7 +504,7 @@ function movePerson(obj,dt){
 }
 function enterOutside(){enterSkyDeck()}
 function updateEnemies(dt){if(!missionActive)return;if(gameTime>4&&enemies.length<8&&Math.random()<dt*.35)spawnEnemy(kills%5===4);for(let i=enemies.length-1;i>=0;i--){const e=enemies[i],to=player.position.clone().sub(e.position);to.y=0;const dist=to.length();if(dist>1.45)e.position.addScaledVector(to.normalize(),e.userData.speed*dt);else{health-=dt*5;updateHud();if(health<=0){health=100;kills=Math.max(0,kills-1);e.position.z-=5;toastMsg('YOU RECOVERED')}}e.lookAt(player.position.x,0,player.position.z);if(e.position.z>player.position.z+13){scene.remove(e);enemies.splice(i,1)}}}
-function updateShots(dt){for(let i=projectiles.length-1;i>=0;i--){const p=projectiles[i];p.mesh.position.addScaledVector(p.velocity,dt);p.life-=dt;let hit=false;for(let j=enemies.length-1;j>=0;j--){const e=enemies[j];if(p.mesh.position.distanceTo(e.position.clone().add(new THREE.Vector3(0,1,0)))<.85){e.userData.hp--;hit=true;if(e.userData.hp<=0){scene.remove(e);enemies.splice(j,1);kills++;coins+=10;ram+=5;updateHud()}break}}if(hit||p.life<=0){scene.remove(p.mesh);projectiles.splice(i,1)}}}
+function updateShots(dt){for(let i=projectiles.length-1;i>=0;i--){const p=projectiles[i];p.mesh.position.addScaledVector(p.velocity,dt);p.life-=dt;let hit=false;for(let j=enemies.length-1;j>=0;j--){const e=enemies[j];if(p.mesh.position.distanceTo(e.position.clone().add(new THREE.Vector3(0,1,0)))<.85){e.userData.hp--;hit=true;if(e.userData.hp<=0){scene.remove(e);enemies.splice(j,1);kills++;coins+=10;ram+=5;scrap+=e.userData.big?3:1;updateHud();toastMsg('+'+(e.userData.big?3:1)+' SCRAP · +5 RAM · +$10')}break}}if(hit||p.life<=0){scene.remove(p.mesh);projectiles.splice(i,1)}}}
 
 /* Interactive desktop interface for the three in-world monitors. */
 const desktop=document.createElement('div');
@@ -577,7 +613,11 @@ const qt=desktopContent.querySelector('#qualityTime');if(qt)qt.addEventListener(
 function showStation(kind){
   desktop.classList.add('open');
   desktop.querySelector('#desktopTabs').style.display='none';
-  if(kind==='craft'){
+  if(kind==='bike'){
+    const stages=[{key:'frame',name:'REPAIR FRAME',ram:60,money:80,scrap:8,desc:'Straighten the bent frame and replace damaged brackets.'},{key:'engine',name:'REBUILD ENGINE',ram:100,money:140,scrap:12,desc:'Fit a rebuilt engine and reconnect the fuel and drive systems.'},{key:'wheels',name:'FIT WHEELS & TIRES',ram:80,money:100,scrap:10,desc:'Replace the missing wheel parts and fit off-road tires.'}];
+    desktop.querySelector('#desktopTitle').textContent='BLUUNBI ROOM / DIRTBIKE WORKSHOP';
+    const complete=stages.every(x=>bikeBuild[x.key]);
+    desktopContent.innerHTML='<div class="desktopCard"><strong>YOUR FIRST DIRTBIKE</strong><p>The bike is broken down. Bring back SCRAP, RAM and MONEY from the open world to rebuild it piece by piece.</p><div class="desktopRow"><span>RAM</span><strong>'+ram+'</strong></div><div class="desktopRow"><span>MONEY</span><strong>
     desktop.querySelector('#desktopTitle').textContent='BLUUNBI ROOM / FABRICATOR';
     desktopContent.innerHTML='<div class="desktopCard"><strong>FIELD SUPPLY FABRICATION</strong><p>Build supplies here before heading outside.</p><div class="desktopRow"><span>Field kit</span><strong>60 MONEY</strong></div><p class="desktopHint">A supply item for your loadout.</p><button class="desktopAction" id="craftFieldKit">CRAFT FIELD KIT · 60 MONEY</button></div><div class="desktopCard"><strong>CRAFTED ITEMS</strong><p>'+(craftedItems.length?craftedItems.join(' · '):'Nothing crafted yet.')+'</p></div>';
     desktopContent.querySelector('#craftFieldKit').addEventListener('click',()=>{if(coins<60){toastMsg('NOT ENOUGH MONEY');playUiTone(180);return}coins-=60;craftedItems.push('Field Kit');updateHud();playUiTone(760);showStation('craft');toastMsg('FIELD KIT CRAFTED')});
@@ -585,7 +625,7 @@ function showStation(kind){
   }
   const info=stationInfo[kind],level=stationLevels[info.levelKey],cost=info.cost+level*25;
   desktop.querySelector('#desktopTitle').textContent='BLUUNBI ROOM / '+info.title;
-  desktopContent.innerHTML='<div class="desktopCard"><strong>'+info.title+'</strong><p>'+info.subtitle+'</p><div class="desktopRow"><span>'+info.label+'</span><strong>LEVEL '+level+'</strong></div><div class="desktopHint">'+info.detail+'</div></div><div class="desktopCard"><div class="desktopRow"><span>Upgrade cost</span><strong>'+cost+' MONEY</strong></div><button class="desktopAction" id="stationUpgrade">UPGRADE · '+cost+' MONEY</button></div><div class="desktopHint">Earn coins outside by defeating enemies. Upgrade levels last for this game session.</div>';
+  desktopContent.innerHTML='<div class="desktopCard"><strong>'+info.title+'</strong><p>'+info.subtitle+'</p><div class="desktopRow"><span>'+info.label+'</span><strong>LEVEL '+level+'</strong></div><div class="desktopHint">'+info.detail+'</div></div><div class="desktopCard"><div class="desktopRow"><span>Upgrade cost</span><strong>'+cost+' MONEY</strong></div><button class="desktopAction" id="stationUpgrade">UPGRADE · '+cost+' MONEY</button></div><div class="desktopHint">Earn MONEY, RAM and SCRAP outside by defeating enemies. These upgrade levels last for this game session.</div>';
   desktopContent.querySelector('#stationUpgrade').addEventListener('click',()=>{if(coins<cost){toastMsg('NOT ENOUGH MONEY');playUiTone(180);return}coins-=cost;stationLevels[info.levelKey]++;updateHud();playUiTone(760);showStation(kind);toastMsg(info.title+' UPGRADED')});
 }
 desktop.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{playUiTone();showDesktop(Number(b.dataset.tab))}));
@@ -595,9 +635,9 @@ let previous=performance.now();
 function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-previous)/1000,.04);previous=now;if(reloadUntil&&now>=reloadUntil){ammo=maxAmmo;reloadUntil=0;toastMsg('AMMO RELOADED');updateHud()}if(started){gameTime+=dt;if(jumpingToMission){const t=Math.min(1,(now-jumpStartedAt)/1550);player.position.x=jumpOrigin.x;player.position.z=jumpOrigin.z-5.2*t;player.position.y=Math.sin(Math.PI*t)*5.8;if(t>=1)launchMissionWorld()}else movePerson(player,dt);updateEnemies(dt);updateShots(dt);if(!outside)updateRoomActionPrompt();else if(skyBaseMode)updateSkyActionPrompt();if(missionActive&&attackHeld&&now-lastShot>650){shoot();lastShot=now}if(Math.floor(now/250)!==Math.floor((now-dt*1000)/250))updateHud();fireTime+=dt;fireLight.intensity=3.5+Math.sin(now*.012)*.45}
   const camOffset=new THREE.Vector3(Math.sin(yaw)*5,3.2,Math.cos(yaw)*5.5);const desired=player.position.clone().add(camOffset);
   // Keep the indoor follow camera inside the room instead of letting it pass through walls.
-  if(!outside){desired.x=THREE.MathUtils.clamp(desired.x,-5.85,5.85);desired.z=THREE.MathUtils.clamp(desired.z,-7.85,7.85);}else if(skyBaseMode){desired.x=THREE.MathUtils.clamp(desired.x,-11,11);desired.z=THREE.MathUtils.clamp(desired.z,-29,-6);}
+  if(!outside){desired.x=THREE.MathUtils.clamp(desired.x,-9.85,9.85);desired.z=THREE.MathUtils.clamp(desired.z,-11.85,11.85);}else if(skyBaseMode){desired.x=THREE.MathUtils.clamp(desired.x,-11,11);desired.z=THREE.MathUtils.clamp(desired.z,-29,-6);}
   camera.position.lerp(desired,.14);
-  if(!outside){camera.position.x=THREE.MathUtils.clamp(camera.position.x,-5.85,5.85);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-7.85,7.85);}else if(skyBaseMode){camera.position.x=THREE.MathUtils.clamp(camera.position.x,-11,11);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-29,-6);}
+  if(!outside){camera.position.x=THREE.MathUtils.clamp(camera.position.x,-9.85,9.85);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-11.85,11.85);}else if(skyBaseMode){camera.position.x=THREE.MathUtils.clamp(camera.position.x,-11,11);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-29,-6);}
   const look=player.position.clone().add(new THREE.Vector3(-Math.sin(yaw)*2,1.35,-Math.cos(yaw)*2));camera.lookAt(look);renderer.render(scene,camera)}
 buildHouse();gameRoot.classList.add('prestart');controls.classList.remove('hidden');objective.textContent='';camera.position.set(0,3.0,8.2);camera.lookAt(0,1.2,1.2);
 function nearestRestSpot(){if(outside)return null;let nearest=null,best=Infinity;for(const item of restFurniture){const d=player.position.distanceTo(item.position);if(d<item.radius&&d<best){best=d;nearest=item}}return nearest;}
@@ -609,7 +649,7 @@ function nearestRoomInteractable(){
 }
 function updateRoomActionPrompt(){
   const rest=nearestRestSpot();const item=nearestRoomInteractable();
-  const nearDoor=player.position.distanceTo(new THREE.Vector3(0,0,-7.35))<2.15;
+  const nearDoor=player.position.distanceTo(new THREE.Vector3(0,0,-11.35))<2.6;
   actionBtn.textContent=rest?(rest.kind==='bed'?'LAY DOWN':'SIT DOWN'):(item?'USE '+item.name:(nearDoor?'LEAVE HOUSE':'GO TO DOOR'));
 }
 getUpBtn.addEventListener('click',()=>{if(!started||outside||(!seated&&!layingDown))return;seated=false;layingDown=false;restingFurniture=null;if(partnerFigure){scene.remove(partnerFigure);partnerFigure=null}getUpBtn.style.display='none';actionBtn.style.display='inline-block';updateRoomActionPrompt();objective.textContent='You are standing in your room. Walk to the doorway to explore outside.';toastMsg('YOU GOT UP')});
@@ -618,7 +658,189 @@ actionBtn.addEventListener('click',()=>{if(!started){startGame();return;}if(!out
   if(rest){restingFurniture=rest;seated=rest.kind==='chair';layingDown=rest.kind==='bed';if(seated)setSeatedPose();else setLyingPose();player.position.set(rest.position.x,rest.kind==='bed'?.43:.12,rest.position.z);player.rotation.y=rest.rotation;if(rest.kind==='bed'&&partnerType&&relationshipPoints>=100)spawnPartnerOnBed();getUpBtn.textContent=rest.kind==='bed'?'GET UP':'STAND UP';getUpBtn.style.display='inline-block';actionBtn.style.display='none';objective.textContent=rest.kind==='bed'?(partnerType&&relationshipPoints>=100?'You are relaxing together. Press GET UP when ready.':'You are resting on the bed. Press GET UP when ready.'):'You are sitting down. Press STAND UP when you are ready.';toastMsg(rest.kind==='bed'?(partnerType&&relationshipPoints>=100?'RELAXING TOGETHER':'YOU LIE DOWN'):'YOU SAT DOWN');return}
   const item=nearestRoomInteractable();
   if(item){if(item.station){showStation(item.station);playUiTone(680)}else toastMsg(item.message);return}
-  if(player.position.distanceTo(new THREE.Vector3(0,0,-8.35))<2.15){enterOutside();return}
+  if(player.position.distanceTo(new THREE.Vector3(0,0,-11.65))<2.6){enterOutside();return}
+  toastMsg('Walk up to the object to use it, or head to the doorway to leave.');
+}else if(skyBaseMode){if(player.position.z<-26.2)startMissionJump();else toastMsg('WALK TO THE GLOWING EDGE BEFORE JUMPING')}else{toastMsg('FOLLOW THE ROAD INTO THE RUINS')}});attackBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();attackHeld=true;if(attackBtn.setPointerCapture)attackBtn.setPointerCapture(e.pointerId)});['pointerup','pointercancel','pointerleave','lostpointercapture'].forEach(ev=>attackBtn.addEventListener(ev,e=>{e.preventDefault();e.stopPropagation();attackHeld=false}));attackBtn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation()});
+let stickPointer=null;function setStick(e){const r=stickArea.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=39,len=Math.hypot(dx,dy)||1;if(len>max){dx=dx/len*max;dy=dy/len*max}stick.style.transform='translate('+dx+'px,'+dy+'px)';moveX=dx/max;moveY=dy/max}
+stickArea.addEventListener('pointerdown',e=>{stickPointer=e.pointerId;stickArea.setPointerCapture(e.pointerId);setStick(e)});stickArea.addEventListener('pointermove',e=>{if(e.pointerId===stickPointer)setStick(e)});function resetStick(){stickPointer=null;moveX=0;moveY=0;stick.style.transform='translate(0,0)'}stickArea.addEventListener('pointerup',resetStick);stickArea.addEventListener('pointercancel',resetStick);
+// Tap one of the three visible monitor displays while seated to open its desktop app.
+const monitorRaycaster=new THREE.Raycaster(),monitorPointer=new THREE.Vector2();
+let monitorDown=null;
+renderer.domElement.addEventListener('pointerdown',e=>{if(seated&&!outside&&e.target===renderer.domElement)monitorDown={x:e.clientX,y:e.clientY}});
+renderer.domElement.addEventListener('pointerup',e=>{
+  if(!monitorDown)return;const dx=e.clientX-monitorDown.x,dy=e.clientY-monitorDown.y;monitorDown=null;
+  if(Math.hypot(dx,dy)>9||!seated||outside||desktop.classList.contains('open'))return;
+  const rect=renderer.domElement.getBoundingClientRect();monitorPointer.x=((e.clientX-rect.left)/rect.width)*2-1;monitorPointer.y=-((e.clientY-rect.top)/rect.height)*2+1;
+  monitorRaycaster.setFromCamera(monitorPointer,camera);const hit=monitorRaycaster.intersectObjects(monitorScreens,false)[0];
+  if(hit){playUiTone();showDesktop(hit.object.userData.monitorIndex)}
+});
+// Camera dragging is tracked independently from the attack and movement controls.
+let cameraPointer=null,lastTouch=null;
+renderer.domElement.addEventListener('pointerdown',e=>{
+  if(e.target!==renderer.domElement||e.clientX<=innerWidth*.35)return;
+  cameraPointer=e.pointerId;
+  lastTouch={x:e.clientX,y:e.clientY};
+  try{renderer.domElement.setPointerCapture(e.pointerId)}catch(_){}
+  e.preventDefault();
+});
+renderer.domElement.addEventListener('pointermove',e=>{
+  if(cameraPointer!==e.pointerId||!lastTouch)return;
+  const dx=e.clientX-lastTouch.x;
+  yaw=THREE.MathUtils.euclideanModulo(yaw-dx*.004*cameraSensitivity+Math.PI,Math.PI*2)-Math.PI;
+  lastTouch={x:e.clientX,y:e.clientY};
+  e.preventDefault();
+});
+function endCameraDrag(e){
+  if(cameraPointer!==null&&(e.pointerId===undefined||e.pointerId===cameraPointer)){
+    cameraPointer=null;
+    lastTouch=null;
+  }
+}
+renderer.domElement.addEventListener('pointerup',endCameraDrag);
+renderer.domElement.addEventListener('pointercancel',endCameraDrag);
+renderer.domElement.addEventListener('lostpointercapture',endCameraDrag);
+window.addEventListener('blur',()=>{
+  endCameraDrag({});
+  attackHeld=false;
+  resetStick();
+});
+window.addEventListener('keydown',e=>{if(e.key==='w'||e.key==='ArrowUp')moveY=-1;if(e.key==='s'||e.key==='ArrowDown')moveY=1;if(e.key==='a'||e.key==='ArrowLeft')moveX=-1;if(e.key==='d'||e.key==='ArrowRight')moveX=1;if(e.key===' ')attackHeld=true});window.addEventListener('keyup',e=>{if(['w','s','ArrowUp','ArrowDown'].includes(e.key))moveY=0;if(['a','d','ArrowLeft','ArrowRight'].includes(e.key))moveX=0;if(e.key===' ')attackHeld=false});
+window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+updateHud();requestAnimationFrame(animate);+coins+'</strong></div><div class="desktopRow"><span>SCRAP</span><strong>'+scrap+'</strong></div><div class="desktopHint">Each repair stays completed when you return to this workshop.</div></div>'+stages.map(x=>'<div class="desktopCard"><div class="desktopRow"><strong>'+x.name+'</strong><strong>'+(bikeBuild[x.key]?'REPAIRED':'NEEDS PARTS')+'</strong></div><p>'+x.desc+'</p><div class="desktopHint">'+x.ram+' RAM · 
+    desktop.querySelector('#desktopTitle').textContent='BLUUNBI ROOM / FABRICATOR';
+    desktopContent.innerHTML='<div class="desktopCard"><strong>FIELD SUPPLY FABRICATION</strong><p>Build supplies here before heading outside.</p><div class="desktopRow"><span>Field kit</span><strong>60 MONEY</strong></div><p class="desktopHint">A supply item for your loadout.</p><button class="desktopAction" id="craftFieldKit">CRAFT FIELD KIT · 60 MONEY</button></div><div class="desktopCard"><strong>CRAFTED ITEMS</strong><p>'+(craftedItems.length?craftedItems.join(' · '):'Nothing crafted yet.')+'</p></div>';
+    desktopContent.querySelector('#craftFieldKit').addEventListener('click',()=>{if(coins<60){toastMsg('NOT ENOUGH MONEY');playUiTone(180);return}coins-=60;craftedItems.push('Field Kit');updateHud();playUiTone(760);showStation('craft');toastMsg('FIELD KIT CRAFTED')});
+    return;
+  }
+  const info=stationInfo[kind],level=stationLevels[info.levelKey],cost=info.cost+level*25;
+  desktop.querySelector('#desktopTitle').textContent='BLUUNBI ROOM / '+info.title;
+  desktopContent.innerHTML='<div class="desktopCard"><strong>'+info.title+'</strong><p>'+info.subtitle+'</p><div class="desktopRow"><span>'+info.label+'</span><strong>LEVEL '+level+'</strong></div><div class="desktopHint">'+info.detail+'</div></div><div class="desktopCard"><div class="desktopRow"><span>Upgrade cost</span><strong>'+cost+' MONEY</strong></div><button class="desktopAction" id="stationUpgrade">UPGRADE · '+cost+' MONEY</button></div><div class="desktopHint">Earn MONEY, RAM and SCRAP outside by defeating enemies. These upgrade levels last for this game session.</div>';
+  desktopContent.querySelector('#stationUpgrade').addEventListener('click',()=>{if(coins<cost){toastMsg('NOT ENOUGH MONEY');playUiTone(180);return}coins-=cost;stationLevels[info.levelKey]++;updateHud();playUiTone(760);showStation(kind);toastMsg(info.title+' UPGRADED')});
+}
+desktop.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{playUiTone();showDesktop(Number(b.dataset.tab))}));
+desktop.querySelector('#desktopClose').addEventListener('click',()=>{desktop.classList.remove('open');desktop.querySelector('#desktopTabs').style.display='flex';playUiTone(420)});
+
+let previous=performance.now();
+function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-previous)/1000,.04);previous=now;if(reloadUntil&&now>=reloadUntil){ammo=maxAmmo;reloadUntil=0;toastMsg('AMMO RELOADED');updateHud()}if(started){gameTime+=dt;if(jumpingToMission){const t=Math.min(1,(now-jumpStartedAt)/1550);player.position.x=jumpOrigin.x;player.position.z=jumpOrigin.z-5.2*t;player.position.y=Math.sin(Math.PI*t)*5.8;if(t>=1)launchMissionWorld()}else movePerson(player,dt);updateEnemies(dt);updateShots(dt);if(!outside)updateRoomActionPrompt();else if(skyBaseMode)updateSkyActionPrompt();if(missionActive&&attackHeld&&now-lastShot>650){shoot();lastShot=now}if(Math.floor(now/250)!==Math.floor((now-dt*1000)/250))updateHud();fireTime+=dt;fireLight.intensity=3.5+Math.sin(now*.012)*.45}
+  const camOffset=new THREE.Vector3(Math.sin(yaw)*5,3.2,Math.cos(yaw)*5.5);const desired=player.position.clone().add(camOffset);
+  // Keep the indoor follow camera inside the room instead of letting it pass through walls.
+  if(!outside){desired.x=THREE.MathUtils.clamp(desired.x,-9.85,9.85);desired.z=THREE.MathUtils.clamp(desired.z,-11.85,11.85);}else if(skyBaseMode){desired.x=THREE.MathUtils.clamp(desired.x,-11,11);desired.z=THREE.MathUtils.clamp(desired.z,-29,-6);}
+  camera.position.lerp(desired,.14);
+  if(!outside){camera.position.x=THREE.MathUtils.clamp(camera.position.x,-9.85,9.85);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-11.85,11.85);}else if(skyBaseMode){camera.position.x=THREE.MathUtils.clamp(camera.position.x,-11,11);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-29,-6);}
+  const look=player.position.clone().add(new THREE.Vector3(-Math.sin(yaw)*2,1.35,-Math.cos(yaw)*2));camera.lookAt(look);renderer.render(scene,camera)}
+buildHouse();gameRoot.classList.add('prestart');controls.classList.remove('hidden');objective.textContent='';camera.position.set(0,3.0,8.2);camera.lookAt(0,1.2,1.2);
+function nearestRestSpot(){if(outside)return null;let nearest=null,best=Infinity;for(const item of restFurniture){const d=player.position.distanceTo(item.position);if(d<item.radius&&d<best){best=d;nearest=item}}return nearest;}
+function nearestRoomInteractable(){
+  if(outside)return null;
+  let nearest=null,best=Infinity;
+  for(const item of roomInteractables){const d=player.position.distanceTo(item.position);if(d<item.radius&&d<best){best=d;nearest=item}}
+  return nearest;
+}
+function updateRoomActionPrompt(){
+  const rest=nearestRestSpot();const item=nearestRoomInteractable();
+  const nearDoor=player.position.distanceTo(new THREE.Vector3(0,0,-11.35))<2.6;
+  actionBtn.textContent=rest?(rest.kind==='bed'?'LAY DOWN':'SIT DOWN'):(item?'USE '+item.name:(nearDoor?'LEAVE HOUSE':'GO TO DOOR'));
+}
+getUpBtn.addEventListener('click',()=>{if(!started||outside||(!seated&&!layingDown))return;seated=false;layingDown=false;restingFurniture=null;if(partnerFigure){scene.remove(partnerFigure);partnerFigure=null}getUpBtn.style.display='none';actionBtn.style.display='inline-block';updateRoomActionPrompt();objective.textContent='You are standing in your room. Walk to the doorway to explore outside.';toastMsg('YOU GOT UP')});
+actionBtn.addEventListener('click',()=>{if(!started){startGame();return;}if(!outside){
+  const rest=nearestRestSpot();
+  if(rest){restingFurniture=rest;seated=rest.kind==='chair';layingDown=rest.kind==='bed';if(seated)setSeatedPose();else setLyingPose();player.position.set(rest.position.x,rest.kind==='bed'?.43:.12,rest.position.z);player.rotation.y=rest.rotation;if(rest.kind==='bed'&&partnerType&&relationshipPoints>=100)spawnPartnerOnBed();getUpBtn.textContent=rest.kind==='bed'?'GET UP':'STAND UP';getUpBtn.style.display='inline-block';actionBtn.style.display='none';objective.textContent=rest.kind==='bed'?(partnerType&&relationshipPoints>=100?'You are relaxing together. Press GET UP when ready.':'You are resting on the bed. Press GET UP when ready.'):'You are sitting down. Press STAND UP when you are ready.';toastMsg(rest.kind==='bed'?(partnerType&&relationshipPoints>=100?'RELAXING TOGETHER':'YOU LIE DOWN'):'YOU SAT DOWN');return}
+  const item=nearestRoomInteractable();
+  if(item){if(item.station){showStation(item.station);playUiTone(680)}else toastMsg(item.message);return}
+  if(player.position.distanceTo(new THREE.Vector3(0,0,-11.65))<2.6){enterOutside();return}
+  toastMsg('Walk up to the object to use it, or head to the doorway to leave.');
+}else if(skyBaseMode){if(player.position.z<-26.2)startMissionJump();else toastMsg('WALK TO THE GLOWING EDGE BEFORE JUMPING')}else{toastMsg('FOLLOW THE ROAD INTO THE RUINS')}});attackBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();attackHeld=true;if(attackBtn.setPointerCapture)attackBtn.setPointerCapture(e.pointerId)});['pointerup','pointercancel','pointerleave','lostpointercapture'].forEach(ev=>attackBtn.addEventListener(ev,e=>{e.preventDefault();e.stopPropagation();attackHeld=false}));attackBtn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation()});
+let stickPointer=null;function setStick(e){const r=stickArea.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=39,len=Math.hypot(dx,dy)||1;if(len>max){dx=dx/len*max;dy=dy/len*max}stick.style.transform='translate('+dx+'px,'+dy+'px)';moveX=dx/max;moveY=dy/max}
+stickArea.addEventListener('pointerdown',e=>{stickPointer=e.pointerId;stickArea.setPointerCapture(e.pointerId);setStick(e)});stickArea.addEventListener('pointermove',e=>{if(e.pointerId===stickPointer)setStick(e)});function resetStick(){stickPointer=null;moveX=0;moveY=0;stick.style.transform='translate(0,0)'}stickArea.addEventListener('pointerup',resetStick);stickArea.addEventListener('pointercancel',resetStick);
+// Tap one of the three visible monitor displays while seated to open its desktop app.
+const monitorRaycaster=new THREE.Raycaster(),monitorPointer=new THREE.Vector2();
+let monitorDown=null;
+renderer.domElement.addEventListener('pointerdown',e=>{if(seated&&!outside&&e.target===renderer.domElement)monitorDown={x:e.clientX,y:e.clientY}});
+renderer.domElement.addEventListener('pointerup',e=>{
+  if(!monitorDown)return;const dx=e.clientX-monitorDown.x,dy=e.clientY-monitorDown.y;monitorDown=null;
+  if(Math.hypot(dx,dy)>9||!seated||outside||desktop.classList.contains('open'))return;
+  const rect=renderer.domElement.getBoundingClientRect();monitorPointer.x=((e.clientX-rect.left)/rect.width)*2-1;monitorPointer.y=-((e.clientY-rect.top)/rect.height)*2+1;
+  monitorRaycaster.setFromCamera(monitorPointer,camera);const hit=monitorRaycaster.intersectObjects(monitorScreens,false)[0];
+  if(hit){playUiTone();showDesktop(hit.object.userData.monitorIndex)}
+});
+// Camera dragging is tracked independently from the attack and movement controls.
+let cameraPointer=null,lastTouch=null;
+renderer.domElement.addEventListener('pointerdown',e=>{
+  if(e.target!==renderer.domElement||e.clientX<=innerWidth*.35)return;
+  cameraPointer=e.pointerId;
+  lastTouch={x:e.clientX,y:e.clientY};
+  try{renderer.domElement.setPointerCapture(e.pointerId)}catch(_){}
+  e.preventDefault();
+});
+renderer.domElement.addEventListener('pointermove',e=>{
+  if(cameraPointer!==e.pointerId||!lastTouch)return;
+  const dx=e.clientX-lastTouch.x;
+  yaw=THREE.MathUtils.euclideanModulo(yaw-dx*.004*cameraSensitivity+Math.PI,Math.PI*2)-Math.PI;
+  lastTouch={x:e.clientX,y:e.clientY};
+  e.preventDefault();
+});
+function endCameraDrag(e){
+  if(cameraPointer!==null&&(e.pointerId===undefined||e.pointerId===cameraPointer)){
+    cameraPointer=null;
+    lastTouch=null;
+  }
+}
+renderer.domElement.addEventListener('pointerup',endCameraDrag);
+renderer.domElement.addEventListener('pointercancel',endCameraDrag);
+renderer.domElement.addEventListener('lostpointercapture',endCameraDrag);
+window.addEventListener('blur',()=>{
+  endCameraDrag({});
+  attackHeld=false;
+  resetStick();
+});
+window.addEventListener('keydown',e=>{if(e.key==='w'||e.key==='ArrowUp')moveY=-1;if(e.key==='s'||e.key==='ArrowDown')moveY=1;if(e.key==='a'||e.key==='ArrowLeft')moveX=-1;if(e.key==='d'||e.key==='ArrowRight')moveX=1;if(e.key===' ')attackHeld=true});window.addEventListener('keyup',e=>{if(['w','s','ArrowUp','ArrowDown'].includes(e.key))moveY=0;if(['a','d','ArrowLeft','ArrowRight'].includes(e.key))moveX=0;if(e.key===' ')attackHeld=false});
+window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+updateHud();requestAnimationFrame(animate);+x.money+' MONEY · '+x.scrap+' SCRAP</div><button class="desktopAction" data-bike-stage="'+x.key+'" '+(bikeBuild[x.key]?'disabled':'')+'>'+(bikeBuild[x.key]?'COMPLETED':'REPAIR · '+x.name)+'</button></div>').join('')+'<div class="desktopCard"><strong>'+(complete?'DIRTBIKE RESTORED!':'PROJECT STATUS')+'</strong><p>'+(complete?'Your dirtbike is ready for faster travel.':'Finish all three repairs to complete your dirtbike.')+'</p></div>';
+    desktopContent.querySelectorAll('[data-bike-stage]').forEach(button=>button.addEventListener('click',()=>{const stage=stages.find(x=>x.key===button.dataset.bikeStage);if(!stage||bikeBuild[stage.key])return;if(ram<stage.ram||coins<stage.money||scrap<stage.scrap){toastMsg('YOU NEED MORE RAM, MONEY OR SCRAP');playUiTone(180);return}ram-=stage.ram;coins-=stage.money;scrap-=stage.scrap;bikeBuild[stage.key]=true;if(stage.key==='frame'&&bikeVisualParts.frame)bikeVisualParts.frame.material=bikePaint;if(stage.key==='engine'&&bikeVisualParts.engine)bikeVisualParts.engine.material=bikeGlow;if(stage.key==='wheels'){if(bikeVisualParts.frontWheel)bikeVisualParts.frontWheel.material=bikeRubber;if(bikeVisualParts.rearWheel)bikeVisualParts.rearWheel.material=bikeRubber}if(stages.every(x=>bikeBuild[x.key])){dirtbikeRig.scale.setScalar(1.08);toastMsg('DIRTBIKE RESTORED · FASTER TRAVEL UNLOCKED')}updateHud();playUiTone(760);showStation('bike')}));
+    return;
+  }
+  if(kind==='craft'){
+    desktop.querySelector('#desktopTitle').textContent='BLUUNBI ROOM / FABRICATOR';
+    desktopContent.innerHTML='<div class="desktopCard"><strong>FIELD SUPPLY FABRICATION</strong><p>Build supplies here before heading outside.</p><div class="desktopRow"><span>Field kit</span><strong>60 MONEY</strong></div><p class="desktopHint">A supply item for your loadout.</p><button class="desktopAction" id="craftFieldKit">CRAFT FIELD KIT · 60 MONEY</button></div><div class="desktopCard"><strong>CRAFTED ITEMS</strong><p>'+(craftedItems.length?craftedItems.join(' · '):'Nothing crafted yet.')+'</p></div>';
+    desktopContent.querySelector('#craftFieldKit').addEventListener('click',()=>{if(coins<60){toastMsg('NOT ENOUGH MONEY');playUiTone(180);return}coins-=60;craftedItems.push('Field Kit');updateHud();playUiTone(760);showStation('craft');toastMsg('FIELD KIT CRAFTED')});
+    return;
+  }
+  const info=stationInfo[kind],level=stationLevels[info.levelKey],cost=info.cost+level*25;
+  desktop.querySelector('#desktopTitle').textContent='BLUUNBI ROOM / '+info.title;
+  desktopContent.innerHTML='<div class="desktopCard"><strong>'+info.title+'</strong><p>'+info.subtitle+'</p><div class="desktopRow"><span>'+info.label+'</span><strong>LEVEL '+level+'</strong></div><div class="desktopHint">'+info.detail+'</div></div><div class="desktopCard"><div class="desktopRow"><span>Upgrade cost</span><strong>'+cost+' MONEY</strong></div><button class="desktopAction" id="stationUpgrade">UPGRADE · '+cost+' MONEY</button></div><div class="desktopHint">Earn MONEY, RAM and SCRAP outside by defeating enemies. These upgrade levels last for this game session.</div>';
+  desktopContent.querySelector('#stationUpgrade').addEventListener('click',()=>{if(coins<cost){toastMsg('NOT ENOUGH MONEY');playUiTone(180);return}coins-=cost;stationLevels[info.levelKey]++;updateHud();playUiTone(760);showStation(kind);toastMsg(info.title+' UPGRADED')});
+}
+desktop.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{playUiTone();showDesktop(Number(b.dataset.tab))}));
+desktop.querySelector('#desktopClose').addEventListener('click',()=>{desktop.classList.remove('open');desktop.querySelector('#desktopTabs').style.display='flex';playUiTone(420)});
+
+let previous=performance.now();
+function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-previous)/1000,.04);previous=now;if(reloadUntil&&now>=reloadUntil){ammo=maxAmmo;reloadUntil=0;toastMsg('AMMO RELOADED');updateHud()}if(started){gameTime+=dt;if(jumpingToMission){const t=Math.min(1,(now-jumpStartedAt)/1550);player.position.x=jumpOrigin.x;player.position.z=jumpOrigin.z-5.2*t;player.position.y=Math.sin(Math.PI*t)*5.8;if(t>=1)launchMissionWorld()}else movePerson(player,dt);updateEnemies(dt);updateShots(dt);if(!outside)updateRoomActionPrompt();else if(skyBaseMode)updateSkyActionPrompt();if(missionActive&&attackHeld&&now-lastShot>650){shoot();lastShot=now}if(Math.floor(now/250)!==Math.floor((now-dt*1000)/250))updateHud();fireTime+=dt;fireLight.intensity=3.5+Math.sin(now*.012)*.45}
+  const camOffset=new THREE.Vector3(Math.sin(yaw)*5,3.2,Math.cos(yaw)*5.5);const desired=player.position.clone().add(camOffset);
+  // Keep the indoor follow camera inside the room instead of letting it pass through walls.
+  if(!outside){desired.x=THREE.MathUtils.clamp(desired.x,-9.85,9.85);desired.z=THREE.MathUtils.clamp(desired.z,-11.85,11.85);}else if(skyBaseMode){desired.x=THREE.MathUtils.clamp(desired.x,-11,11);desired.z=THREE.MathUtils.clamp(desired.z,-29,-6);}
+  camera.position.lerp(desired,.14);
+  if(!outside){camera.position.x=THREE.MathUtils.clamp(camera.position.x,-9.85,9.85);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-11.85,11.85);}else if(skyBaseMode){camera.position.x=THREE.MathUtils.clamp(camera.position.x,-11,11);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-29,-6);}
+  const look=player.position.clone().add(new THREE.Vector3(-Math.sin(yaw)*2,1.35,-Math.cos(yaw)*2));camera.lookAt(look);renderer.render(scene,camera)}
+buildHouse();gameRoot.classList.add('prestart');controls.classList.remove('hidden');objective.textContent='';camera.position.set(0,3.0,8.2);camera.lookAt(0,1.2,1.2);
+function nearestRestSpot(){if(outside)return null;let nearest=null,best=Infinity;for(const item of restFurniture){const d=player.position.distanceTo(item.position);if(d<item.radius&&d<best){best=d;nearest=item}}return nearest;}
+function nearestRoomInteractable(){
+  if(outside)return null;
+  let nearest=null,best=Infinity;
+  for(const item of roomInteractables){const d=player.position.distanceTo(item.position);if(d<item.radius&&d<best){best=d;nearest=item}}
+  return nearest;
+}
+function updateRoomActionPrompt(){
+  const rest=nearestRestSpot();const item=nearestRoomInteractable();
+  const nearDoor=player.position.distanceTo(new THREE.Vector3(0,0,-11.35))<2.6;
+  actionBtn.textContent=rest?(rest.kind==='bed'?'LAY DOWN':'SIT DOWN'):(item?'USE '+item.name:(nearDoor?'LEAVE HOUSE':'GO TO DOOR'));
+}
+getUpBtn.addEventListener('click',()=>{if(!started||outside||(!seated&&!layingDown))return;seated=false;layingDown=false;restingFurniture=null;if(partnerFigure){scene.remove(partnerFigure);partnerFigure=null}getUpBtn.style.display='none';actionBtn.style.display='inline-block';updateRoomActionPrompt();objective.textContent='You are standing in your room. Walk to the doorway to explore outside.';toastMsg('YOU GOT UP')});
+actionBtn.addEventListener('click',()=>{if(!started){startGame();return;}if(!outside){
+  const rest=nearestRestSpot();
+  if(rest){restingFurniture=rest;seated=rest.kind==='chair';layingDown=rest.kind==='bed';if(seated)setSeatedPose();else setLyingPose();player.position.set(rest.position.x,rest.kind==='bed'?.43:.12,rest.position.z);player.rotation.y=rest.rotation;if(rest.kind==='bed'&&partnerType&&relationshipPoints>=100)spawnPartnerOnBed();getUpBtn.textContent=rest.kind==='bed'?'GET UP':'STAND UP';getUpBtn.style.display='inline-block';actionBtn.style.display='none';objective.textContent=rest.kind==='bed'?(partnerType&&relationshipPoints>=100?'You are relaxing together. Press GET UP when ready.':'You are resting on the bed. Press GET UP when ready.'):'You are sitting down. Press STAND UP when you are ready.';toastMsg(rest.kind==='bed'?(partnerType&&relationshipPoints>=100?'RELAXING TOGETHER':'YOU LIE DOWN'):'YOU SAT DOWN');return}
+  const item=nearestRoomInteractable();
+  if(item){if(item.station){showStation(item.station);playUiTone(680)}else toastMsg(item.message);return}
+  if(player.position.distanceTo(new THREE.Vector3(0,0,-11.65))<2.6){enterOutside();return}
   toastMsg('Walk up to the object to use it, or head to the doorway to leave.');
 }else if(skyBaseMode){if(player.position.z<-26.2)startMissionJump();else toastMsg('WALK TO THE GLOWING EDGE BEFORE JUMPING')}else{toastMsg('FOLLOW THE ROAD INTO THE RUINS')}});attackBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();attackHeld=true;if(attackBtn.setPointerCapture)attackBtn.setPointerCapture(e.pointerId)});['pointerup','pointercancel','pointerleave','lostpointercapture'].forEach(ev=>attackBtn.addEventListener(ev,e=>{e.preventDefault();e.stopPropagation();attackHeld=false}));attackBtn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation()});
 let stickPointer=null;function setStick(e){const r=stickArea.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=39,len=Math.hypot(dx,dy)||1;if(len>max){dx=dx/len*max;dy=dy/len*max}stick.style.transform='translate('+dx+'px,'+dy+'px)';moveX=dx/max;moveY=dy/max}
