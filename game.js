@@ -254,7 +254,6 @@ function buildHouse(){
   const stationDefs=[
     {name:'WEAPON FORGE',x:-11,z:-8.5,kind:'weapon',message:'Weapon Forge ready. Upgrade your weapon here.'},
     {name:'GEAR ARMOR',x:-3.7,z:-8.5,kind:'gear',message:'Gear station ready. Improve your armor here.'},
-    {name:'COMPANION POD',x:3.7,z:-8.5,kind:'pet',message:'Companion pod ready. Train and upgrade your pets here.'},
     {name:'FABRICATOR',x:11,z:-8.5,kind:'craft',message:'Fabricator ready. Craft useful equipment here.'}
   ];
   for(let i=0;i<stationDefs.length;i++){
@@ -315,6 +314,40 @@ function buildHouse(){
     const label=new THREE.Mesh(new THREE.PlaneGeometry(3.7,.7),new THREE.MeshBasicMaterial({map:labelTex,toneMapped:false}));label.position.set(0,5.25,.05);rig.add(label);
     addRoomInteractable(def.name,def.x,def.z,def.message,2.05,def.kind);
   }
+  // Wall-mounted COMPANION POD: fixed to the left wall and facing into the room.
+  // The old freestanding pet console has been removed from the station lineup.
+  const companionRig=new THREE.Group();
+  companionRig.position.set(-15.35,0,0.8);
+  companionRig.rotation.y=Math.PI/2;
+  scene.add(companionRig);
+  const podMetal=new THREE.MeshStandardMaterial({color:0x182633,metalness:.82,roughness:.24});
+  const podTrim=new THREE.MeshStandardMaterial({color:0xc6a45f,metalness:.86,roughness:.2});
+  const podGlow=new THREE.MeshStandardMaterial({color:0x67eaff,emissive:0x28c9f4,emissiveIntensity:1.35,metalness:.25,roughness:.18});
+  const podGlass=new THREE.MeshPhysicalMaterial({color:0x8beaff,transparent:true,opacity:.22,roughness:.08,metalness:.12,clearcoat:1,side:THREE.DoubleSide});
+  const podPart=(w,h,d,mat,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;companionRig.add(m);return m};
+  podPart(2.65,4.25,.2,podMetal,0,2.45,-.12);
+  for(const x of [-1.18,1.18]){
+    podPart(.22,3.75,.34,podTrim,x,2.45,.02);
+    podPart(.12,3.35,.18,podGlow,x,2.45,.22);
+  }
+  podPart(2.45,.22,.38,podTrim,0,4.38,.02);
+  podPart(2.45,.22,.38,podTrim,0,.52,.02);
+  const capsule=new THREE.Mesh(new THREE.CylinderGeometry(.78,.78,2.95,32,1,true),podGlass);
+  capsule.rotation.z=Math.PI/2;capsule.position.set(0,2.48,.34);companionRig.add(capsule);
+  const core=new THREE.Mesh(new THREE.SphereGeometry(.53,24,18),podGlow);
+  core.scale.set(.72,1.55,.72);core.position.set(0,2.48,.35);companionRig.add(core);
+  const halo=new THREE.Mesh(new THREE.TorusGeometry(.82,.045,10,48),podGlow);
+  halo.position.set(0,2.48,.36);companionRig.add(halo);
+  podPart(.92,.48,.06,podMetal,0,1.03,.28);
+  podPart(.78,.32,.025,podGlow,0,1.03,.325);
+  const podLabelCanvas=document.createElement('canvas');podLabelCanvas.width=768;podLabelCanvas.height=160;
+  const podLabelCtx=podLabelCanvas.getContext('2d');podLabelCtx.fillStyle='#07131e';podLabelCtx.fillRect(0,0,768,160);
+  podLabelCtx.strokeStyle='#67eaff';podLabelCtx.lineWidth=8;podLabelCtx.strokeRect(6,6,756,148);
+  podLabelCtx.fillStyle='#ffffff';podLabelCtx.font='bold 58px Arial';podLabelCtx.textAlign='center';podLabelCtx.textBaseline='middle';podLabelCtx.fillText('COMPANION POD',384,82);
+  const podLabelTex=new THREE.CanvasTexture(podLabelCanvas);podLabelTex.colorSpace=THREE.SRGBColorSpace;
+  const podLabel=new THREE.Mesh(new THREE.PlaneGeometry(2.8,.58),new THREE.MeshBasicMaterial({map:podLabelTex,toneMapped:false,side:THREE.DoubleSide}));
+  podLabel.position.set(0,5.02,.24);companionRig.add(podLabel);
+  addRoomInteractable('COMPANION POD',-14.15,0.8,'Companion Pod ready. Train and upgrade your pets here.',2.4,'pet');
   // Locked weapon showcase: 20 holographic blueprints, grouped by family.
   const weaponRack=new THREE.Group();weaponRack.position.set(-11,0,-13.25);scene.add(weaponRack);
   const rackFrame=new THREE.MeshStandardMaterial({color:0x101d29,metalness:.78,roughness:.28});
