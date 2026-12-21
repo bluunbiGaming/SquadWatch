@@ -3,7 +3,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 const host=document.getElementById('scene'),stats=document.getElementById('stats'),objective=document.getElementById('objective');
 const controls=document.getElementById('controls'),gameRoot=document.getElementById('gameRoot');
 const actionBtn=document.getElementById('action'),getUpBtn=document.getElementById('getUp'),attackBtn=document.getElementById('attack'),stickArea=document.getElementById('stickArea'),stick=document.getElementById('stick'),toast=document.getElementById('toast');
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x8b9caa);scene.fog=new THREE.Fog(0x8b9caa,18,58);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x83bfe4);scene.fog=new THREE.Fog(0x83bfe4,38,125);
 const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,150);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.28;renderer.toneMapping=THREE.ACESFilmicToneMapping;host.appendChild(renderer.domElement);
@@ -109,8 +109,9 @@ function buildHouse(){
   // doorway frame
   box(.28,4.8,.65,mats.wood,-2.6,2.4,-8.15);box(.28,4.8,.65,mats.wood,2.6,2.4,-8.15);box(5.3,.3,.7,mats.wood,0,4.85,-8.15);
   // cold moonlit world beyond the open door
-  const sky=new THREE.Mesh(new THREE.PlaneGeometry(5,4.8),new THREE.MeshBasicMaterial({color:0x526a77}));sky.position.set(0,2.45,-8.72);scene.add(sky);
-  for(let i=0;i<9;i++){const tree=cylinder(.03,.16,2.8,mats.darkStone,-4.2+i*1.05,1.25,-13-Math.random()*2,5);tree.rotation.z=(Math.random()-.5)*.3}
+  const sky=new THREE.Mesh(new THREE.PlaneGeometry(5,4.8),new THREE.MeshBasicMaterial({color:0x9bd5f3}));sky.position.set(0,2.45,-90);scene.add(sky);
+  const distantCloudMat=new THREE.MeshStandardMaterial({color:0xf4fbff,roughness:1});
+  for(let i=0;i<9;i++){const cloud=sphere(1.2,distantCloudMat,-16+i*4,1+Math.sin(i)*1.5,-32-(i%3)*7);cloud.scale.set(2.8,.65,1.25)}
   // Keep the room intentionally minimal: the workstation and bedroom bed are the only furniture.
   box(3,.45,2,mats.wood,4.5,.55,5.8);box(3.1,.25,2.1,mats.cloth,4.5,.9,5.8);
   // Subtle ceiling lighting remains, without extra furniture.
@@ -256,7 +257,7 @@ function buildHouse(){
     // Floating holographic emblem identifies the station from across the room.
     const holoMat=new THREE.MeshBasicMaterial({color:stationGlow[i],transparent:true,opacity:.82,wireframe:true,depthWrite:false});
     const holoSolid=new THREE.MeshBasicMaterial({color:stationGlow[i],transparent:true,opacity:.42,depthWrite:false});
-    const holo=new THREE.Group();holo.position.set(0,2.65,-.05);rig.add(holo);
+    const holo=new THREE.Group();holo.position.set(0,2.9,-.05);holo.scale.setScalar(1.7);rig.add(holo);
     const addHolo=(geometry,material,x,y,z,scale=null)=>{
       const mesh=new THREE.Mesh(geometry,material);mesh.position.set(x,y,z);
       if(scale)mesh.scale.set(scale[0],scale[1],scale[2]);
@@ -295,11 +296,47 @@ function buildHouse(){
     const labelCtx=labelCanvas.getContext('2d');labelCtx.fillStyle='#08121a';labelCtx.fillRect(0,0,512,128);
     labelCtx.fillStyle='#'+stationGlow[i].toString(16).padStart(6,'0');labelCtx.font='bold 38px Arial';labelCtx.textAlign='center';labelCtx.fillText(def.name,256,78);
     const labelTex=new THREE.CanvasTexture(labelCanvas);labelTex.colorSpace=THREE.SRGBColorSpace;
-    const label=new THREE.Mesh(new THREE.PlaneGeometry(.95,.24),new THREE.MeshBasicMaterial({map:labelTex}));label.position.set(0,1.02,.405);rig.add(label);
+    const label=new THREE.Mesh(new THREE.PlaneGeometry(.95,.24),new THREE.MeshBasicMaterial({map:labelTex}));label.position.set(0,1.12,.405);label.scale.set(1.55,1.55,1);rig.add(label);
     addRoomInteractable(def.name,def.x,def.z,def.message,2.05,def.kind);
   }
   // room pillars
   for(const xx of [-6.8,6.8])for(const zz of [-7,7]){box(.6,6.1,.6,mats.darkStone,xx,3,zz);box(.9,.25,.9,mats.wood,xx,6.1,zz)}
+}
+function buildSkyBalcony(){
+  scene.background=new THREE.Color(0x83c8ef);scene.fog=new THREE.Fog(0x9bd5f3,55,175);
+  const cloudWhite=new THREE.MeshStandardMaterial({color:0xf5fbff,roughness:1});
+  const cloudShade=new THREE.MeshStandardMaterial({color:0xc5e4f5,roughness:1});
+  const deck=new THREE.MeshStandardMaterial({color:0xc8d4dc,metalness:.28,roughness:.48});
+  const trim=new THREE.MeshStandardMaterial({color:0xc5a46a,metalness:.82,roughness:.24});
+  box(24,.7,24,deck,0,-.28,-19);box(24,.12,.16,trim,0,.12,-7.15);box(24,.12,.16,trim,0,.12,-30.85);
+  for(const side of [-1,1]){
+    box(.18,1.15,24,trim,side*11.85,.62,-19);
+    for(let z=-8;z>=-30;z-=4)box(.2,1.45,.2,trim,side*11.85,.72,z);
+    box(.12,.12,24,cloudWhite,side*11.85,1.3,-19);
+  }
+  const underside=box(18,2.1,18,new THREE.MeshStandardMaterial({color:0x9db7c7,roughness:1}),0,-1.55,-19);underside.rotation.z=.025;
+  for(let i=0;i<38;i++){const a=i*2.399,rad=7+(i%5)*1.15;const puff=sphere(1,i%3===0?cloudShade:cloudWhite,Math.cos(a)*rad,-2.1-(i%4)*.42,-19+Math.sin(a)*rad);puff.scale.set(1.8+(i%3)*.45,.75+(i%2)*.25,1.55+(i%4)*.2)}
+  for(let i=0;i<26;i++){const x=((i*17)%54)-27,z=-8-((i*13)%58),y=-5-(i%5)*1.1;const puff=sphere(1,cloudWhite,x,y,z);puff.scale.set(2.5+(i%4),.8+(i%3)*.25,1.8+(i%3)*.5)}
+  const edgeGlow=new THREE.Mesh(new THREE.BoxGeometry(10,.035,.12),new THREE.MeshBasicMaterial({color:0x7de7ff}));edgeGlow.position.set(0,.18,-30.72);scene.add(edgeGlow);
+  const beacon=new THREE.PointLight(0x8be8ff,1.8,18);beacon.position.set(0,2,-27);scene.add(beacon);
+}
+function enterSkyDeck(){
+  outside=true;skyBaseMode=true;missionActive=false;jumpingToMission=false;controls.classList.add('sky-mode');controls.classList.remove('outside-mode');attackHeld=false;
+  buildSkyBalcony();player.position.set(0,0,-10);yaw=0;actionBtn.style.display='inline-block';actionBtn.textContent='WALK TO EDGE';
+  objective.textContent='SKY BASE  ·  Walk along the cloud terrace to the glowing edge.';toastMsg('WELCOME TO YOUR SKY BASE');
+}
+function startMissionJump(){
+  if(!skyBaseMode||jumpingToMission)return;jumpingToMission=true;jumpStartedAt=performance.now();jumpOrigin=player.position.clone();actionBtn.style.display='none';attackHeld=false;
+  objective.textContent='MISSION LAUNCH  ·  Leap into the clouds!';toastMsg('JUMPING INTO ANOTHER WORLD');
+}
+function launchMissionWorld(){
+  jumpingToMission=false;skyBaseMode=false;missionActive=true;controls.classList.remove('sky-mode');controls.classList.add('outside-mode');
+  scene.background=new THREE.Color(0xf0a06f);scene.fog=new THREE.Fog(0xd58b69,28,100);buildOutside();player.position.set(0,0,-1);yaw=0;
+  actionBtn.style.display='inline-block';actionBtn.textContent='EXPLORE';objective.textContent='MISSION WORLD  ·  The ruined road stretches into the dark. Stay alert.';toastMsg('MISSION STARTED');
+}
+function updateSkyActionPrompt(){
+  if(!skyBaseMode||jumpingToMission)return;const atEdge=player.position.z<-26.2;actionBtn.textContent=atEdge?'JUMP TO MISSION':'WALK TO EDGE';
+  objective.textContent=atEdge?'THE EDGE IS AHEAD  ·  Jump to launch your mission.':'SKY BASE  ·  Walk along the cloud terrace to the glowing edge.';
 }
 function buildOutside(){
   scene.background=new THREE.Color(0xf0a06f);scene.fog=new THREE.Fog(0xd58b69,28,100);
@@ -320,6 +357,7 @@ function toastMsg(s){toast.textContent=s;clearTimeout(toastMsg.t);toastMsg.t=set
 function updateHud(){stats.textContent='KILLS '+kills+' · COINS '+coins}
 function startGame(){started=true;seated=true;layingDown=false;restingFurniture=restFurniture.find(x=>x.name==='Computer Chair')||null;setSeatedPose();gameRoot.classList.remove('prestart');controls.classList.remove('hidden');getUpBtn.style.display='inline-block';actionBtn.style.display='none';objective.textContent='You are seated at your computer. Press GET UP when you are ready to move.';toastMsg('WELCOME TO SQUADWATCH')}
 let seated=true,layingDown=false,restingFurniture=null;
+let skyBaseMode=false,missionActive=false,jumpingToMission=false,jumpStartedAt=0,jumpOrigin=null;
 function setSeatedPose(){const rig=player.userData;player.rotation.x=0;player.rotation.z=0;rig.leftLeg.rotation.x=1.38;rig.rightLeg.rotation.x=1.38;rig.leftLeg.rotation.z=0;rig.rightLeg.rotation.z=0;rig.leftArm.rotation.x=1.18;rig.rightArm.rotation.x=1.18;rig.leftArm.rotation.z=0;rig.rightArm.rotation.z=0;}
 function setLyingPose(){const rig=player.userData;player.rotation.x=Math.PI/2;player.rotation.z=0;rig.leftLeg.rotation.x=0;rig.rightLeg.rotation.x=0;rig.leftLeg.rotation.z=0;rig.rightLeg.rotation.z=0;rig.leftArm.rotation.x=0;rig.rightArm.rotation.x=0;rig.leftArm.rotation.z=.12;rig.rightArm.rotation.z=-.12;}
 setSeatedPose();
@@ -331,7 +369,7 @@ function movePerson(obj,dt){
   const v=seated?new THREE.Vector3():forward.clone().multiplyScalar(-moveY).add(right.multiplyScalar(moveX));
   const inputAmount=seated?0:Math.min(1,v.length());
   if(v.lengthSq()>1)v.normalize();
-  const speed=(outside?4.4:3.2)*moveSpeedMultiplier;
+  const speed=(missionActive?4.4:3.2)*moveSpeedMultiplier;
   const previousX=player.position.x,previousZ=player.position.z;
   if(!seated)player.position.addScaledVector(v,speed*dt);
   // Solid furniture collision in the starting room. Resolve axes separately
@@ -360,9 +398,7 @@ function movePerson(obj,dt){
   player.rotation.y+=angleDiff*Math.min(1,dt*24);
   // Keep the seat and its base directly aligned with the seated character's turn.
   if(seated&&!outside&&restingFurniture?.name==='Computer Chair')chairRig.rotation.y=player.rotation.y;
-  player.position.x=THREE.MathUtils.clamp(player.position.x,-5.3,5.3);
-  if(!outside){player.position.z=THREE.MathUtils.clamp(player.position.z,-7.2,7.2)}
-  else{player.position.z=Math.min(5,player.position.z+0);if(player.position.z<-65)player.position.z=-65}
+  if(skyBaseMode){player.position.x=THREE.MathUtils.clamp(player.position.x,-10.5,10.5);player.position.z=THREE.MathUtils.clamp(player.position.z,-27.4,-7.8)}else{player.position.x=THREE.MathUtils.clamp(player.position.x,-5.3,5.3);if(!outside){player.position.z=THREE.MathUtils.clamp(player.position.z,-7.2,7.2)}else{player.position.z=Math.min(5,player.position.z+0);if(player.position.z<-65)player.position.z=-65}}
   const rig=player.userData;
   if(seated){
     setSeatedPose();
@@ -417,8 +453,8 @@ function movePerson(obj,dt){
     player.rotation.z*=1-settle;
   }
 }
-function enterOutside(){outside=true;controls.classList.add('outside-mode');attackHeld=false;scene.background=new THREE.Color(0xf0a06f);scene.fog=new THREE.Fog(0xd58b69,28,100);buildOutside();player.position.set(0,0,-1);yaw=0;actionBtn.textContent='EXPLORE';objective.textContent='The ruined road stretches into the dark. Stay alert.';toastMsg('YOU HAVE LEFT THE FORGOTTEN HOUSE')}
-function updateEnemies(dt){if(!outside)return;if(gameTime>4&&enemies.length<8&&Math.random()<dt*.35)spawnEnemy(kills%5===4);for(let i=enemies.length-1;i>=0;i--){const e=enemies[i],to=player.position.clone().sub(e.position);to.y=0;const dist=to.length();if(dist>1.45)e.position.addScaledVector(to.normalize(),e.userData.speed*dt);else{health-=dt*5;if(health<=0){health=100;kills=Math.max(0,kills-1);e.position.z-=5;toastMsg('YOU FALL BACK')}}e.lookAt(player.position.x,0,player.position.z);if(e.position.z>player.position.z+13){scene.remove(e);enemies.splice(i,1)}}}
+function enterOutside(){enterSkyDeck()}
+function updateEnemies(dt){if(!missionActive)return;if(gameTime>4&&enemies.length<8&&Math.random()<dt*.35)spawnEnemy(kills%5===4);for(let i=enemies.length-1;i>=0;i--){const e=enemies[i],to=player.position.clone().sub(e.position);to.y=0;const dist=to.length();if(dist>1.45)e.position.addScaledVector(to.normalize(),e.userData.speed*dt);else{health-=dt*5;if(health<=0){health=100;kills=Math.max(0,kills-1);e.position.z-=5;toastMsg('YOU FALL BACK')}}e.lookAt(player.position.x,0,player.position.z);if(e.position.z>player.position.z+13){scene.remove(e);enemies.splice(i,1)}}}
 function updateShots(dt){for(let i=projectiles.length-1;i>=0;i--){const p=projectiles[i];p.mesh.position.addScaledVector(p.velocity,dt);p.life-=dt;let hit=false;for(let j=enemies.length-1;j>=0;j--){const e=enemies[j];if(p.mesh.position.distanceTo(e.position.clone().add(new THREE.Vector3(0,1,0)))<.85){e.userData.hp--;hit=true;if(e.userData.hp<=0){scene.remove(e);enemies.splice(j,1);kills++;coins+=10;updateHud()}break}}if(hit||p.life<=0){scene.remove(p.mesh);projectiles.splice(i,1)}}}
 
 /* Interactive desktop interface for the three in-world monitors. */
@@ -535,12 +571,12 @@ desktop.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=
 desktop.querySelector('#desktopClose').addEventListener('click',()=>{desktop.classList.remove('open');desktop.querySelector('#desktopTabs').style.display='flex';playUiTone(420)});
 
 let previous=performance.now();
-function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-previous)/1000,.04);previous=now;if(started){gameTime+=dt;movePerson(player,dt);updateEnemies(dt);updateShots(dt);if(!outside)updateRoomActionPrompt();if(outside&&attackHeld&&now-lastShot>650){shoot();lastShot=now}fireTime+=dt;fireLight.intensity=3.5+Math.sin(now*.012)*.45}
+function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-previous)/1000,.04);previous=now;if(started){gameTime+=dt;if(jumpingToMission){const t=Math.min(1,(now-jumpStartedAt)/1550);player.position.x=jumpOrigin.x;player.position.z=jumpOrigin.z-5.2*t;player.position.y=Math.sin(Math.PI*t)*5.8;if(t>=1)launchMissionWorld()}else movePerson(player,dt);updateEnemies(dt);updateShots(dt);if(!outside)updateRoomActionPrompt();else if(skyBaseMode)updateSkyActionPrompt();if(missionActive&&attackHeld&&now-lastShot>650){shoot();lastShot=now}fireTime+=dt;fireLight.intensity=3.5+Math.sin(now*.012)*.45}
   const camOffset=new THREE.Vector3(Math.sin(yaw)*5,3.2,Math.cos(yaw)*5.5);const desired=player.position.clone().add(camOffset);
   // Keep the indoor follow camera inside the room instead of letting it pass through walls.
-  if(!outside){desired.x=THREE.MathUtils.clamp(desired.x,-5.85,5.85);desired.z=THREE.MathUtils.clamp(desired.z,-7.85,7.85);}
+  if(!outside){desired.x=THREE.MathUtils.clamp(desired.x,-5.85,5.85);desired.z=THREE.MathUtils.clamp(desired.z,-7.85,7.85);}else if(skyBaseMode){desired.x=THREE.MathUtils.clamp(desired.x,-11,11);desired.z=THREE.MathUtils.clamp(desired.z,-29,-6);}
   camera.position.lerp(desired,.14);
-  if(!outside){camera.position.x=THREE.MathUtils.clamp(camera.position.x,-5.85,5.85);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-7.85,7.85);}
+  if(!outside){camera.position.x=THREE.MathUtils.clamp(camera.position.x,-5.85,5.85);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-7.85,7.85);}else if(skyBaseMode){camera.position.x=THREE.MathUtils.clamp(camera.position.x,-11,11);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-29,-6);}
   const look=player.position.clone().add(new THREE.Vector3(-Math.sin(yaw)*2,1.35,-Math.cos(yaw)*2));camera.lookAt(look);renderer.render(scene,camera)}
 buildHouse();gameRoot.classList.add('prestart');controls.classList.remove('hidden');objective.textContent='';camera.position.set(0,3.0,8.2);camera.lookAt(0,1.2,1.2);
 function nearestRestSpot(){if(outside)return null;let nearest=null,best=Infinity;for(const item of restFurniture){const d=player.position.distanceTo(item.position);if(d<item.radius&&d<best){best=d;nearest=item}}return nearest;}
@@ -563,7 +599,7 @@ actionBtn.addEventListener('click',()=>{if(!started){startGame();return;}if(!out
   if(item){if(item.station){showStation(item.station);playUiTone(680)}else toastMsg(item.message);return}
   if(player.position.distanceTo(new THREE.Vector3(0,0,-8.35))<2.15){enterOutside();return}
   toastMsg('Walk up to the object to use it, or head to the doorway to leave.');
-}else{toastMsg('FOLLOW THE ROAD INTO THE RUINS')}});attackBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();attackHeld=true;if(attackBtn.setPointerCapture)attackBtn.setPointerCapture(e.pointerId)});['pointerup','pointercancel','pointerleave','lostpointercapture'].forEach(ev=>attackBtn.addEventListener(ev,e=>{e.preventDefault();e.stopPropagation();attackHeld=false}));attackBtn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation()});
+}else if(skyBaseMode){if(player.position.z<-26.2)startMissionJump();else toastMsg('WALK TO THE GLOWING EDGE BEFORE JUMPING')}else{toastMsg('FOLLOW THE ROAD INTO THE RUINS')}});attackBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();attackHeld=true;if(attackBtn.setPointerCapture)attackBtn.setPointerCapture(e.pointerId)});['pointerup','pointercancel','pointerleave','lostpointercapture'].forEach(ev=>attackBtn.addEventListener(ev,e=>{e.preventDefault();e.stopPropagation();attackHeld=false}));attackBtn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation()});
 let stickPointer=null;function setStick(e){const r=stickArea.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=39,len=Math.hypot(dx,dy)||1;if(len>max){dx=dx/len*max;dy=dy/len*max}stick.style.transform='translate('+dx+'px,'+dy+'px)';moveX=dx/max;moveY=dy/max}
 stickArea.addEventListener('pointerdown',e=>{stickPointer=e.pointerId;stickArea.setPointerCapture(e.pointerId);setStick(e)});stickArea.addEventListener('pointermove',e=>{if(e.pointerId===stickPointer)setStick(e)});function resetStick(){stickPointer=null;moveX=0;moveY=0;stick.style.transform='translate(0,0)'}stickArea.addEventListener('pointerup',resetStick);stickArea.addEventListener('pointercancel',resetStick);
 // Tap one of the three visible monitor displays while seated to open its desktop app.
