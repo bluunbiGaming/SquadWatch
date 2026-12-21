@@ -453,7 +453,7 @@ function buildHouse(){
     const partsDone=Object.values(bikeBuild).filter(Boolean).length;
     bar('DIRTBIKE BUILD',partsDone,3,325,'#8fe0a5');
     ctx.fillStyle='#8beaff';ctx.font='bold 23px Arial';ctx.fillText('UNLOCKS',feedW+34,405);
-    const unlocks=[['EARTH CITY',true],['DIRTBIKE · LVL 30',playerLevel>=30],['SHOOTING RANGE · LVL 80',playerLevel>=80],['MAX LEVEL · 165',playerLevel>=165]];
+    const unlocks=[['EARTH CITY',true],['DIRTBIKE · LVL 30',playerLevel>=30],['SHOOTING RANGE · LVL 80',playerLevel>=80],['KITCHEN & HALLWAY · LVL 100',playerLevel>=100],['MAX LEVEL · 165',playerLevel>=165]];
     unlocks.forEach((u,i)=>{const y=450+i*48;ctx.fillStyle=u[1]?'#8ff0bf':'#9aabb7';ctx.font='bold 19px Arial';ctx.fillText((u[1]?'✓ ':'LOCKED · ')+u[0],feedW+34,y)});
     ctx.fillStyle='#8beaff';ctx.font='bold 19px Arial';ctx.fillText('RAM '+ram.toLocaleString('en-US')+'   CASH $'+coins.toLocaleString('en-US'),feedW+34,655);
     ctx.fillStyle='#07121d';ctx.fillRect(20,20,480,72);ctx.fillStyle='#8beaff';ctx.font='bold 26px Arial';ctx.fillText('BLUUNBI WORLD NETWORK',40,51);ctx.fillStyle='#fff';ctx.font='bold 20px Arial';ctx.fillText((cityWorldMode?'EARTH · CITY DISTRICT':'HOME BASE')+' / LIVE FEED',40,79);
@@ -876,11 +876,11 @@ function buildHouse(){
   const gateFrameMat=new THREE.MeshStandardMaterial({color:0x26343e,metalness:.85,roughness:.2});
   const gateGlowMat=new THREE.MeshStandardMaterial({color:0x6bdcf5,emissive:0x1688a5,emissiveIntensity:1.15,metalness:.6,roughness:.2});
   const gateBar=(w,h,d,x,y,z,mat=gateFrameMat)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;kitchenGateGroup.add(m);return m};
-  gateBar(.22,4.45,9.1,0,2.25,0);gateBar(.28,.2,9.25,0,4.5,0);gateBar(.28,.2,9.25,0,.1,0);
+  gateBar(.28,.2,9.25,0,4.5,0);gateBar(.28,.2,9.25,0,.1,0);
   for(let z=-4.35;z<=4.36;z+=.62)gateBar(.12,4.25,.12,0,2.25,z,gateGlowMat);
   const kitchenLockCanvas=document.createElement('canvas');kitchenLockCanvas.width=768;kitchenLockCanvas.height=192;const kitchenLockCtx=kitchenLockCanvas.getContext('2d');
   kitchenLockCtx.fillStyle='#07131e';kitchenLockCtx.fillRect(0,0,768,192);kitchenLockCtx.strokeStyle='#6bdcf5';kitchenLockCtx.lineWidth=8;kitchenLockCtx.strokeRect(5,5,758,182);kitchenLockCtx.fillStyle='#ffffff';kitchenLockCtx.font='bold 54px Arial';kitchenLockCtx.textAlign='center';kitchenLockCtx.textBaseline='middle';kitchenLockCtx.fillText('KITCHEN · LEVEL 100',384,98);
-  const kitchenLockSign=new THREE.Mesh(new THREE.PlaneGeometry(3.8,.95),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(kitchenLockCanvas),toneMapped:false,side:THREE.DoubleSide}));kitchenLockSign.position.set(-.18,3.35,0);kitchenGateGroup.add(kitchenLockSign);
+  const kitchenLockSign=new THREE.Mesh(new THREE.PlaneGeometry(3.8,.95),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(kitchenLockCanvas),toneMapped:false,side:THREE.DoubleSide}));kitchenLockSign.position.set(-.18,3.35,0);kitchenLockSign.rotation.y=Math.PI/2;kitchenGateGroup.add(kitchenLockSign);
   addRoomInteractable('KITCHEN & HALLWAY SECURITY GATE',3.65,0,'Reach Level 100 to enter the kitchen and hallway.',2.8,'kitchenGate');
   // room pillars
   for(const xx of [-15.5,15.5])for(const zz of [-17.5,17.5]){box(.6,8.1,.6,garageCeiling,xx,4,zz);box(.9,.25,.9,garageCeiling,xx,8.1,zz)}
