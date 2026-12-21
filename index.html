@@ -74,6 +74,17 @@
 #gameRoot.mission-hud .statusMeters{display:flex!important}
 #worldSelector{position:absolute;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:16px;background:#020711d9;font-family:Arial,sans-serif;touch-action:pan-y}#worldSelector.open{display:flex}#worldSelectorCard{width:min(440px,94vw);max-height:88vh;overflow:auto;padding:22px;border:1px solid #6eddf5;border-radius:16px;background:linear-gradient(145deg,#14283b,#080e19);box-shadow:0 18px 70px #000d,0 0 36px #36c9ed33;color:#eefaff;text-align:left}#worldSelectorCard h2{margin:8px 0 10px;font-size:clamp(22px,5vw,30px);letter-spacing:1px}#worldSelectorCard p{font-size:12px;line-height:1.5;color:#b8cbd7;margin:0 0 18px}.worldEyebrow{font-size:9px;font-weight:900;letter-spacing:2px;color:#74e6ff}#travelEarthCity{display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%;padding:16px;border:1px solid #75e5fa;border-radius:10px;background:linear-gradient(120deg,#174a62,#10263b);color:#fff;text-align:left;touch-action:manipulation}#travelEarthCity strong{font-size:14px;letter-spacing:.8px}#travelEarthCity span{font-size:11px;color:#bfe5ef}#travelEarthCity em{align-self:flex-end;font-style:normal;font-size:10px;font-weight:900;letter-spacing:1.4px;color:#8df0ff}.worldComingSoon{margin:15px 0;color:#8197a7;font-size:9px;font-weight:800;letter-spacing:1.4px}#worldSelectorClose{width:100%;padding:12px;border:1px solid #526b7b;border-radius:8px;background:#0d1722;color:#dceaf0;font-weight:800;touch-action:manipulation}
 </style>
+<style>
+/* Compact progression readout: visible during play without covering the 3D view. */
+.progressHud{width:clamp(148px,25vw,220px);margin-top:2px;padding:8px 9px;border:1px solid #9bd9ef55;border-radius:8px;background:linear-gradient(135deg,#071521d9,#101d2bd9);box-shadow:0 5px 18px #0007;font:800 9px Arial,sans-serif;letter-spacing:.7px;color:#dff6ff}
+.progressTop,.progressBottom{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.progressTop strong{font-size:11px;color:#fff}
+.progressTop span,.progressBottom span{color:#9fc8d8}
+.progressTrack{height:5px;margin:6px 0 7px;overflow:hidden;border-radius:6px;background:#07101b;border:1px solid #ffffff26}
+.progressTrack i{display:block;width:0;height:100%;border-radius:6px;background:linear-gradient(90deg,#36a9dc,#9af2ff);transition:width .25s ease}
+.progressBottom strong{color:#9af2ff;font-size:9px}
+@media(max-width:480px){.progressHud{width:142px;padding:7px}.progressTop strong{font-size:10px}.progressBottom{font-size:8px}}
+</style>
 </head>
 <body>
 <div id="gameRoot">
@@ -82,7 +93,7 @@
 <div class="meter"><div class="meterLabel"><span>HEALTH</span><b id="healthValue">100</b></div><div class="meterTrack"><i id="healthFill" class="healthFill"></i></div></div>
 <div class="meter"><div class="meterLabel"><span>ENERGY</span><b id="energyValue">100</b></div><div class="meterTrack"><i id="energyFill" class="energyFill"></i></div></div>
 <div class="meter"><div class="meterLabel"><span>AMMO</span><b id="ammoValue">30/30</b></div><div class="meterTrack"><i id="ammoFill" class="ammoFill"></i></div></div>
-</div></div><div class="hudRight"><div class="walletLine"><span>MONEY</span><strong id="moneyValue">$0</strong></div><div class="walletLine"><span>RAM</span><strong id="ramValue">0</strong></div><div id="stats" style="display:none">KILLS 0 · MONEY 0 · RAM 0</div></div></div>
+</div><div class="progressHud"><div class="progressTop"><span>PLAYER LEVEL</span><strong id="levelValue">LVL 1</strong></div><div class="progressTrack"><i id="xpFill"></i></div><div class="progressBottom"><span id="xpValue">0 / 100 XP</span><strong id="unlockValue">0% UNLOCKED</strong></div></div></div><div class="hudRight"><div class="walletLine"><span>MONEY</span><strong id="moneyValue">$0</strong></div><div class="walletLine"><span>RAM</span><strong id="ramValue">0</strong></div><div id="stats" style="display:none">KILLS 0 · MONEY 0 · RAM 0</div></div></div>
   <div id="objective">You awaken in a forgotten refuge.</div>
   <div id="controls">
     <div id="stickArea"><div id="stick"></div></div><div id="cameraStickArea" aria-label="Camera look control"><div id="cameraStick"></div></div>
