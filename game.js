@@ -253,6 +253,44 @@ function buildHouse(){
     for(const x of [-.43,.43])part(.08,.85,.08,stationTrim,x,.75,.31);
     const panel=part(.68,.34,.035,glow,0,1.72,-.18);panel.rotation.x=-.18;
     for(const x of [-.38,.38]){const orb=new THREE.Mesh(new THREE.SphereGeometry(.07,12,10),glow);orb.position.set(x,1.48,.16);rig.add(orb)}
+    // Floating holographic emblem identifies the station from across the room.
+    const holoMat=new THREE.MeshBasicMaterial({color:stationGlow[i],transparent:true,opacity:.82,wireframe:true,depthWrite:false});
+    const holoSolid=new THREE.MeshBasicMaterial({color:stationGlow[i],transparent:true,opacity:.42,depthWrite:false});
+    const holo=new THREE.Group();holo.position.set(0,2.65,-.05);rig.add(holo);
+    const addHolo=(geometry,material,x,y,z,scale=null)=>{
+      const mesh=new THREE.Mesh(geometry,material);mesh.position.set(x,y,z);
+      if(scale)mesh.scale.set(scale[0],scale[1],scale[2]);
+      mesh.renderOrder=3;holo.add(mesh);return mesh;
+    };
+    addHolo(new THREE.TorusGeometry(.62,.018,8,48),holoMat,0,0,0);
+    if(def.kind==='weapon'){
+      // Side-on holographic rifle: stock, receiver, barrel, grip and sight.
+      addHolo(new THREE.BoxGeometry(.92,.15,.12),holoSolid,0,.02,0);
+      addHolo(new THREE.BoxGeometry(.38,.12,.13),holoSolid,-.48,.02,0);
+      addHolo(new THREE.BoxGeometry(.48,.065,.08),holoSolid,.65,.045,0);
+      addHolo(new THREE.BoxGeometry(.12,.28,.12),holoSolid,-.08,-.17,0);
+      addHolo(new THREE.BoxGeometry(.24,.1,.12),holoSolid,.04,.17,0);
+      addHolo(new THREE.BoxGeometry(.12,.12,.12),holoMat,.38,.13,0);
+    }else if(def.kind==='pet'){
+      // Friendly animal hologram with ears, head, body and four paws.
+      addHolo(new THREE.SphereGeometry(.25,16,12),holoSolid,0,.12,0,[1,1,.72]);
+      addHolo(new THREE.SphereGeometry(.2,16,12),holoSolid,.03,.38,0);
+      for(const x of [-.14,.18])addHolo(new THREE.ConeGeometry(.09,.24,8),holoSolid,x,.59,0);
+      for(const x of [-.16,.16])addHolo(new THREE.SphereGeometry(.045,8,8),holoMat,x,.4,.17);
+      for(const x of [-.16,.16])for(const z of [-.1,.1])addHolo(new THREE.CylinderGeometry(.045,.045,.2,8),holoSolid,x,-.12,z);
+      addHolo(new THREE.TorusGeometry(.12,.025,8,16,Math.PI),holoMat,-.27,.13,0);
+    }else if(def.kind==='gear'){
+      // Chest armor and shoulder plates.
+      addHolo(new THREE.CylinderGeometry(.28,.36,.48,6),holoSolid,0,.02,0);
+      addHolo(new THREE.BoxGeometry(.72,.16,.22),holoSolid,0,.22,0);
+      for(const x of [-.43,.43])addHolo(new THREE.SphereGeometry(.16,10,8),holoSolid,x,.17,0);
+      addHolo(new THREE.BoxGeometry(.16,.25,.2),holoMat,0,-.34,0);
+    }else{
+      // Fabricator hologram: a rotating-looking gear ring around a glowing cube.
+      addHolo(new THREE.TorusGeometry(.34,.09,8,12),holoMat,0,.02,0);
+      addHolo(new THREE.BoxGeometry(.32,.32,.32),holoSolid,0,.02,0);
+      for(let a=0;a<8;a++){const angle=a*Math.PI/4;addHolo(new THREE.BoxGeometry(.13,.13,.12),holoSolid,Math.cos(angle)*.43,.02+Math.sin(angle)*.43,0)}
+    }
     const labelCanvas=document.createElement('canvas');labelCanvas.width=512;labelCanvas.height=128;
     const labelCtx=labelCanvas.getContext('2d');labelCtx.fillStyle='#08121a';labelCtx.fillRect(0,0,512,128);
     labelCtx.fillStyle='#'+stationGlow[i].toString(16).padStart(6,'0');labelCtx.font='bold 38px Arial';labelCtx.textAlign='center';labelCtx.fillText(def.name,256,78);
