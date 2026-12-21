@@ -2,7 +2,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 
 const host=document.getElementById('scene'),stats=document.getElementById('stats'),objective=document.getElementById('objective');
 const controls=document.getElementById('controls'),gameRoot=document.getElementById('gameRoot');
-const actionBtn=document.getElementById('action'),getUpBtn=document.getElementById('getUp'),attackBtn=document.getElementById('attack'),stickArea=document.getElementById('stickArea'),stick=document.getElementById('stick'),toast=document.getElementById('toast');
+const actionBtn=document.getElementById('action'),getUpBtn=document.getElementById('getUp'),jumpBtn=document.getElementById('jump'),attackBtn=document.getElementById('attack'),stickArea=document.getElementById('stickArea'),stick=document.getElementById('stick'),toast=document.getElementById('toast');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x83bfe4);scene.fog=new THREE.Fog(0x83bfe4,38,125);
 const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,150);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
@@ -91,6 +91,7 @@ function makePerson(){
 const player=makePerson(0x293a42);player.position.set(0,.12,4.45);player.rotation.y=0;
 let yaw=0,moveX=0,moveY=0,started=false,outside=false,attackHeld=false,coins=0,ram=0,kills=0,health=100,energy=100,ammo=30,maxAmmo=30,reloadUntil=0,lastShot=0,fireTime=0,gameTime=0;
 let homeLevel=1,relationshipPoints=0,relationshipLevel=0,partnerType='',partnerFigure=null;
+let jumpHeight=0,jumpVelocity=0;
 let scrap=0,bikeBuild={frame:false,engine:false,wheels:false},dirtbikeRig=null,bikeVisualParts={};
 const maxEnergy=100;
 const enemies=[],projectiles=[];const monitorScreens=[];let moveSpeedMultiplier=1,cameraSensitivity=1,audioVolume=.65,audioContext=null;let doorTarget=new THREE.Vector3(0,0,-7.5);
@@ -435,7 +436,7 @@ function spawnEnemy(big=false){const g=new THREE.Group();const material=new THRE
 function shoot(){if(ammo<=0){if(!reloadUntil)reloadUntil=performance.now()+2200;return}ammo--;updateHud();const origin=player.position.clone().add(new THREE.Vector3(0,1.4,0));const direction=new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw));const mesh=sphere(.09,new THREE.MeshBasicMaterial({color:0xffd47b}),origin.x,origin.y,origin.z);scene.add(mesh);projectiles.push({mesh,velocity:direction.multiplyScalar(22),life:2})}
 function toastMsg(s){toast.textContent=s;clearTimeout(toastMsg.t);toastMsg.t=setTimeout(()=>toast.textContent='',2300)}
 function updateHud(){const set=(id,value)=>{const el=document.getElementById(id);if(el)el.style.width=Math.max(0,Math.min(100,value))+'%'};set('healthFill',health);set('energyFill',energy);set('ammoFill',ammo/maxAmmo*100);const hp=document.getElementById('healthValue'),ep=document.getElementById('energyValue'),ap=document.getElementById('ammoValue');if(hp)hp.textContent=Math.ceil(health);if(ep)ep.textContent=Math.ceil(energy);if(ap)ap.textContent=ammo+'/'+maxAmmo;const money=document.getElementById('moneyValue'),ramEl=document.getElementById('ramValue');if(money)money.textContent='$'+coins.toLocaleString('en-US');if(ramEl)ramEl.textContent=ram.toLocaleString('en-US');stats.textContent='KILLS '+kills+' · MONEY $'+coins+' · RAM '+ram}
-function startGame(){started=true;seated=true;layingDown=false;restingFurniture=restFurniture.find(x=>x.name==='Computer Chair')||null;setSeatedPose();gameRoot.classList.remove('prestart');controls.classList.remove('hidden');getUpBtn.style.display='inline-block';actionBtn.style.display='none';objective.textContent='Your sky home is your world. Decorate, upgrade, collect, and build your life here.';toastMsg('WELCOME HOME TO BLUUNBI ROOM')}
+function startGame(){started=true;seated=true;layingDown=false;restingFurniture=restFurniture.find(x=>x.name==='Computer Chair')||null;setSeatedPose();gameRoot.classList.remove('prestart');controls.classList.remove('hidden');getUpBtn.style.display='inline-block';jumpBtn.style.display='none';actionBtn.style.display='none';objective.textContent='Your sky home is your world. Decorate, upgrade, collect, and build your life here.';toastMsg('WELCOME HOME TO BLUUNBI ROOM')}
 let seated=true,layingDown=false,restingFurniture=null;
 let skyBaseMode=false,missionActive=false,jumpingToMission=false,jumpStartedAt=0,jumpOrigin=null;
 let skyDeckObjects=[];
@@ -451,7 +452,7 @@ function movePerson(obj,dt){
   const v=seated?new THREE.Vector3():forward.clone().multiplyScalar(-moveY).add(right.multiplyScalar(moveX));
   const inputAmount=seated?0:Math.min(1,v.length());
   if(v.lengthSq()>1)v.normalize();
-  const bikeBonus=bikeBuild.frame&&bikeBuild.engine&&bikeBuild.wheels?1.65:1;const speed=(missionActive?4.4:3.2)*moveSpeedMultiplier*bikeBonus;if(inputAmount>0&&energy>0)energy=Math.max(0,energy-dt*(missionActive?9:5));else energy=Math.min(maxEnergy,energy+dt*7);if(energy<=0)v.set(0,0,0);
+  const bikeBonus=bikeBuild.frame&&bikeBuild.engine&&bikeBuild.wheels?1.65:1;const homeBoost=!outside?1.8:1;const speed=(missionActive?4.4:3.2)*moveSpeedMultiplier*bikeBonus*homeBoost;if(!outside){energy=maxEnergy}else if(inputAmount>0&&energy>0)energy=Math.max(0,energy-dt*(missionActive?9:5));else energy=Math.min(maxEnergy,energy+dt*7);if(outside&&energy<=0)v.set(0,0,0);
   const previousX=player.position.x,previousZ=player.position.z;
   if(!seated)player.position.addScaledVector(v,speed*dt);
   // Solid furniture collision in the starting room. Resolve axes separately
@@ -534,6 +535,8 @@ function movePerson(obj,dt){
     player.rotation.x*=1-settle;
     player.rotation.z*=1-settle;
   }
+  // Layer jump height over the movement pose, then settle back onto the floor.
+  const floorY=player.position.y;if(jumpVelocity!==0||jumpHeight>0){jumpVelocity-=18*dt;jumpHeight=Math.max(0,jumpHeight+jumpVelocity*dt);if(jumpHeight===0)jumpVelocity=0;player.position.y=floorY+jumpHeight}
 }
 function enterOutside(){enterSkyDeck()}
 function updateEnemies(dt){if(!missionActive)return;if(gameTime>4&&enemies.length<8&&Math.random()<dt*.35)spawnEnemy(kills%5===4);for(let i=enemies.length-1;i>=0;i--){const e=enemies[i],to=player.position.clone().sub(e.position);to.y=0;const dist=to.length();if(dist>1.45)e.position.addScaledVector(to.normalize(),e.userData.speed*dt);else{health-=dt*5;updateHud();if(health<=0){health=100;kills=Math.max(0,kills-1);e.position.z-=5;toastMsg('YOU RECOVERED')}}e.lookAt(player.position.x,0,player.position.z);if(e.position.z>player.position.z+13){scene.remove(e);enemies.splice(i,1)}}}
@@ -694,7 +697,7 @@ function updateRoomActionPrompt(){
   const nearDoor=player.position.distanceTo(new THREE.Vector3(0,0,-17.1))<2.6;
   actionBtn.textContent=rest?(rest.kind==='bed'?'LAY DOWN':'SIT DOWN'):(item?'USE '+item.name:(nearDoor?'LEAVE HOUSE':'GO TO DOOR'));
 }
-getUpBtn.addEventListener('click',()=>{if(!started||outside||(!seated&&!layingDown))return;seated=false;layingDown=false;restingFurniture=null;if(partnerFigure){scene.remove(partnerFigure);partnerFigure=null}getUpBtn.style.display='none';actionBtn.style.display='inline-block';updateRoomActionPrompt();objective.textContent='You are standing in your room. Walk to the doorway to explore outside.';toastMsg('YOU GOT UP')});
+getUpBtn.addEventListener('click',()=>{if(!started||outside||(!seated&&!layingDown))return;seated=false;layingDown=false;restingFurniture=null;if(partnerFigure){scene.remove(partnerFigure);partnerFigure=null}getUpBtn.style.display='none';jumpBtn.style.display=outside?'none':'inline-block';actionBtn.style.display='inline-block';updateRoomActionPrompt();objective.textContent='You are standing in your room. Walk to the doorway to explore outside.';toastMsg('YOU GOT UP')});
 actionBtn.addEventListener('click',()=>{if(!started){startGame();return;}if(!outside){
   const rest=nearestRestSpot();
   if(rest){restingFurniture=rest;seated=rest.kind==='chair';layingDown=rest.kind==='bed';if(seated)setSeatedPose();else setLyingPose();player.position.set(rest.position.x,rest.kind==='bed'?.43:.12,rest.position.z);player.rotation.y=rest.rotation;if(rest.kind==='bed'&&partnerType&&relationshipPoints>=100)spawnPartnerOnBed();getUpBtn.textContent=rest.kind==='bed'?'GET UP':'STAND UP';getUpBtn.style.display='inline-block';actionBtn.style.display='none';objective.textContent=rest.kind==='bed'?(partnerType&&relationshipPoints>=100?'You are relaxing together. Press GET UP when ready.':'You are resting on the bed. Press GET UP when ready.'):'You are sitting down. Press STAND UP when you are ready.';toastMsg(rest.kind==='bed'?(partnerType&&relationshipPoints>=100?'RELAXING TOGETHER':'YOU LIE DOWN'):'YOU SAT DOWN');return}
@@ -748,4 +751,5 @@ window.addEventListener('blur',()=>{
 });
 window.addEventListener('keydown',e=>{if(e.key==='w'||e.key==='ArrowUp')moveY=-1;if(e.key==='s'||e.key==='ArrowDown')moveY=1;if(e.key==='a'||e.key==='ArrowLeft')moveX=-1;if(e.key==='d'||e.key==='ArrowRight')moveX=1;if(e.key===' ')attackHeld=true});window.addEventListener('keyup',e=>{if(['w','s','ArrowUp','ArrowDown'].includes(e.key))moveY=0;if(['a','d','ArrowLeft','ArrowRight'].includes(e.key))moveX=0;if(e.key===' ')attackHeld=false});
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+jumpBtn.addEventListener('click',()=>{if(!started||outside||seated||layingDown||jumpHeight>0)return;jumpVelocity=7.2;playUiTone(620)});
 updateHud();requestAnimationFrame(animate);
