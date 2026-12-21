@@ -99,10 +99,11 @@ function registerRestFurniture(name,kind,position,rotation=0){
 }
 function clearWorld(){while(scene.children.length){const o=scene.children[scene.children.length-1];scene.remove(o)}}
 function buildHouse(){
+  const homeStart=scene.children.length;
   // Floating cloud foundation beneath the entire home, visible from the sky terrace.
   const foundationCloud=new THREE.MeshStandardMaterial({color:0xeaf6fc,roughness:1});
   const foundationShade=new THREE.MeshStandardMaterial({color:0xb8d8e9,roughness:1});
-  box(15,1.8,19,foundationShade,0,-1.65,0);
+  box(15,1.6,19,foundationShade,0,-1.35,0);
   for(let i=0;i<30;i++){const a=i*2.399,rad=7.8+(i%4)*.75;const puff=sphere(1,i%4===0?foundationShade:foundationCloud,Math.cos(a)*rad,-2.05-(i%3)*.35,Math.sin(a)*rad);puff.scale.set(1.8+(i%3)*.35,.78+(i%2)*.18,1.7+(i%4)*.2)}
   // stone chamber and flagstone floor
   box(13,.5,17,mats.floor,0,-.28,0);box(13,7,.5,mats.stone,0,3.25,-8.5);box(.5,7,17,mats.stone,-6.5,3.25,0);box(.5,7,17,mats.stone,6.5,3.25,0);
@@ -306,6 +307,7 @@ function buildHouse(){
   }
   // room pillars
   for(const xx of [-6.8,6.8])for(const zz of [-7,7]){box(.6,6.1,.6,mats.darkStone,xx,3,zz);box(.9,.25,.9,mats.wood,xx,6.1,zz)}
+  homeBaseObjects=scene.children.slice(homeStart);
 }
 function buildSkyBalcony(){
   scene.background=new THREE.Color(0x83c8ef);scene.fog=new THREE.Fog(0x9bd5f3,55,175);
@@ -336,6 +338,7 @@ function startMissionJump(){
 }
 function launchMissionWorld(){
   skyDeckObjects.forEach(object=>scene.remove(object));skyDeckObjects=[];
+  homeBaseObjects.forEach(object=>scene.remove(object));homeBaseObjects=[];
   jumpingToMission=false;skyBaseMode=false;missionActive=true;controls.classList.remove('sky-mode');controls.classList.add('outside-mode');
   scene.background=new THREE.Color(0xf0a06f);scene.fog=new THREE.Fog(0xd58b69,28,100);buildOutside();player.position.set(0,0,-1);yaw=0;
   actionBtn.style.display='inline-block';actionBtn.textContent='EXPLORE';objective.textContent='MISSION WORLD  ·  The ruined road stretches into the dark. Stay alert.';toastMsg('MISSION STARTED');
@@ -365,6 +368,7 @@ function startGame(){started=true;seated=true;layingDown=false;restingFurniture=
 let seated=true,layingDown=false,restingFurniture=null;
 let skyBaseMode=false,missionActive=false,jumpingToMission=false,jumpStartedAt=0,jumpOrigin=null;
 let skyDeckObjects=[];
+let homeBaseObjects=[];
 function setSeatedPose(){const rig=player.userData;player.rotation.x=0;player.rotation.z=0;rig.leftLeg.rotation.x=1.38;rig.rightLeg.rotation.x=1.38;rig.leftLeg.rotation.z=0;rig.rightLeg.rotation.z=0;rig.leftArm.rotation.x=1.18;rig.rightArm.rotation.x=1.18;rig.leftArm.rotation.z=0;rig.rightArm.rotation.z=0;}
 function setLyingPose(){const rig=player.userData;player.rotation.x=Math.PI/2;player.rotation.z=0;rig.leftLeg.rotation.x=0;rig.rightLeg.rotation.x=0;rig.leftLeg.rotation.z=0;rig.rightLeg.rotation.z=0;rig.leftArm.rotation.x=0;rig.rightArm.rotation.x=0;rig.leftArm.rotation.z=.12;rig.rightArm.rotation.z=-.12;}
 setSeatedPose();
