@@ -415,20 +415,38 @@ function buildHouse(){
   const worldScreenFrame=new THREE.MeshStandardMaterial({color:0x111820,metalness:.88,roughness:.2});
   const worldScreenTrim=new THREE.MeshStandardMaterial({color:0x6bdcf5,emissive:0x1688a5,emissiveIntensity:1.1,metalness:.65,roughness:.2});
   const worldScreen=new THREE.Group();worldScreen.position.set(0,4.45,-1.55);scene.add(worldScreen);
-  const tvBody=new THREE.Mesh(new THREE.BoxGeometry(10.8,5.7,.42),worldScreenFrame);tvBody.castShadow=true;worldScreen.add(tvBody);
+  // Half-size wall display with an animated world feed and live player progression.
+  const tvBody=new THREE.Mesh(new THREE.BoxGeometry(5.4,2.85,.42),worldScreenFrame);tvBody.castShadow=true;worldScreen.add(tvBody);
   const tvCanvas=document.createElement('canvas');tvCanvas.width=1280;tvCanvas.height=680;const tvCtx=tvCanvas.getContext('2d');
   const tvTexture=new THREE.CanvasTexture(tvCanvas);tvTexture.colorSpace=THREE.SRGBColorSpace;
-  const tvPanel=new THREE.Mesh(new THREE.PlaneGeometry(10.45,5.34),new THREE.MeshBasicMaterial({map:tvTexture,toneMapped:false}));tvPanel.position.set(0,0,.225);worldScreen.add(tvPanel);
-  for(const y of [-2.78,2.78]){const trim=new THREE.Mesh(new THREE.BoxGeometry(10.8,.055,.06),worldScreenTrim);trim.position.set(0,y,.25);worldScreen.add(trim)}
-  const tvGlow=new THREE.PointLight(0x56cfff,1.35,15);tvGlow.position.set(0,4.4,-4.1);scene.add(tvGlow);
+  const tvPanel=new THREE.Mesh(new THREE.PlaneGeometry(5.225,2.67),new THREE.MeshBasicMaterial({map:tvTexture,toneMapped:false}));tvPanel.position.set(0,0,.225);worldScreen.add(tvPanel);
+  for(const y of [-1.4,1.4]){const trim=new THREE.Mesh(new THREE.BoxGeometry(5.4,.055,.06),worldScreenTrim);trim.position.set(0,y,.25);worldScreen.add(trim)}
+  const tvGlow=new THREE.PointLight(0x56cfff,1.05,9);tvGlow.position.set(0,4.4,-4.1);scene.add(tvGlow);
   updateLivingWorldPreview=(time=0)=>{
-    const ctx=tvCtx,w=1280,h=680;const sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#193a58');sky.addColorStop(.58,'#8ab6c4');sky.addColorStop(1,'#e1c99b');ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
-    ctx.fillStyle='#f4d99a';ctx.beginPath();ctx.arc(1030,135,62,0,Math.PI*2);ctx.fill();
-    for(let i=0;i<13;i++){const x=i*104-20,bh=150+(i*47%190);ctx.fillStyle=['#344b5b','#526777','#6d7e87'][i%3];ctx.fillRect(x,300-bh,78,bh);ctx.fillStyle='#d9e6dd';for(let yy=320-bh;yy<285;yy+=36)for(let xx=x+13;xx<x+68;xx+=25)ctx.fillRect(xx,yy,10,15)}
-    ctx.fillStyle='#3e514e';ctx.fillRect(0,430,w,250);ctx.fillStyle='#343b40';ctx.fillRect(0,500,w,180);ctx.fillStyle='#e7d9ad';for(let x=0;x<w;x+=160)ctx.fillRect(x,584,82,7);
-    for(let i=0;i<9;i++){const x=((i*177+time*(18+i%3*7))%(w+100))-50,y=438+(i%3)*15,s=.78+(i%4)*.1;ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.strokeStyle='#18212a';ctx.lineWidth=9;ctx.lineCap='round';const stride=Math.sin(time*.006+i*1.7)*17;ctx.beginPath();ctx.moveTo(0,-42);ctx.lineTo(-stride,-4);ctx.moveTo(0,-42);ctx.lineTo(stride,0);ctx.stroke();ctx.fillStyle=['#b64b45','#e3b95c','#4e91a8','#d5d9df'][i%4];ctx.fillRect(-12,-75,24,38);ctx.fillStyle='#b98162';ctx.beginPath();ctx.arc(0,-87,11,0,Math.PI*2);ctx.fill();ctx.restore()}
-    for(let i=0;i<4;i++){const x=((i*350+time*(.045+i*.004))%(w+180))-90;ctx.fillStyle=['#c94e48','#e1e5e6','#3e82a8','#c8a24d'][i];ctx.fillRect(x,535,118,38);ctx.fillStyle='#a9d0dc';ctx.fillRect(x+23,540,39,17);ctx.fillStyle='#111820';ctx.beginPath();ctx.arc(x+25,575,11,0,Math.PI*2);ctx.arc(x+91,575,11,0,Math.PI*2);ctx.fill()}
-    ctx.fillStyle='#07121d';ctx.fillRect(28,24,470,76);ctx.fillStyle='#8beaff';ctx.font='bold 28px Arial';ctx.fillText('BLUUNBI WORLD NETWORK',50,56);ctx.fillStyle='#fff';ctx.font='bold 22px Arial';ctx.fillText('EARTH · CITY DISTRICT / LIVE FEED',50,85);tvTexture.needsUpdate=true;
+    const ctx=tvCtx,w=1280,h=680,feedW=760;
+    const sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#193a58');sky.addColorStop(.58,'#8ab6c4');sky.addColorStop(1,'#e1c99b');ctx.fillStyle=sky;ctx.fillRect(0,0,feedW,h);
+    ctx.save();ctx.beginPath();ctx.rect(0,0,feedW,h);ctx.clip();
+    ctx.fillStyle='#f4d99a';ctx.beginPath();ctx.arc(590,135,48,0,Math.PI*2);ctx.fill();
+    for(let i=0;i<10;i++){const x=i*84-20,bh=150+(i*47%190);ctx.fillStyle=['#344b5b','#526777','#6d7e87'][i%3];ctx.fillRect(x,300-bh,65,bh);ctx.fillStyle='#d9e6dd';for(let yy=320-bh;yy<285;yy+=36)for(let xx=x+10;xx<x+58;xx+=24)ctx.fillRect(xx,yy,9,15)}
+    ctx.fillStyle='#3e514e';ctx.fillRect(0,430,feedW,250);ctx.fillStyle='#343b40';ctx.fillRect(0,500,feedW,180);ctx.fillStyle='#e7d9ad';for(let x=0;x<feedW;x+=140)ctx.fillRect(x,584,72,7);
+    for(let i=0;i<8;i++){const x=((i*137+time*(14+i%3*6))%(feedW+100))-50,y=438+(i%3)*15,s=.78+(i%4)*.1;ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.strokeStyle='#18212a';ctx.lineWidth=9;ctx.lineCap='round';const stride=Math.sin(time*.006+i*1.7)*17;ctx.beginPath();ctx.moveTo(0,-42);ctx.lineTo(-stride,-4);ctx.moveTo(0,-42);ctx.lineTo(stride,0);ctx.stroke();ctx.fillStyle=['#b64b45','#e3b95c','#4e91a8','#d5d9df'][i%4];ctx.fillRect(-12,-75,24,38);ctx.fillStyle='#b98162';ctx.beginPath();ctx.arc(0,-87,11,0,Math.PI*2);ctx.fill();ctx.restore()}
+    for(let i=0;i<3;i++){const x=((i*290+time*(.04+i*.004))%(feedW+160))-80;ctx.fillStyle=['#c94e48','#e1e5e6','#3e82a8'][i];ctx.fillRect(x,535,100,34);ctx.fillStyle='#a9d0dc';ctx.fillRect(x+20,540,34,15);ctx.fillStyle='#111820';ctx.beginPath();ctx.arc(x+22,575,10,0,Math.PI*2);ctx.arc(x+78,575,10,0,Math.PI*2);ctx.fill()}
+    ctx.restore();
+    ctx.fillStyle='#07131e';ctx.fillRect(feedW,0,w-feedW,h);
+    ctx.fillStyle='#8beaff';ctx.font='bold 34px Arial';ctx.fillText('PLAYER PROGRESS',feedW+34,55);
+    ctx.fillStyle='#dceaf2';ctx.font='bold 22px Arial';ctx.fillText('LEVEL '+playerLevel+' / '+playerLevelCeiling,feedW+34,96);
+    const bar=(label,value,max,y,color)=>{const pct=Math.max(0,Math.min(100,value/max*100));ctx.fillStyle='#dceaf2';ctx.font='bold 19px Arial';ctx.fillText(label+'  '+value+'/'+max+'  '+Math.round(pct)+'%',feedW+34,y);ctx.fillStyle='#263b49';ctx.fillRect(feedW+34,y+13,420,12);ctx.fillStyle=color;ctx.fillRect(feedW+34,y+13,420*pct/100,12)};
+    bar('LEVEL XP',playerXp,100,145,'#54dff4');
+    bar('ELIMINATIONS',kills,100,205,'#f1bd62');
+    bar('RELATIONSHIP',relationshipPoints,100,265,'#ee91c7');
+    const partsDone=Object.values(bikeBuild).filter(Boolean).length;
+    bar('DIRTBIKE BUILD',partsDone,3,325,'#8fe0a5');
+    ctx.fillStyle='#8beaff';ctx.font='bold 23px Arial';ctx.fillText('UNLOCKS',feedW+34,405);
+    const unlocks=[['EARTH CITY',true],['DIRTBIKE · LVL 30',playerLevel>=30],['SHOOTING RANGE · LVL 80',playerLevel>=80],['MAX LEVEL · 165',playerLevel>=165]];
+    unlocks.forEach((u,i)=>{const y=450+i*48;ctx.fillStyle=u[1]?'#8ff0bf':'#9aabb7';ctx.font='bold 19px Arial';ctx.fillText((u[1]?'✓ ':'LOCKED · ')+u[0],feedW+34,y)});
+    ctx.fillStyle='#8beaff';ctx.font='bold 19px Arial';ctx.fillText('RAM '+ram.toLocaleString('en-US')+'   CASH $'+coins.toLocaleString('en-US'),feedW+34,655);
+    ctx.fillStyle='#07121d';ctx.fillRect(20,20,480,72);ctx.fillStyle='#8beaff';ctx.font='bold 26px Arial';ctx.fillText('BLUUNBI WORLD NETWORK',40,51);ctx.fillStyle='#fff';ctx.font='bold 20px Arial';ctx.fillText((cityWorldMode?'EARTH · CITY DISTRICT':'HOME BASE')+' / LIVE FEED',40,79);
+    tvTexture.needsUpdate=true;
   };
   updateLivingWorldPreview(0);
   // Industrial extraction duct above the dirtbike workshop on the back-left wall.
