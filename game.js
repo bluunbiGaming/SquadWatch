@@ -242,6 +242,7 @@ function buildHouse(){
   }
   box(13,2,.5,garageWall,0,6,-18);
   // Centered entrance door and architectural surround.
+  const worldScreenTrim=new THREE.MeshStandardMaterial({color:0x6bdcf5,emissive:0x1688a5,emissiveIntensity:1.1,metalness:.65,roughness:.2});
   const doorFrameMat=new THREE.MeshStandardMaterial({color:0xc9d6df,metalness:.88,roughness:.2});
   const doorPanelMat=new THREE.MeshPhysicalMaterial({color:0x142735,metalness:.68,roughness:.22,transmission:.12,transparent:true,opacity:.94});
   box(3.65,6.15,.28,doorFrameMat,0,3.075,-17.68);
@@ -423,7 +424,6 @@ function buildHouse(){
   workstationRig.rotation.y=Math.PI;
   // Oversized living-world display replaces the suspended chair above the transporter.
   const worldScreenFrame=new THREE.MeshStandardMaterial({color:0x111820,metalness:.88,roughness:.2});
-  const worldScreenTrim=new THREE.MeshStandardMaterial({color:0x6bdcf5,emissive:0x1688a5,emissiveIntensity:1.1,metalness:.65,roughness:.2});
   const worldScreen=new THREE.Group();worldScreen.position.set(10.8,3.25,-17.42);scene.add(worldScreen);
   // Double the previous display size; centered in the right-hand wall bay between door and corner.
   worldScreen.position.set(8,3.45,-17.42);
