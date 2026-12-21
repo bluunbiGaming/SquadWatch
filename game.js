@@ -868,38 +868,6 @@ document.getElementById('phoneDevelopment').addEventListener('click',()=>{phoneP
 document.getElementById('phoneRecover').addEventListener('click',recoverToSafeCheckpoint);
 
 
-let recoverySnapshots=[],lastRecoveryCapture=0;
-function captureRecoverySnapshot(now){
-  if(!started||now-lastRecoveryCapture<250)return;
-  lastRecoveryCapture=now;
-  recoverySnapshots.push({
-    time:now,position:player.position.clone(),yaw,rotation:player.rotation.clone(),
-    cameraPosition:camera.position.clone(),cameraQuaternion:camera.quaternion.clone(),
-    outside,skyBaseMode,seated,layingDown,restingFurniture
-  });
-  while(recoverySnapshots.length&&now-recoverySnapshots[0].time>9000)recoverySnapshots.shift();
-}
-function recoverToSafeCheckpoint(){
-  const now=performance.now(),targetTime=now-5000;
-  const compatible=recoverySnapshots.filter(point=>point.outside===outside&&point.skyBaseMode===skyBaseMode);
-  let checkpoint=null;
-  for(const point of compatible){if(point.time<=targetTime)checkpoint=point;else break}
-  if(!checkpoint)checkpoint=compatible[0]||recoverySnapshots[0];
-  if(!checkpoint){toastMsg('SAFE CHECKPOINT IS NOT READY YET');return}
-  player.position.copy(checkpoint.position);player.rotation.copy(checkpoint.rotation);yaw=checkpoint.yaw;
-  camera.position.copy(checkpoint.cameraPosition);camera.quaternion.copy(checkpoint.cameraQuaternion);
-  seated=checkpoint.seated;layingDown=checkpoint.layingDown;restingFurniture=checkpoint.restingFurniture;
-  if(seated)setSeatedPose();else if(layingDown)setLyingPose();
-  endCameraDrag({});resetStick();attackHeld=false;
-  if(typeof desktop!=='undefined')desktop.classList.remove('open');
-  phonePanel.classList.remove('open');
-  getUpBtn.style.display=(seated||layingDown)?'inline-block':'none';
-  actionBtn.style.display=(seated||layingDown)?'none':'inline-block';
-  updateRoomActionPrompt();
-  toastMsg('SAFE POSITION RESTORED · YOUR PROGRESS IS KEPT');
-  playUiTone(620);
-}
-
 let previous=performance.now();
 function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-previous)/1000,.04);previous=now;
   // One complete in-game day lasts 24 real minutes: one game hour per real minute.
