@@ -645,7 +645,7 @@ function startGame(){
     console.error('BLUUNBI ROOM failed to start:',error);
     if(startButton){startButton.disabled=false;startButton.textContent='TRY AGAIN';}
     const title=document.querySelector('#startScreen .startTitle');
-    if(title)title.textContent='ROOM LOADING ERROR';
+    if(title)title.textContent='ROOM LOADING ERROR: '+(error&&error.message?error.message:'unknown error');
   }
 }
 let skyBaseMode=false,missionActive=false,jumpingToMission=false,jumpStartedAt=0,jumpOrigin=null;
@@ -967,13 +967,7 @@ function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-prev
   camera.position.lerp(desired,.14);
   if(!outside){camera.position.x=THREE.MathUtils.clamp(camera.position.x,-15.25,15.25);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-17.25,17.25);}else if(skyBaseMode){camera.position.x=THREE.MathUtils.clamp(camera.position.x,-11,11);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-29,-6);}
   const look=player.position.clone().add(new THREE.Vector3(-Math.sin(yaw)*2,1.35,-Math.cos(yaw)*2));camera.lookAt(look);captureRecoverySnapshot(now);renderer.render(scene,camera)}
-// Skip the unreliable start overlay and enter the home base automatically.
-gameRoot.classList.remove('prestart');
-controls.classList.remove('hidden');
-objective.textContent='';
-camera.position.set(0,3.0,8.2);
-camera.lookAt(0,1.2,1.2);
-startGame();
+// Start only after every module-level state value and event handler is initialized.
 function nearestRestSpot(){if(outside)return null;let nearest=null,best=Infinity;for(const item of restFurniture){const d=player.position.distanceTo(item.position);if(d<item.radius&&d<best){best=d;nearest=item}}return nearest;}
 function nearestRoomInteractable(){
   if(outside)return null;
@@ -1041,3 +1035,11 @@ window.addEventListener('blur',()=>{
 window.addEventListener('keydown',e=>{if(e.key==='w'||e.key==='ArrowUp')moveY=-1;if(e.key==='s'||e.key==='ArrowDown')moveY=1;if(e.key==='a'||e.key==='ArrowLeft')moveX=-1;if(e.key==='d'||e.key==='ArrowRight')moveX=1;if(e.key===' ')attackHeld=true});window.addEventListener('keyup',e=>{if(['w','s','ArrowUp','ArrowDown'].includes(e.key))moveY=0;if(['a','d','ArrowLeft','ArrowRight'].includes(e.key))moveX=0;if(e.key===' ')attackHeld=false});
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 updateHud();requestAnimationFrame(animate);
+
+// Start the room after the full module has initialized, avoiding early access to later state.
+gameRoot.classList.remove('prestart');
+controls.classList.remove('hidden');
+objective.textContent='';
+camera.position.set(0,3.0,8.2);
+camera.lookAt(0,1.2,1.2);
+startGame();
