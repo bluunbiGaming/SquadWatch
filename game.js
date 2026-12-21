@@ -149,8 +149,7 @@ function buildHouse(){
   const sky=new THREE.Mesh(new THREE.PlaneGeometry(8.6,5),new THREE.MeshBasicMaterial({color:0x9bd5f3}));sky.position.set(0,2.45,-90);scene.add(sky);
   const distantCloudMat=new THREE.MeshStandardMaterial({color:0xf4fbff,roughness:1});
   for(let i=0;i<9;i++){const cloud=sphere(1.2,distantCloudMat,-16+i*4,1+Math.sin(i)*1.5,-32-(i%3)*7);cloud.scale.set(2.8,.65,1.25)}
-  // Keep the room intentionally minimal: the workstation and bedroom bed are the only furniture.
-  box(3,.45,2,mats.wood,4.5,.55,5.8);box(3.1,.25,2.1,mats.cloth,4.5,.9,5.8);
+  // The bedroom bed has been removed to open up the home-base floor space.
   // Subtle ceiling lighting remains, without extra furniture.
   for(const [lx,lz] of [[-1,-1],[3,4]]){const lamp=sphere(.12,new THREE.MeshStandardMaterial({color:0xffc46a,emissive:0xff9d34,emissiveIntensity:1.5}),lx,5.35,lz);const light=new THREE.PointLight(0xffbd68,1.0,6);light.position.set(lx,5.2,lz);scene.add(light)}
   // Luxury workstation: polished black marble/glass top, champagne-gold trim and sculpted metal supports.
@@ -204,38 +203,7 @@ function buildHouse(){
   }
   box(.68,.07,.34,mats.iron,0,1.34,2.6);
   box(.13,.045,.18,mats.gold,.62,1.34,2.59);
-  // Network hardware: a premium modem/router pair with visible status lights and antennas.
-  const modemMat=new THREE.MeshStandardMaterial({color:0x161e27,metalness:.55,roughness:.3});
-  const modemTop=new THREE.MeshStandardMaterial({color:0x283746,metalness:.45,roughness:.35});
-  box(.82,.16,.52,modemMat,2.02,1.36,2.48);
-  box(.72,.025,.42,modemTop,2.02,1.455,2.48,false);
-  for(let i=0;i<4;i++){
-    const antenna=cylinder(.018,.022,.58,mats.iron,1.72+i*.2,1.72,2.65,8);
-    antenna.rotation.z=(i-1.5)*-.12;
-  }
-  for(let i=0;i<5;i++){
-    const led=sphere(.025,new THREE.MeshBasicMaterial({color:[0x39e58c,0x39e58c,0x42baff,0x42baff,0xf5d36c][i]}),1.76+i*.13,1.48,2.205);
-  }
-  // A second compact modem sits on the side shelf, with status LEDs.
-  box(.62,.14,.42,modemMat,-2.12,1.0,-1.1);
-  box(.52,.02,.32,modemTop,-2.12,1.08,-1.1,false);
-  for(let i=0;i<3;i++)sphere(.022,new THREE.MeshBasicMaterial({color:0x48dc9a}),-2.28+i*.14,1.095,-.88);
-  // Flexible visible cables run from all three displays into the router and down the desk.
-  const cableMat=new THREE.MeshStandardMaterial({color:0x080d12,roughness:.72});
-  const cableAccent=new THREE.MeshStandardMaterial({color:0x303c46,roughness:.55});
-  function addCable(points,material=cableMat,radius=.025){
-    const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));
-    const tube=new THREE.Mesh(new THREE.TubeGeometry(curve,32,radius,7,false),material);
-    tube.castShadow=true;scene.add(tube);return tube;
-  }
-  for(const mx of [-1.68,0,1.68]){
-    addCable([[mx,1.38,2.12],[mx,1.28,2.55],[mx*.65,1.22,2.88],[1.92,1.25,2.68]],cableMat,.022);
-  }
-  addCable([[1.92,1.27,2.68],[2.05,.95,2.95],[2.55,.48,3.05],[2.75,.12,3.25]],cableMat,.03);
-  addCable([[2.75,.12,3.25],[2.9,.08,2.2],[2.8,.08,1.2],[2.2,.1,.7]],cableAccent,.022);
-  addCable([[-2.12,1.0,-1.1],[-1.75,.82,-.75],[-1.45,.25,-.1],[-.9,.08,.55]],cableMat,.022);
-  // A few bundled power/network leads are clipped neatly along the back of the desk.
-  addCable([[-2.25,1.13,2.78],[-1.2,1.12,2.92],[0,1.12,2.94],[1.2,1.12,2.92],[2.25,1.13,2.78]],cableAccent,.018);
+  // Modems, routers and all visible desk cables have been removed for a clean setup.
 
   // Rotate the entire workstation assembly as one unit so the monitor faces point toward the doorway.
   const workstationParts=scene.children.splice(workstationStart);
@@ -268,7 +236,6 @@ function buildHouse(){
   cylinder(.09,.12,.34,mats.gold,5.9,1.1,-2.2,8);
   // Register nearby objects for physical walk-up interactions
   roomInteractables.length=0;
-  registerRestFurniture('Bedroom Bed','bed',new THREE.Vector3(4.5,0,5.8),Math.PI);
   // Four physical homebase stations: each has a distinct silhouette, lit console and walk-up interaction.
   const stationMetal=new THREE.MeshStandardMaterial({color:0x202b35,metalness:.78,roughness:.28});
   const stationTrim=new THREE.MeshStandardMaterial({color:0xb99a61,metalness:.82,roughness:.24});
@@ -383,7 +350,7 @@ function buildHouse(){
   const bikeRubber=new THREE.MeshStandardMaterial({color:0x17191b,roughness:1});
   const bikePaint=new THREE.MeshStandardMaterial({color:0x9a3026,metalness:.35,roughness:.62});
   const bikeGlow=new THREE.MeshStandardMaterial({color:0xe7b75f,emissive:0x8b4d16,emissiveIntensity:.4});
-  dirtbikeRig=new THREE.Group();dirtbikeRig.position.set(-11.4,0,13.2);dirtbikeRig.rotation.y=Math.PI;dirtbikeRig.scale.setScalar(1.38);scene.add(dirtbikeRig);
+  dirtbikeRig=new THREE.Group();dirtbikeRig.position.set(-11.4,0,13.2);dirtbikeRig.rotation.y=Math.PI;dirtbikeRig.scale.setScalar(1.48);scene.add(dirtbikeRig);
   // Full-footprint glossy carbon-fiber bay floor, beneath the bike and complete workbench.
   const carbonCanvas=document.createElement('canvas');carbonCanvas.width=512;carbonCanvas.height=512;
   const carbonCtx=carbonCanvas.getContext('2d');carbonCtx.fillStyle='#10151b';carbonCtx.fillRect(0,0,512,512);
@@ -395,9 +362,9 @@ function buildHouse(){
   }
   const carbonTexture=new THREE.CanvasTexture(carbonCanvas);carbonTexture.wrapS=carbonTexture.wrapT=THREE.RepeatWrapping;carbonTexture.repeat.set(2,2);
   const carbonMaterial=new THREE.MeshPhysicalMaterial({map:carbonTexture,color:0xb8c2cc,metalness:.82,roughness:.19,clearcoat:1,clearcoatRoughness:.12});
-  const carbonPlatform=new THREE.Mesh(new THREE.BoxGeometry(6.5,.12,6.2),carbonMaterial);carbonPlatform.position.set(0,.025,.95);carbonPlatform.receiveShadow=true;carbonPlatform.castShadow=true;dirtbikeRig.add(carbonPlatform);
+  const carbonPlatform=new THREE.Mesh(new THREE.BoxGeometry(7.0,.12,6.7),carbonMaterial);carbonPlatform.position.set(0,.025,.95);carbonPlatform.receiveShadow=true;carbonPlatform.castShadow=true;dirtbikeRig.add(carbonPlatform);
   const carbonEdge=new THREE.MeshStandardMaterial({color:0x87939d,metalness:.92,roughness:.2});
-  const carbonTrim=new THREE.Mesh(new THREE.BoxGeometry(6.58,.07,6.28),carbonEdge);carbonTrim.position.set(0,-.035,.95);dirtbikeRig.add(carbonTrim);
+  const carbonTrim=new THREE.Mesh(new THREE.BoxGeometry(7.08,.07,6.78),carbonEdge);carbonTrim.position.set(0,-.035,.95);dirtbikeRig.add(carbonTrim);
   const bikeAdd=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;dirtbikeRig.add(m);return m};
   bikeVisualParts.frontWheel=bikeAdd(new THREE.TorusGeometry(.48,.095,10,24),bikeRubber,-.95,.58,0);bikeVisualParts.frontWheel.rotation.y=Math.PI/2;bikeVisualParts.frontWheel.visible=false;
   bikeVisualParts.rearWheel=bikeAdd(new THREE.TorusGeometry(.48,.095,10,24),bikeRubber,.95,.58,0);bikeVisualParts.rearWheel.rotation.y=Math.PI/2;
@@ -474,7 +441,7 @@ function buildHouse(){
   forgeCtx.fillStyle='#170e27';forgeCtx.fillRect(0,0,1024,256);forgeCtx.strokeStyle='#b58aff';forgeCtx.lineWidth=12;forgeCtx.strokeRect(12,12,1000,232);
   forgeCtx.fillStyle='#ffffff';forgeCtx.font='bold 88px Arial';forgeCtx.textAlign='center';forgeCtx.textBaseline='middle';forgeCtx.shadowColor='#9b62ff';forgeCtx.shadowBlur=22;forgeCtx.fillText('CUSTOMIZE GUNS',512,128);
   const forgeSignMesh=new THREE.Mesh(new THREE.PlaneGeometry(4.8,1.2),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(forgeSign),toneMapped:false}));
-  forgeSignMesh.position.set(0,3.35,2.45);gunForge.add(forgeSignMesh);
+  forgeSignMesh.position.set(0,3.35,2.45);forgeSignMesh.rotation.y=Math.PI;gunForge.add(forgeSignMesh);
   for(let i=0;i<5;i++){
     const tool=forgePart(new THREE.BoxGeometry(.38,.08,.22),i%2?forgeEdge:forgeViolet,-1.7+i*.85,1.35,2.35);
     tool.rotation.z=(i-2)*.12;
@@ -615,7 +582,6 @@ function movePerson(obj,dt){
     const bodyRadius=.42;
     const solidFurniture=[
       {minX:-2.58,maxX:2.58,minZ:1.25,maxZ:3.08},
-      {minX:2.88,maxX:6.12,minZ:4.62,maxZ:6.98},
       {minX:-5.35,maxX:-3.95,minZ:-4.48,maxZ:-3.02},
       {minX:-2.25,maxX:-.85,minZ:-4.48,maxZ:-3.02},
       {minX:.85,maxX:2.25,minZ:-4.48,maxZ:-3.02},
