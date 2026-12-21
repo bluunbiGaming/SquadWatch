@@ -482,6 +482,33 @@ function buildHouse(){
   bikeUnlockSign=new THREE.Mesh(new THREE.PlaneGeometry(4.8,1.2),new THREE.MeshBasicMaterial({map:bikeUnlockTexture,transparent:true,side:THREE.DoubleSide,toneMapped:false}));
   bikeUnlockSign.position.set(0,4.05,.15);dirtbikeRig.add(bikeUnlockSign);refreshBikeUnlockSign();
   addRoomInteractable('DIRTBIKE WORKSHOP',-11.4,10.1,'Repair and build your dirtbike here.',3.25,'bike');
+  // Bedroom and wardrobe suite centered on the back wall between the bike bay and gun forge.
+  const suiteMetal=new THREE.MeshStandardMaterial({color:0x202b35,metalness:.82,roughness:.22});
+  const suiteGold=new THREE.MeshStandardMaterial({color:0xc8a568,metalness:.9,roughness:.2});
+  const suiteFabric=new THREE.MeshStandardMaterial({color:0x253e53,roughness:.82});
+  const suiteGlow=new THREE.MeshStandardMaterial({color:0x69eaff,emissive:0x168ca8,emissiveIntensity:1.05,metalness:.45,roughness:.24});
+  const bedroomBed=new THREE.Group();bedroomBed.position.set(-2.2,0,14.35);bedroomBed.rotation.y=Math.PI;scene.add(bedroomBed);
+  const bedBase=new THREE.Mesh(new THREE.BoxGeometry(2.65,.48,3.45),suiteMetal);bedBase.position.y=.34;bedBase.castShadow=true;bedroomBed.add(bedBase);
+  const bedMattress=new THREE.Mesh(new THREE.BoxGeometry(2.58,.28,3.35),suiteFabric);bedMattress.position.y=.69;bedMattress.castShadow=true;bedroomBed.add(bedMattress);
+  const bedHead=new THREE.Mesh(new THREE.BoxGeometry(2.72,1.35,.22),suiteMetal);bedHead.position.set(0,1.05,1.7);bedroomBed.add(bedHead);
+  const bedHeadTrim=new THREE.Mesh(new THREE.BoxGeometry(2.35,.055,.04),suiteGold);bedHeadTrim.position.set(0,1.48,1.575);bedroomBed.add(bedHeadTrim);
+  for(const x of [-.68,.68]){const pillow=new THREE.Mesh(new THREE.BoxGeometry(.9,.2,.62),new THREE.MeshStandardMaterial({color:0xe5e9ed,roughness:.92}));pillow.position.set(x,.91,1.02);bedroomBed.add(pillow)}
+  const bedUnderGlow=new THREE.Mesh(new THREE.BoxGeometry(2.45,.045,3.15),suiteGlow);bedUnderGlow.position.y=.08;bedroomBed.add(bedUnderGlow);
+  registerRestFurniture('Home Base Bed','bed',bedroomBed.position,bedroomBed.rotation.y);
+  addRoomInteractable('HOME BASE BED',-2.2,14.35,'Rest on your bed.',2.35,'bed');
+  // Walk-in gear closet with illuminated hanging rails and a full-length mirror.
+  const wardrobe=new THREE.Group();wardrobe.position.set(2.65,0,15.75);scene.add(wardrobe);
+  const wardrobeBack=new THREE.Mesh(new THREE.BoxGeometry(3.25,3.35,.24),suiteMetal);wardrobeBack.position.set(0,1.68,0);wardrobe.add(wardrobeBack);
+  for(const x of [-1.55,1.55]){const side=new THREE.Mesh(new THREE.BoxGeometry(.16,3.35,1.15),suiteGold);side.position.set(x,1.68,.48);wardrobe.add(side)}
+  const wardrobeTop=new THREE.Mesh(new THREE.BoxGeometry(3.25,.18,1.15),suiteGold);wardrobeTop.position.set(0,3.28,.48);wardrobe.add(wardrobeTop);
+  const wardrobeBase=new THREE.Mesh(new THREE.BoxGeometry(3.25,.2,1.15),suiteMetal);wardrobeBase.position.set(0,.12,.48);wardrobe.add(wardrobeBase);
+  const closetRail=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,2.45,12),suiteGold);closetRail.rotation.z=Math.PI/2;closetRail.position.set(0,2.65,.22);wardrobe.add(closetRail);
+  for(let i=0;i<5;i++){const hanger=new THREE.Mesh(new THREE.TorusGeometry(.13,.018,6,14,Math.PI),suiteGlow);hanger.position.set(-.95+i*.48,2.35,.22);hanger.rotation.z=Math.PI;wardrobe.add(hanger);const garment=new THREE.Mesh(new THREE.BoxGeometry(.32,.78,.12),new THREE.MeshStandardMaterial({color:[0x315c7a,0x7b3940,0xb28a49,0x354b3b,0x565b70][i],roughness:.85}));garment.position.set(-.95+i*.48,1.9,.22);wardrobe.add(garment)}
+  const mirror=new THREE.Mesh(new THREE.PlaneGeometry(.82,2.25),new THREE.MeshPhysicalMaterial({color:0x9ad5e4,metalness:.9,roughness:.12,transparent:true,opacity:.72,side:THREE.DoubleSide}));mirror.position.set(0,1.85,1.075);wardrobe.add(mirror);
+  const closetSignCanvas=document.createElement('canvas');closetSignCanvas.width=768;closetSignCanvas.height=144;const closetSignCtx=closetSignCanvas.getContext('2d');closetSignCtx.fillStyle='#07131e';closetSignCtx.fillRect(0,0,768,144);closetSignCtx.strokeStyle='#69eaff';closetSignCtx.lineWidth=8;closetSignCtx.strokeRect(6,6,756,132);closetSignCtx.fillStyle='#ffffff';closetSignCtx.font='bold 54px Arial';closetSignCtx.textAlign='center';closetSignCtx.textBaseline='middle';closetSignCtx.fillText('WARDROBE',384,74);
+  const closetSign=new THREE.Mesh(new THREE.PlaneGeometry(2.8,.52),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(closetSignCanvas),toneMapped:false,side:THREE.DoubleSide}));closetSign.position.set(0,3.72,.08);wardrobe.add(closetSign);
+  addRoomInteractable('WARDROBE',2.65,14.2,'Change your character gear and outfits here.',2.4,'wardrobe');
+
   // CUSTOMIZE GUNS: a dedicated wrist-weapon forge in the back-right corner.
   const gunForge=new THREE.Group();gunForge.position.set(11.4,0,13.2);scene.add(gunForge);
   const forgeDark=new THREE.MeshStandardMaterial({color:0x171324,metalness:.82,roughness:.24});
@@ -926,6 +953,12 @@ function showStation(kind){
 
   desktop.classList.add('open');
   desktop.querySelector('#desktopTabs').style.display='none';
+  if(kind==='wardrobe'){
+    desktop.querySelector('#desktopTitle').textContent='BLUUNBI ROOM / WARDROBE';
+    const clothing=shopCatalog.filter(item=>item.category==='Gear'&&ownedItems.includes(item.name));
+    desktopContent.innerHTML='<div class="desktopCard"><strong>YOUR CLOSET</strong><p>Clothing and gear you purchase in the Shop will be stored here for changing before you head out.</p></div><div class="desktopCard"><strong>OWNED CLOTHING & GEAR</strong><p>'+(clothing.length?clothing.map(item=>item.name).join(' · '):'No clothing owned yet. Visit the Shop to buy your first outfit pieces.')+'</p></div><div class="desktopHint">Changing the character model into purchased outfits is not connected yet.</div>';
+    return;
+  }
   if(kind==='weapon'){
     desktop.querySelector('#desktopTitle').textContent='BLUUNBI ROOM / WEAPON FORGE';
     const groups=['PISTOL','MACHINE GUN','AUTOMATIC','BAZOOKA'];
