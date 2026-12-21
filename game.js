@@ -336,6 +336,46 @@ function buildHouse(){
     const label=new THREE.Mesh(new THREE.PlaneGeometry(3.7,.7),new THREE.MeshBasicMaterial({map:labelTex,toneMapped:false}));label.position.set(0,5.25,.05);rig.add(label);
     addRoomInteractable(def.name,def.x,def.z,def.message,2.05,def.kind);
   }
+  // Locked weapon showcase: 20 holographic blueprints, grouped by family.
+  const weaponRack=new THREE.Group();weaponRack.position.set(-11,0,-13.25);scene.add(weaponRack);
+  const rackFrame=new THREE.MeshStandardMaterial({color:0x101d29,metalness:.78,roughness:.28});
+  const rackGlow=new THREE.MeshBasicMaterial({color:0x36dff5,transparent:true,opacity:.22,side:THREE.DoubleSide});
+  const rackBack=new THREE.Mesh(new THREE.PlaneGeometry(8.7,5.9),rackGlow);rackBack.position.set(0,3.55,-.12);weaponRack.add(rackBack);
+  for(const x of [-4.42,4.42]){const rail=new THREE.Mesh(new THREE.BoxGeometry(.08,6,.12),rackFrame);rail.position.set(x,3.55,0);weaponRack.add(rail)}
+  for(const y of [0.55,6.55]){const rail=new THREE.Mesh(new THREE.BoxGeometry(8.9,.08,.12),rackFrame);rail.position.set(0,y,0);weaponRack.add(rail)}
+  const holoGunMat=new THREE.MeshBasicMaterial({color:0x67eaff,transparent:true,opacity:.82,wireframe:true,depthWrite:false});
+  const holoGunCore=new THREE.MeshBasicMaterial({color:0x8ef5ff,transparent:true,opacity:.36,depthWrite:false});
+  weaponBlueprints.forEach((weapon,index)=>{
+    const col=index%5,row=Math.floor(index/5),x=-3.5+col*1.75,y=1.25+row*1.35;
+    const model=new THREE.Group();model.position.set(x,y,.1);weaponRack.add(model);
+    const part=(geo,mat,px,py,pz)=>{const mesh=new THREE.Mesh(geo,mat);mesh.position.set(px,py,pz);model.add(mesh);return mesh};
+    const length=weapon.type==='pistol'?.55:weapon.type==='machine'?.92:weapon.type==='automatic'?1.05:1.2;
+    if(weapon.type==='bazooka'){
+      const tube=part(new THREE.CylinderGeometry(.12,.12,length,12),holoGunCore,0,.02,0);tube.rotation.z=Math.PI/2;
+      const rim=part(new THREE.TorusGeometry(.12,.025,6,16),holoGunMat,length/2,.02,0);rim.rotation.y=Math.PI/2;
+      part(new THREE.BoxGeometry(.2,.18,.16),holoGunMat,-.28,-.14,0);
+    }else{
+      part(new THREE.BoxGeometry(length,.13,.12),holoGunCore,0,.02,0);
+      part(new THREE.BoxGeometry(weapon.type==='pistol'?.22:.32,.1,.13),holoGunMat,-length*.48,.02,0);
+      part(new THREE.BoxGeometry(weapon.type==='pistol'?.2:.34,.055,.07),holoGunMat,length*.5,.045,0);
+      part(new THREE.BoxGeometry(.12,.23,.12),holoGunMat,-.02,-.14,0);
+      if(weapon.type!=='pistol')part(new THREE.BoxGeometry(.18,.08,.1),holoGunMat,-length*.28,.15,0);
+      if(weapon.type==='automatic')part(new THREE.BoxGeometry(.24,.07,.08),holoGunMat,-length*.55,-.03,0);
+    }
+    const plaque=document.createElement('canvas');plaque.width=512;plaque.height=128;
+    const ctx=plaque.getContext('2d');ctx.fillStyle='rgba(3,15,25,.92)';ctx.fillRect(0,0,512,128);
+    ctx.strokeStyle='#54e8ff';ctx.lineWidth=5;ctx.strokeRect(3,3,506,122);
+    ctx.textAlign='center';ctx.fillStyle='#ffffff';ctx.font='bold 34px Arial';ctx.fillText(weapon.name.toUpperCase(),256,43);
+    ctx.fillStyle='#74eaff';ctx.font='bold 24px Arial';ctx.fillText('LEVEL '+weapon.level+'  ·  '+weapon.ram+' RAM',256,77);
+    ctx.fillStyle='#ffca72';ctx.font='bold 23px Arial';ctx.fillText('LOCKED BLUEPRINT',256,108);
+    const tex=new THREE.CanvasTexture(plaque);tex.colorSpace=THREE.SRGBColorSpace;
+    const sign=new THREE.Mesh(new THREE.PlaneGeometry(1.55,.39),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,toneMapped:false}));
+    sign.position.set(0,-.47,.04);model.add(sign);
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(.52,.012,6,32),holoGunMat);ring.position.y=.02;model.add(ring);
+  });
+  const rackTitleCanvas=document.createElement('canvas');rackTitleCanvas.width=1024;rackTitleCanvas.height=128;
+  const rackTitleCtx=rackTitleCanvas.getContext('2d');rackTitleCtx.fillStyle='#06131f';rackTitleCtx.fillRect(0,0,1024,128);rackTitleCtx.strokeStyle='#54e8ff';rackTitleCtx.lineWidth=7;rackTitleCtx.strokeRect(5,5,1014,118);rackTitleCtx.fillStyle='#e8fbff';rackTitleCtx.font='bold 58px Arial';rackTitleCtx.textAlign='center';rackTitleCtx.textBaseline='middle';rackTitleCtx.fillText('WEAPON BLUEPRINT ARCHIVE · 20 LOCKED',512,66);
+  const rackTitle=new THREE.Mesh(new THREE.PlaneGeometry(7.8,.98),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(rackTitleCanvas),transparent:true,toneMapped:false}));rackTitle.position.set(0,7.15,.04);weaponRack.add(rackTitle);
   // Dirtbike repair bay: a neglected bike frame, loose parts and a battered workbench.
   const bikeMetal=new THREE.MeshStandardMaterial({color:0x343b40,metalness:.72,roughness:.48});
   const bikeRust=new THREE.MeshStandardMaterial({color:0x70442f,metalness:.28,roughness:.86});
@@ -615,6 +655,28 @@ const shopCatalog=[
 ];
 let shopCategory='All';
 const stationLevels={weapon:0,gear:0,pet:0};
+const weaponBlueprints=[
+ {family:'PISTOL',name:'Sidekick',level:5,ram:100,type:'pistol'},
+ {family:'PISTOL',name:'Viper',level:7,ram:175,type:'pistol'},
+ {family:'PISTOL',name:'Magnum',level:9,ram:250,type:'pistol'},
+ {family:'PISTOL',name:'Ranger',level:12,ram:350,type:'pistol'},
+ {family:'PISTOL',name:'Phantom',level:16,ram:500,type:'pistol'},
+ {family:'MACHINE GUN',name:'Buzzsaw',level:10,ram:600,type:'machine'},
+ {family:'MACHINE GUN',name:'Rattler',level:15,ram:800,type:'machine'},
+ {family:'MACHINE GUN',name:'Cyclone',level:20,ram:1000,type:'machine'},
+ {family:'MACHINE GUN',name:'Bulldog',level:25,ram:1250,type:'machine'},
+ {family:'MACHINE GUN',name:'Thunder',level:29,ram:1500,type:'machine'},
+ {family:'AUTOMATIC',name:'AR-Scout',level:30,ram:1800,type:'automatic'},
+ {family:'AUTOMATIC',name:'Striker',level:38,ram:2200,type:'automatic'},
+ {family:'AUTOMATIC',name:'Vandal',level:46,ram:2600,type:'automatic'},
+ {family:'AUTOMATIC',name:'Tempest',level:54,ram:3000,type:'automatic'},
+ {family:'AUTOMATIC',name:'Dominion',level:59,ram:3500,type:'automatic'},
+ {family:'BAZOOKA',name:'RPG-Scout',level:60,ram:4500,type:'bazooka'},
+ {family:'BAZOOKA',name:'Warhead',level:85,ram:6000,type:'bazooka'},
+ {family:'BAZOOKA',name:'Siegebreaker',level:110,ram:7500,type:'bazooka'},
+ {family:'BAZOOKA',name:'Titan',level:135,ram:9000,type:'bazooka'},
+ {family:'BAZOOKA',name:'Oblivion',level:165,ram:12000,type:'bazooka'}
+];
 let craftedItems=[];
 const stationInfo={
  weapon:{title:'WEAPON FORGE',subtitle:'Tune your weapons before leaving the homebase.',label:'Weapon damage',cost:40,levelKey:'weapon',detail:'Each upgrade increases your weapon damage.'},
@@ -672,6 +734,12 @@ const qt=desktopContent.querySelector('#qualityTime');if(qt)qt.addEventListener(
 function showStation(kind){
   desktop.classList.add('open');
   desktop.querySelector('#desktopTabs').style.display='none';
+  if(kind==='weapon'){
+    desktop.querySelector('#desktopTitle').textContent='BLUUNBI ROOM / WEAPON FORGE';
+    const groups=['PISTOL','MACHINE GUN','AUTOMATIC','BAZOOKA'];
+    desktopContent.innerHTML='<div class="desktopCard"><strong>WEAPON BLUEPRINT ARCHIVE</strong><p>Twenty holographic weapon designs are on display. Every blueprint is currently locked. Character level and RAM requirements are previews only; weapon unlocking and equipping are not active yet.</p><div class="desktopRow"><span>PLAYER LEVEL</span><strong>'+playerLevel+'</strong></div><div class="desktopRow"><span>AVAILABLE RAM</span><strong>'+ram+'</strong></div></div>'+groups.map(group=>'<div class="desktopCard"><strong>'+group+' SERIES</strong><div class="desktopHint">Five designs · all currently locked</div>'+weaponBlueprints.filter(w=>w.family===group).map(w=>'<div class="desktopRow"><span>'+w.name+' · LEVEL '+w.level+'</span><strong>'+w.ram+' RAM · LOCKED</strong></div>').join('')+'</div>').join('')+'<div class="desktopHint">The archive previews the long-term weapon path. No weapon can be claimed or equipped from this screen yet.</div>';
+    return;
+  }
   if(kind==='bike'){
     const stages=[{key:'frame',name:'REPAIR FRAME',ram:60,money:80,scrap:8,desc:'Straighten the bent frame and replace damaged brackets.'},{key:'engine',name:'REBUILD ENGINE',ram:100,money:140,scrap:12,desc:'Fit a rebuilt engine and reconnect the fuel and drive systems.'},{key:'wheels',name:'FIT WHEELS & TIRES',ram:80,money:100,scrap:10,desc:'Replace the missing wheel parts and fit off-road tires.'}];
     desktop.querySelector('#desktopTitle').textContent='BLUUNBI ROOM / DIRTBIKE WORKSHOP';
