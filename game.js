@@ -348,6 +348,35 @@ function buildHouse(){
   const podLabel=new THREE.Mesh(new THREE.PlaneGeometry(2.8,.58),new THREE.MeshBasicMaterial({map:podLabelTex,toneMapped:false,side:THREE.DoubleSide}));
   podLabel.position.set(0,5.02,.24);companionRig.add(podLabel);
   addRoomInteractable('COMPANION POD',-14.15,0.8,'Companion Pod ready. Train and upgrade your pets here.',2.4,'pet');
+  // Floor-level companion arrival pad: the pet's designated place after acquisition.
+  const petPad=new THREE.Group();petPad.position.set(-13.55,0,0.8);scene.add(petPad);
+  const petPadBaseMat=new THREE.MeshStandardMaterial({color:0x172633,metalness:.82,roughness:.25});
+  const petPadGoldMat=new THREE.MeshStandardMaterial({color:0xc6a45f,metalness:.86,roughness:.2});
+  const petPadLightMat=new THREE.MeshBasicMaterial({color:0x67eaff,transparent:true,opacity:.82});
+  const petPadBase=new THREE.Mesh(new THREE.CylinderGeometry(.88,.96,.14,48),petPadBaseMat);
+  petPadBase.position.y=.09;petPadBase.castShadow=true;petPad.add(petPadBase);
+  const petPadTop=new THREE.Mesh(new THREE.CylinderGeometry(.73,.78,.035,48),petPadGoldMat);
+  petPadTop.position.y=.18;petPad.add(petPadTop);
+  const petPadRing=new THREE.Mesh(new THREE.TorusGeometry(.78,.035,10,64),petPadLightMat);
+  petPadRing.rotation.x=-Math.PI/2;petPadRing.position.y=.205;petPad.add(petPadRing);
+  const petPadInnerRing=new THREE.Mesh(new THREE.TorusGeometry(.48,.018,8,48),petPadLightMat);
+  petPadInnerRing.rotation.x=-Math.PI/2;petPadInnerRing.position.y=.21;petPad.add(petPadInnerRing);
+  // Paw-shaped light marker in the center.
+  const pawToePositions=[[-.16,.34],[.16,.34],[-.29,.08],[.29,.08]];
+  for(const [px,pz] of pawToePositions){
+    const toe=new THREE.Mesh(new THREE.SphereGeometry(.095,12,10),petPadLightMat);
+    toe.scale.set(1,.12,1.18);toe.position.set(px,.225,pz);petPad.add(toe);
+  }
+  const pawHeel=new THREE.Mesh(new THREE.SphereGeometry(.19,16,12),petPadLightMat);
+  pawHeel.scale.set(1,.12,.82);pawHeel.position.set(0,.225,-.17);petPad.add(pawHeel);
+  const petPadNameCanvas=document.createElement('canvas');petPadNameCanvas.width=512;petPadNameCanvas.height=96;
+  const petPadNameCtx=petPadNameCanvas.getContext('2d');petPadNameCtx.fillStyle='#07131e';petPadNameCtx.fillRect(0,0,512,96);
+  petPadNameCtx.strokeStyle='#67eaff';petPadNameCtx.lineWidth=6;petPadNameCtx.strokeRect(4,4,504,88);
+  petPadNameCtx.fillStyle='#ffffff';petPadNameCtx.font='bold 42px Arial';petPadNameCtx.textAlign='center';petPadNameCtx.textBaseline='middle';petPadNameCtx.fillText('COMPANION ARRIVAL',256,50);
+  const petPadNameTex=new THREE.CanvasTexture(petPadNameCanvas);petPadNameTex.colorSpace=THREE.SRGBColorSpace;
+  const petPadName=new THREE.Mesh(new THREE.PlaneGeometry(1.9,.36),new THREE.MeshBasicMaterial({map:petPadNameTex,toneMapped:false,side:THREE.DoubleSide}));
+  petPadName.position.set(0,.03,-1.12);petPad.add(petPadName);
+
   // Locked weapon showcase: 20 holographic blueprints, grouped by family.
   const weaponRack=new THREE.Group();weaponRack.position.set(-11,0,-13.25);scene.add(weaponRack);
   const rackFrame=new THREE.MeshStandardMaterial({color:0x101d29,metalness:.78,roughness:.28});
