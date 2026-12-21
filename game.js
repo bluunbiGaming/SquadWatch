@@ -422,6 +422,64 @@ function buildHouse(){
   bikeUnlockSign=new THREE.Mesh(new THREE.PlaneGeometry(4.8,1.2),new THREE.MeshBasicMaterial({map:bikeUnlockTexture,transparent:true,side:THREE.DoubleSide,toneMapped:false}));
   bikeUnlockSign.position.set(0,4.05,.15);dirtbikeRig.add(bikeUnlockSign);refreshBikeUnlockSign();
   addRoomInteractable('DIRTBIKE WORKSHOP',-11.4,10.1,'Repair and build your dirtbike here.',3.25,'bike');
+  // CUSTOMIZE GUNS: a dedicated wrist-weapon forge in the back-right corner.
+  const gunForge=new THREE.Group();gunForge.position.set(11.4,0,13.2);scene.add(gunForge);
+  const forgeDark=new THREE.MeshStandardMaterial({color:0x171324,metalness:.82,roughness:.24});
+  const forgeViolet=new THREE.MeshStandardMaterial({color:0x542b88,metalness:.72,roughness:.25});
+  const forgeEdge=new THREE.MeshStandardMaterial({color:0xb58aff,emissive:0x6535b0,emissiveIntensity:.72,metalness:.55,roughness:.22});
+  const forgeGlass=new THREE.MeshPhysicalMaterial({color:0x9e7bff,metalness:.2,roughness:.12,transparent:true,opacity:.28,clearcoat:1});
+  const forgePart=(geo,mat,x,y,z,parent=gunForge)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m};
+  // Distinct amethyst-and-graphite floor so this bay is visually separate from the carbon bike platform.
+  forgePart(new THREE.BoxGeometry(6.7,.13,6.35),forgeDark,0,.025,0);
+  forgePart(new THREE.BoxGeometry(6.52,.035,6.17),new THREE.MeshStandardMaterial({color:0x302047,metalness:.62,roughness:.3}),0,.105,0);
+  for(const x of [-3.25,3.25])forgePart(new THREE.BoxGeometry(.07,.075,6.25),forgeEdge,x,.16,0);
+  for(const z of [-3.08,3.08])forgePart(new THREE.BoxGeometry(6.5,.075,.07),forgeEdge,0,.16,z);
+  // Three individual forging pedestals and holographic wrist-gun silhouettes.
+  const wristTypes=[
+    {name:'PULSE CUFF',accent:0x62e9ff,shape:'pulse'},
+    {name:'ARC CASTER',accent:0xb58aff,shape:'arc'},
+    {name:'NOVA BRACER',accent:0xffbd68,shape:'nova'}
+  ];
+  wristTypes.forEach((item,i)=>{
+    const x=-2.05+i*2.05,z=-.25;
+    const accent=new THREE.MeshStandardMaterial({color:item.accent,emissive:item.accent,emissiveIntensity:.48,metalness:.45,roughness:.24});
+    const pedestal=new THREE.Group();pedestal.position.set(x,0,z);gunForge.add(pedestal);
+    forgePart(new THREE.CylinderGeometry(.68,.78,.22,8),forgeDark,0,.25,0,pedestal);
+    forgePart(new THREE.CylinderGeometry(.58,.58,.035,32),accent,0,.38,0,pedestal);
+    forgePart(new THREE.TorusGeometry(.52,.025,8,40),accent,0,.43,0,pedestal).rotation.x=Math.PI/2;
+    const cuff=forgePart(new THREE.TorusGeometry(.34,.105,12,32,Math.PI*1.55),forgeGlass,0,1.03,0,pedestal);
+    cuff.rotation.x=Math.PI/2;
+    forgePart(new THREE.BoxGeometry(.62,.16,.32),forgeDark,0,1.0,0,pedestal);
+    forgePart(new THREE.BoxGeometry(item.shape==='pulse'?.38:.25,.12,.48),accent,0,1.12,-.08,pedestal);
+    forgePart(new THREE.CylinderGeometry(.09,.13,.32,10),forgeDark,0,1.0,.28,pedestal).rotation.x=Math.PI/2;
+    if(item.shape==='arc'){
+      for(let n=0;n<3;n++)forgePart(new THREE.TorusGeometry(.18+n*.09,.018,6,28),accent,0,1.25+n*.035,-.1,pedestal);
+    }else if(item.shape==='nova'){
+      for(let n=0;n<4;n++){const fin=forgePart(new THREE.BoxGeometry(.1,.26,.12),accent,Math.cos(n*Math.PI/2)*.32,1.15,Math.sin(n*Math.PI/2)*.32,pedestal);fin.rotation.y=n*Math.PI/2}
+    }else{
+      forgePart(new THREE.SphereGeometry(.14,12,10),accent,0,1.28,-.12,pedestal);
+    }
+    const holoRing=forgePart(new THREE.TorusGeometry(.82,.012,6,48),accent,0,1.78,0,pedestal);holoRing.rotation.x=Math.PI/2;
+    const tag=document.createElement('canvas');tag.width=512;tag.height=128;const ctx=tag.getContext('2d');
+    ctx.fillStyle='#100d1b';ctx.fillRect(0,0,512,128);ctx.strokeStyle='#'+item.accent.toString(16).padStart(6,'0');ctx.lineWidth=6;ctx.strokeRect(5,5,502,118);
+    ctx.fillStyle='#ffffff';ctx.font='bold 42px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(item.name,256,66);
+    const tagMesh=new THREE.Mesh(new THREE.PlaneGeometry(1.55,.39),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(tag),transparent:true,toneMapped:false}));
+    tagMesh.position.set(0,2.15,.42);pedestal.add(tagMesh);
+  });
+  // Rear tool wall, illuminated forge sign and suspended component display.
+  forgePart(new THREE.BoxGeometry(5.8,2.25,.22),forgeDark,0,2.0,2.72);
+  forgePart(new THREE.BoxGeometry(5.55,1.98,.035),forgeViolet,0,2.0,2.59);
+  const forgeSign=document.createElement('canvas');forgeSign.width=1024;forgeSign.height=256;const forgeCtx=forgeSign.getContext('2d');
+  forgeCtx.fillStyle='#170e27';forgeCtx.fillRect(0,0,1024,256);forgeCtx.strokeStyle='#b58aff';forgeCtx.lineWidth=12;forgeCtx.strokeRect(12,12,1000,232);
+  forgeCtx.fillStyle='#ffffff';forgeCtx.font='bold 88px Arial';forgeCtx.textAlign='center';forgeCtx.textBaseline='middle';forgeCtx.shadowColor='#9b62ff';forgeCtx.shadowBlur=22;forgeCtx.fillText('CUSTOMIZE GUNS',512,128);
+  const forgeSignMesh=new THREE.Mesh(new THREE.PlaneGeometry(4.8,1.2),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(forgeSign),toneMapped:false}));
+  forgeSignMesh.position.set(0,3.35,2.45);gunForge.add(forgeSignMesh);
+  for(let i=0;i<5;i++){
+    const tool=forgePart(new THREE.BoxGeometry(.38,.08,.22),i%2?forgeEdge:forgeViolet,-1.7+i*.85,1.35,2.35);
+    tool.rotation.z=(i-2)*.12;
+    forgePart(new THREE.SphereGeometry(.11,10,8),forgeEdge,-1.7+i*.85,1.55,2.34);
+  }
+  addRoomInteractable('CUSTOMIZE GUNS WORKSHOP',11.4,10.1,'Forge and customize your own wrist guns here.',3.1,'customizeGuns');
   // room pillars
   for(const xx of [-15.5,15.5])for(const zz of [-17.5,17.5]){box(.6,6.1,.6,mats.darkStone,xx,3,zz);box(.9,.25,.9,mats.wood,xx,6.1,zz)}
   homeBaseObjects=scene.children.slice(homeStart);
@@ -738,6 +796,11 @@ function showStation(kind){
     desktop.querySelector('#desktopTitle').textContent='BLUUNBI ROOM / WEAPON FORGE';
     const groups=['PISTOL','MACHINE GUN','AUTOMATIC','BAZOOKA'];
     desktopContent.innerHTML='<div class="desktopCard"><strong>WEAPON BLUEPRINT ARCHIVE</strong><p>Twenty holographic weapon designs are on display. Every blueprint is currently locked. Character level and RAM requirements are previews only; weapon unlocking and equipping are not active yet.</p><div class="desktopRow"><span>PLAYER LEVEL</span><strong>'+playerLevel+'</strong></div><div class="desktopRow"><span>AVAILABLE RAM</span><strong>'+ram+'</strong></div></div>'+groups.map(group=>'<div class="desktopCard"><strong>'+group+' SERIES</strong><div class="desktopHint">Five designs · all currently locked</div>'+weaponBlueprints.filter(w=>w.family===group).map(w=>'<div class="desktopRow"><span>'+w.name+' · LEVEL '+w.level+'</span><strong>'+w.ram+' RAM · LOCKED</strong></div>').join('')+'</div>').join('')+'<div class="desktopHint">The archive previews the long-term weapon path. No weapon can be claimed or equipped from this screen yet.</div>';
+    return;
+  }
+  if(kind==='customizeGuns'){
+    desktop.querySelector('#desktopTitle').textContent='BLUUNBI ROOM / CUSTOMIZE GUNS';
+    desktopContent.innerHTML='<div class="desktopCard"><strong>WRIST-GUN FORGE</strong><p>Design a personal weapon style by forging its components. Choose one of three wrist-gun frames: Pulse Cuff, Arc Caster or Nova Bracer.</p><div class="desktopRow"><span>AVAILABLE RAM</span><strong>'+ram+'</strong></div></div><div class="desktopCard"><strong>THREE FORGE BAYS</strong><div class="desktopRow"><span>PULSE CUFF</span><strong>WRIST GUN I</strong></div><div class="desktopRow"><span>ARC CASTER</span><strong>WRIST GUN II</strong></div><div class="desktopRow"><span>NOVA BRACER</span><strong>WRIST GUN III</strong></div></div><div class="desktopCard"><strong>COMPONENT FORGING</strong><p>Each component will require RAM before its forge timer begins. Example: a component with an eight-hour build time must finish its full eight-hour timer. This is a visual design preview; crafting, timers and purchases are not active yet.</p></div>';
     return;
   }
   if(kind==='bike'){
