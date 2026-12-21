@@ -97,6 +97,7 @@ function makePerson(){
 }
 const player=makePerson(0x293a42);player.position.set(0,.12,5.0);player.rotation.y=0;player.visible=false;
 let yaw=0,moveX=0,moveY=0,cameraMoveX=0,cameraMoveY=0,cameraPitch=0,started=false,outside=false,attackHeld=false,coins=0,ram=0,kills=0,health=100,energy=100,ammo=30,maxAmmo=30,reloadUntil=0,lastShot=0,fireTime=0,gameTime=0;
+const playerVelocity=new THREE.Vector3();
 let worldBuilt=false;
 let homeLevel=1,playerLevel=1,playerXp=0,relationshipPoints=0,relationshipLevel=0,partnerType='',partnerFigure=null;
 const playerLevelCeiling=165;
@@ -1088,7 +1089,7 @@ function startGame(){
     player.visible=true;
     seated=false;layingDown=false;
     restingFurniture=null;
-    player.position.set(0,.12,5.0);player.rotation.set(0,0,0);yaw=0;
+    player.position.set(0,.12,5.0);player.rotation.set(0,0,0);playerVelocity.set(0,0,0);yaw=0;
     player.userData.leftLeg.rotation.set(0,0,0);player.userData.rightLeg.rotation.set(0,0,0);player.userData.leftArm.rotation.set(0,0,0);player.userData.rightArm.rotation.set(0,0,0);
     started=true;
     gameRoot.classList.add('started');
@@ -1124,38 +1125,41 @@ setSeatedPose();
 function movePerson(obj,dt){
   const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
   const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
-  // While seated, joystick/keyboard movement is ignored. Only the GET UP
-  // action button is allowed to release the player from the chair.
-  const v=seated?new THREE.Vector3():forward.clone().multiplyScalar(-moveY).add(right.multiplyScalar(moveX));
-  const inputAmount=seated?0:Math.min(1,v.length());
-  if(v.lengthSq()>1)v.normalize();
-  const bikeBonus=bikeBuild.frame&&bikeBuild.engine&&bikeBuild.wheels?1.65:1;const homeBoost=!outside?1.8:1;const speed=(missionActive?4.4:3.2)*moveSpeedMultiplier*bikeBonus*homeBoost;if(!outside){energy=maxEnergy}else if(inputAmount>0&&energy>0)energy=Math.max(0,energy-dt*(missionActive?9:5));else energy=Math.min(maxEnergy,energy+dt*7);if(outside&&energy<=0)v.set(0,0,0);
+  // Smooth acceleration and braking replace the old instant on/off joystick motion.
+  const desiredDirection=seated?new THREE.Vector3():forward.clone().multiplyScalar(-moveY).add(right.multiplyScalar(moveX));
+  const rawInputAmount=seated?0:Math.min(1,desiredDirection.length());
+  if(desiredDirection.lengthSq()>1)desiredDirection.normalize();
+  const bikeBonus=bikeBuild.frame&&bikeBuild.engine&&bikeBuild.wheels?1.65:1;
+  const homeBoost=!outside?1.8:1;
+  const speed=(missionActive?4.4:3.2)*moveSpeedMultiplier*bikeBonus*homeBoost;
+  if(!outside){energy=maxEnergy}else if(rawInputAmount>0&&energy>0)energy=Math.max(0,energy-dt*(missionActive?9:5));else energy=Math.min(maxEnergy,energy+dt*7);
+  if(outside&&energy<=0)desiredDirection.set(0,0,0);
+  const desiredVelocity=desiredDirection.multiplyScalar(speed);
+  const response=rawInputAmount>.02?11.5:15.5;
+  playerVelocity.lerp(desiredVelocity,1-Math.exp(-response*dt));
+  if(seated)playerVelocity.set(0,0,0);
+  const v=playerVelocity.clone();
+  const inputAmount=Math.min(1,v.length()/Math.max(speed,.001));
   const previousX=player.position.x,previousZ=player.position.z;
-  if(!seated)player.position.addScaledVector(v,speed*dt);
+  if(!seated)player.position.addScaledVector(v,dt);
   if(inputAmount>.12){sfxStepTimer-=dt;if(sfxStepTimer<=0){playSfx('footstep');sfxStepTimer=.39}}else sfxStepTimer=0;
-  // Solid furniture collision in the starting room. Resolve axes separately
-  // so the player can slide along the edges of the desk and bed.
+  // Solid furniture collision. Stop only the blocked velocity axis so the player
+  // keeps sliding smoothly along furniture instead of sticking at corners.
   if(!outside&&!seated){
     const bodyRadius=.42;
     const solidFurniture=[
       {minX:-2.58,maxX:2.58,minZ:1.25,maxZ:3.08},
-      // Bed frame and mattress footprint.
       {minX:-3.7,maxX:-.7,minZ:12.35,maxZ:16.35},
-      // Wardrobe cabinet, including its side panels and projecting frame.
       {minX:.75,maxX:4.55,minZ:14.75,maxZ:16.65},
-      // The transporter pad remains walkable so players can step onto it.
-      // The shooting-range gate blocks the full entrance until Level 80.
       ...(!shootingRangeUnlocked?[{minX:15.75,maxX:16.55,minZ:6,maxZ:14}]:[]),
-
-      // Shooting-range corridor side walls and far target wall.
       {minX:16,maxX:30,minZ:5.55,maxZ:6.45},
       {minX:16,maxX:30,minZ:13.55,maxZ:14.45},
       {minX:29.55,maxX:30.45,minZ:6,maxZ:14}
     ];
     for(const obstacle of solidFurniture){
       const inside=(x,z)=>x>obstacle.minX-bodyRadius&&x<obstacle.maxX+bodyRadius&&z>obstacle.minZ-bodyRadius&&z<obstacle.maxZ+bodyRadius;
-      if(inside(player.position.x,previousZ))player.position.x=previousX;
-      if(inside(player.position.x,player.position.z))player.position.z=previousZ;
+      if(inside(player.position.x,previousZ)){player.position.x=previousX;playerVelocity.x=0;v.x=0}
+      if(inside(player.position.x,player.position.z)){player.position.z=previousZ;playerVelocity.z=0;v.z=0}
     }
   }
   // Keep the camera behind the character and make the entire character face
@@ -1484,7 +1488,7 @@ function recoverToSafeCheckpoint(){
   for(const point of compatible){if(point.time<=targetTime)checkpoint=point;else break}
   if(!checkpoint)checkpoint=compatible[0]||recoverySnapshots[0];
   if(!checkpoint){toastMsg('SAFE CHECKPOINT IS NOT READY YET');return}
-  player.position.copy(checkpoint.position);player.rotation.copy(checkpoint.rotation);yaw=checkpoint.yaw;
+  player.position.copy(checkpoint.position);player.rotation.copy(checkpoint.rotation);playerVelocity.set(0,0,0);yaw=checkpoint.yaw;
   camera.position.copy(checkpoint.cameraPosition);camera.quaternion.copy(checkpoint.cameraQuaternion);
   seated=checkpoint.seated;layingDown=checkpoint.layingDown;restingFurniture=checkpoint.restingFurniture;
   if(seated)setSeatedPose();else if(layingDown)setLyingPose();
@@ -1513,11 +1517,11 @@ function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-prev
   dayClockHours=(dayClockHours+dt/60)%24;const hour=dayClockHours;const daylight=THREE.MathUtils.clamp((Math.sin((hour-6)*Math.PI/12)+.12)/1.12,0,1);moon.intensity=.22+daylight*1.8;scene.children.forEach(o=>{if(o.isHemisphereLight)o.intensity=.35+daylight*1.35});
   const hh=Math.floor(hour),mm=Math.floor((hour-hh)*60),minuteKey=hh*60+mm,clockText=(hh%12||12).toString().padStart(2,'0')+':'+mm.toString().padStart(2,'0')+(hh<12?' AM':' PM');
   for(const w of dayCycleWindows){if(minuteKey!==lastDisplayedMinute){w.clockCtx.clearRect(0,0,512,128);w.clockCtx.fillStyle='#07131e';w.clockCtx.fillRect(0,0,512,128);w.clockCtx.fillStyle='#f4f8ff';w.clockCtx.font='bold 58px Arial';w.clockCtx.textAlign='center';w.clockCtx.textBaseline='middle';w.clockCtx.fillText(clockText,256,64);w.clockTexture.needsUpdate=true}}lastDisplayedMinute=minuteKey;
-  if(reloadUntil&&now>=reloadUntil){ammo=maxAmmo;reloadUntil=0;toastMsg('AMMO RELOADED');updateHud()}if(transporterPulseLight){const pulse=1+Math.sin(now*.0024)*.16;transporterPulseLight.intensity=5.2*pulse;transporterPulseMaterials.forEach(mat=>mat.emissiveIntensity=1.75+Math.sin(now*.0024)*.42)}if(started){updateLivingWorldPreview(now);updateWorkshopVent(dt,now);if(!outside){yaw=THREE.MathUtils.euclideanModulo(yaw-cameraMoveX*dt*2.35*cameraSensitivity+Math.PI,Math.PI*2)-Math.PI;cameraPitch=THREE.MathUtils.clamp(cameraPitch-cameraMoveY*dt*1.25,-.55,.55)}gameTime+=dt;updateHouseDog(dt);if(cityWorldMode)updateEarthCity(dt);if(jumpingToMission){const t=Math.min(1,(now-jumpStartedAt)/1550);player.position.x=jumpOrigin.x;player.position.z=jumpOrigin.z-5.2*t;player.position.y=Math.sin(Math.PI*t)*5.8;if(t>=1)launchMissionWorld()}else{movePerson(player,dt);if(!outside&&!seated&&!layingDown&&player.position.z<=-17.15)enterOutside();else if(skyBaseMode&&!jumpingToMission&&player.position.z>-16.85)returnToHomeBase()}updateEnemies(dt);updateShots(dt);if(cityWorldMode)updateCityActionPrompt();else if(!outside)updateRoomActionPrompt();else if(skyBaseMode)updateSkyActionPrompt();if(missionActive&&attackHeld&&now-lastShot>650){shoot();lastShot=now}if(Math.floor(now/250)!==Math.floor((now-dt*1000)/250))updateHud();fireTime+=dt;fireLight.intensity=3.5+Math.sin(now*.012)*.45}
+  if(reloadUntil&&now>=reloadUntil){ammo=maxAmmo;reloadUntil=0;toastMsg('AMMO RELOADED');updateHud()}if(transporterPulseLight){const pulse=1+Math.sin(now*.0024)*.16;transporterPulseLight.intensity=5.2*pulse;transporterPulseMaterials.forEach(mat=>mat.emissiveIntensity=1.75+Math.sin(now*.0024)*.42)}if(started){updateLivingWorldPreview(now);updateWorkshopVent(dt,now);if(!outside){yaw=THREE.MathUtils.euclideanModulo(yaw-cameraMoveX*dt*2.35*cameraSensitivity+Math.PI,Math.PI*2)-Math.PI;cameraPitch=THREE.MathUtils.clamp(cameraPitch-cameraMoveY*dt*1.25,-.48,.48)}gameTime+=dt;updateHouseDog(dt);if(cityWorldMode)updateEarthCity(dt);if(jumpingToMission){const t=Math.min(1,(now-jumpStartedAt)/1550);player.position.x=jumpOrigin.x;player.position.z=jumpOrigin.z-5.2*t;player.position.y=Math.sin(Math.PI*t)*5.8;if(t>=1)launchMissionWorld()}else{movePerson(player,dt);if(!outside&&!seated&&!layingDown&&player.position.z<=-17.15)enterOutside();else if(skyBaseMode&&!jumpingToMission&&player.position.z>-16.85)returnToHomeBase()}updateEnemies(dt);updateShots(dt);if(cityWorldMode)updateCityActionPrompt();else if(!outside)updateRoomActionPrompt();else if(skyBaseMode)updateSkyActionPrompt();if(missionActive&&attackHeld&&now-lastShot>650){shoot();lastShot=now}if(Math.floor(now/250)!==Math.floor((now-dt*1000)/250))updateHud();fireTime+=dt;fireLight.intensity=3.5+Math.sin(now*.012)*.45}
   const camOffset=new THREE.Vector3(Math.sin(yaw)*5,3.2+cameraPitch*2.0,Math.cos(yaw)*5.5);const desired=player.position.clone().add(camOffset);
   // Keep the indoor follow camera inside the room instead of letting it pass through walls.
   if(!outside){desired.x=THREE.MathUtils.clamp(desired.x,-15.25,29.15);desired.z=THREE.MathUtils.clamp(desired.z,-17.25,17.25);}else if(skyBaseMode){desired.x=THREE.MathUtils.clamp(desired.x,-11,11);desired.z=THREE.MathUtils.clamp(desired.z,-29,-6);}
-  camera.position.lerp(desired,1-Math.exp(-dt*8.5));
+  camera.position.lerp(desired,1-Math.exp(-dt*10.5));
   if(!outside){camera.position.x=THREE.MathUtils.clamp(camera.position.x,-15.25,29.15);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-17.25,17.25);}else if(skyBaseMode){camera.position.x=THREE.MathUtils.clamp(camera.position.x,-11,11);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-29,-6);}
   const look=player.position.clone().add(new THREE.Vector3(-Math.sin(yaw)*2,1.35+cameraPitch*2.2,-Math.cos(yaw)*2));camera.lookAt(look);captureRecoverySnapshot(now);renderer.render(scene,camera)}
 // Skip the unreliable start overlay and enter the home base automatically.
