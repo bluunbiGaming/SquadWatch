@@ -450,7 +450,7 @@ function buildHouse(){
     const cuff=forgePart(new THREE.TorusGeometry(.34,.105,12,32,Math.PI*1.55),forgeGlass,0,1.03,0,pedestal);
     cuff.rotation.x=Math.PI/2;
     forgePart(new THREE.BoxGeometry(.62,.16,.32),forgeDark,0,1.0,0,pedestal);
-    forgePart(new THREE.BoxGeometry(item.shape==='pulse'?.38:.25,.12,.48),accent,0,1.12,-.08,pedestal);
+    forgePart(new THREE.BoxGeometry(item.shape==='pulse' ? .38 : .25,.12,.48),accent,0,1.12,-.08,pedestal);
     forgePart(new THREE.CylinderGeometry(.09,.13,.32,10),forgeDark,0,1.0,.28,pedestal).rotation.x=Math.PI/2;
     if(item.shape==='arc'){
       for(let n=0;n<3;n++)forgePart(new THREE.TorusGeometry(.18+n*.09,.018,6,28),accent,0,1.25+n*.035,-.1,pedestal);
