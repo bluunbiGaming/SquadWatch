@@ -369,13 +369,27 @@ function buildHouse(){
   }
   const pawHeel=new THREE.Mesh(new THREE.SphereGeometry(.19,16,12),petPadLightMat);
   pawHeel.scale.set(1,.12,.82);pawHeel.position.set(0,.225,-.17);petPad.add(pawHeel);
-  const petPadNameCanvas=document.createElement('canvas');petPadNameCanvas.width=512;petPadNameCanvas.height=96;
-  const petPadNameCtx=petPadNameCanvas.getContext('2d');petPadNameCtx.fillStyle='#07131e';petPadNameCtx.fillRect(0,0,512,96);
-  petPadNameCtx.strokeStyle='#67eaff';petPadNameCtx.lineWidth=6;petPadNameCtx.strokeRect(4,4,504,88);
-  petPadNameCtx.fillStyle='#ffffff';petPadNameCtx.font='bold 42px Arial';petPadNameCtx.textAlign='center';petPadNameCtx.textBaseline='middle';petPadNameCtx.fillText('COMPANION ARRIVAL',256,50);
-  const petPadNameTex=new THREE.CanvasTexture(petPadNameCanvas);petPadNameTex.colorSpace=THREE.SRGBColorSpace;
-  const petPadName=new THREE.Mesh(new THREE.PlaneGeometry(1.9,.36),new THREE.MeshBasicMaterial({map:petPadNameTex,toneMapped:false,side:THREE.DoubleSide}));
-  petPadName.position.set(0,.03,-1.12);petPad.add(petPadName);
+  // Dedicated floor pad for the wall-mounted GEAR ARMOR station.
+  const armorPad=new THREE.Group();armorPad.position.set(-13.55,0,-5.2);scene.add(armorPad);
+  const armorPadBaseMat=new THREE.MeshStandardMaterial({color:0x202936,metalness:.86,roughness:.22});
+  const armorPadGoldMat=new THREE.MeshStandardMaterial({color:0xc6a45f,metalness:.9,roughness:.18});
+  const armorPadGlowMat=new THREE.MeshBasicMaterial({color:0x80e2ad,transparent:true,opacity:.88});
+  const armorBase=new THREE.Mesh(new THREE.CylinderGeometry(1.02,1.12,.16,8),armorPadBaseMat);
+  armorBase.position.y=.1;armorBase.castShadow=true;armorPad.add(armorBase);
+  const armorTop=new THREE.Mesh(new THREE.CylinderGeometry(.86,.9,.035,8),armorPadGoldMat);
+  armorTop.position.y=.2;armorPad.add(armorTop);
+  const armorOuterRing=new THREE.Mesh(new THREE.TorusGeometry(.82,.035,10,48),armorPadGlowMat);
+  armorOuterRing.rotation.x=-Math.PI/2;armorOuterRing.position.y=.225;armorPad.add(armorOuterRing);
+  const armorInnerRing=new THREE.Mesh(new THREE.TorusGeometry(.56,.018,8,48),armorPadGlowMat);
+  armorInnerRing.rotation.x=-Math.PI/2;armorInnerRing.position.y=.23;armorPad.add(armorInnerRing);
+  // Holographic shield emblem identifies the armor station.
+  const shieldShape=new THREE.Shape();
+  shieldShape.moveTo(0,.48);shieldShape.lineTo(.34,.32);shieldShape.lineTo(.29,-.12);
+  shieldShape.lineTo(0,-.48);shieldShape.lineTo(-.29,-.12);shieldShape.lineTo(-.34,.32);shieldShape.closePath();
+  const shieldGeo=new THREE.ShapeGeometry(shieldShape);
+  const shieldMesh=new THREE.Mesh(shieldGeo,new THREE.MeshBasicMaterial({color:0x80e2ad,transparent:true,opacity:.78,side:THREE.DoubleSide}));
+  shieldMesh.rotation.x=-Math.PI/2;shieldMesh.position.y=.245;armorPad.add(shieldMesh);
+  // Companion pad intentionally has no floor name tag.
 
   // Locked weapon showcase: 20 holographic blueprints, grouped by family.
   const weaponRack=new THREE.Group();weaponRack.position.set(-11,0,-13.25);scene.add(weaponRack);
