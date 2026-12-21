@@ -93,7 +93,7 @@ let yaw=0,moveX=0,moveY=0,started=false,outside=false,attackHeld=false,coins=0,k
 const enemies=[],projectiles=[];const monitorScreens=[];let moveSpeedMultiplier=1,cameraSensitivity=1,audioVolume=.65,audioContext=null;let doorTarget=new THREE.Vector3(0,0,-7.5);
 const roomInteractables=[];
 const restFurniture=[];
-function addRoomInteractable(name,x,z,message,radius=2.15){roomInteractables.push({name,position:new THREE.Vector3(x,0,z),message,radius});}
+function addRoomInteractable(name,x,z,message,radius=2.15,station=null){roomInteractables.push({name,position:new THREE.Vector3(x,0,z),message,radius,station});}
 function registerRestFurniture(name,kind,position,rotation=0){
   restFurniture.push({name,kind,position:new THREE.Vector3(position.x,0,position.z),rotation,radius:2.25});
 }
@@ -231,6 +231,35 @@ function buildHouse(){
   // Register nearby objects for physical walk-up interactions
   roomInteractables.length=0;
   registerRestFurniture('Bedroom Bed','bed',new THREE.Vector3(4.5,0,5.8),Math.PI);
+  // Four physical homebase stations: each has a distinct silhouette, lit console and walk-up interaction.
+  const stationMetal=new THREE.MeshStandardMaterial({color:0x202b35,metalness:.78,roughness:.28});
+  const stationTrim=new THREE.MeshStandardMaterial({color:0xb99a61,metalness:.82,roughness:.24});
+  const stationGlow=[0x57d9f5,0x80e2ad,0xc49cff,0xffc36b];
+  const stationDefs=[
+    {name:'WEAPON FORGE',x:-4.65,z:-3.75,kind:'weapon',message:'Weapon Forge ready. Upgrade your weapon here.'},
+    {name:'GEAR ARMOR',x:-1.55,z:-3.75,kind:'gear',message:'Gear station ready. Improve your armor here.'},
+    {name:'COMPANION POD',x:1.55,z:-3.75,kind:'pet',message:'Companion pod ready. Train and upgrade your pets here.'},
+    {name:'FABRICATOR',x:4.65,z:-3.75,kind:'craft',message:'Fabricator ready. Craft useful equipment here.'}
+  ];
+  for(let i=0;i<stationDefs.length;i++){
+    const def=stationDefs[i],rig=new THREE.Group();rig.position.set(def.x,0,def.z);scene.add(rig);
+    const glow=new THREE.MeshStandardMaterial({color:stationGlow[i],emissive:stationGlow[i],emissiveIntensity:.7,metalness:.25,roughness:.3});
+    const part=(w,h,d,mat,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;rig.add(m);return m};
+    part(1.18,.18,.88,stationMetal,0,.12,0);
+    part(1.02,1.12,.72,stationMetal,0,.76,0);
+    part(1.12,.08,.78,stationTrim,0,1.34,0);
+    part(.82,.48,.035,glow,0,1.02,-.38);
+    part(.92,.07,.08,stationTrim,0,.42,-.4);
+    for(const x of [-.43,.43])part(.08,.85,.08,stationTrim,x,.75,.31);
+    const panel=part(.68,.34,.035,glow,0,1.72,-.18);panel.rotation.x=-.18;
+    for(const x of [-.38,.38]){const orb=new THREE.Mesh(new THREE.SphereGeometry(.07,12,10),glow);orb.position.set(x,1.48,.16);rig.add(orb)}
+    const labelCanvas=document.createElement('canvas');labelCanvas.width=512;labelCanvas.height=128;
+    const labelCtx=labelCanvas.getContext('2d');labelCtx.fillStyle='#08121a';labelCtx.fillRect(0,0,512,128);
+    labelCtx.fillStyle='#'+stationGlow[i].toString(16).padStart(6,'0');labelCtx.font='bold 38px Arial';labelCtx.textAlign='center';labelCtx.fillText(def.name,256,78);
+    const labelTex=new THREE.CanvasTexture(labelCanvas);labelTex.colorSpace=THREE.SRGBColorSpace;
+    const label=new THREE.Mesh(new THREE.PlaneGeometry(.95,.24),new THREE.MeshBasicMaterial({map:labelTex}));label.position.set(0,1.02,.405);rig.add(label);
+    addRoomInteractable(def.name,def.x,def.z,def.message,2.05,def.kind);
+  }
   // room pillars
   for(const xx of [-6.8,6.8])for(const zz of [-7,7]){box(.6,6.1,.6,mats.darkStone,xx,3,zz);box(.9,.25,.9,mats.wood,xx,6.1,zz)}
 }
@@ -273,7 +302,11 @@ function movePerson(obj,dt){
     const bodyRadius=.42;
     const solidFurniture=[
       {minX:-2.58,maxX:2.58,minZ:1.25,maxZ:3.08},
-      {minX:2.88,maxX:6.12,minZ:4.62,maxZ:6.98}
+      {minX:2.88,maxX:6.12,minZ:4.62,maxZ:6.98},
+      {minX:-5.35,maxX:-3.95,minZ:-4.48,maxZ:-3.02},
+      {minX:-2.25,maxX:-.85,minZ:-4.48,maxZ:-3.02},
+      {minX:.85,maxX:2.25,minZ:-4.48,maxZ:-3.02},
+      {minX:3.95,maxX:5.35,minZ:-4.48,maxZ:-3.02}
     ];
     for(const obstacle of solidFurniture){
       const inside=(x,z)=>x>obstacle.minX-bodyRadius&&x<obstacle.maxX+bodyRadius&&z>obstacle.minZ-bodyRadius&&z<obstacle.maxZ+bodyRadius;
@@ -399,6 +432,13 @@ const shopCatalog=[
 {name:'Cozy Bedroom Bed',price:190,description:'A comfortable bed you can lie down on.',category:'Furniture',kind:'bed'}
 ];
 let shopCategory='All';
+const stationLevels={weapon:0,gear:0,pet:0};
+let craftedItems=[];
+const stationInfo={
+ weapon:{title:'WEAPON FORGE',subtitle:'Tune your weapons before leaving the homebase.',label:'Weapon damage',cost:40,levelKey:'weapon',detail:'Each upgrade increases your weapon damage.'},
+ gear:{title:'GEAR ARMOR',subtitle:'Reinforce your armor and improve survivability.',label:'Armor rating',cost:35,levelKey:'gear',detail:'Each upgrade improves your protection.'},
+ pet:{title:'COMPANION POD',subtitle:'Train your companion and improve its abilities.',label:'Companion training',cost:50,levelKey:'pet',detail:'Each upgrade improves your pet companion.'}
+};
 function placePurchasedItem(item){
 if(!item.kind)return;
 const g=new THREE.Group();
@@ -439,8 +479,22 @@ function showDesktop(tab){
     speed.addEventListener('input',()=>{moveSpeedMultiplier=Number(speed.value)/100;desktopContent.querySelector('#speedValue').textContent=moveSpeedMultiplier.toFixed(1)+'×'});
   }
 }
+function showStation(kind){
+  desktop.classList.add('open');
+  desktop.querySelector('#desktopTabs').style.display='none';
+  if(kind==='craft'){
+    desktop.querySelector('#desktopTitle').textContent='SQUADWATCH / FABRICATOR';
+    desktopContent.innerHTML='<div class="desktopCard"><strong>FIELD SUPPLY FABRICATION</strong><p>Build supplies here before heading outside.</p><div class="desktopRow"><span>Field kit</span><strong>60 COINS</strong></div><p class="desktopHint">A supply item for your loadout.</p><button class="desktopAction" id="craftFieldKit">CRAFT FIELD KIT · 60 COINS</button></div><div class="desktopCard"><strong>CRAFTED ITEMS</strong><p>'+(craftedItems.length?craftedItems.join(' · '):'Nothing crafted yet.')+'</p></div>';
+    desktopContent.querySelector('#craftFieldKit').addEventListener('click',()=>{if(coins<60){toastMsg('NOT ENOUGH COINS');playUiTone(180);return}coins-=60;craftedItems.push('Field Kit');updateHud();playUiTone(760);showStation('craft');toastMsg('FIELD KIT CRAFTED')});
+    return;
+  }
+  const info=stationInfo[kind],level=stationLevels[info.levelKey],cost=info.cost+level*25;
+  desktop.querySelector('#desktopTitle').textContent='SQUADWATCH / '+info.title;
+  desktopContent.innerHTML='<div class="desktopCard"><strong>'+info.title+'</strong><p>'+info.subtitle+'</p><div class="desktopRow"><span>'+info.label+'</span><strong>LEVEL '+level+'</strong></div><div class="desktopHint">'+info.detail+'</div></div><div class="desktopCard"><div class="desktopRow"><span>Upgrade cost</span><strong>'+cost+' COINS</strong></div><button class="desktopAction" id="stationUpgrade">UPGRADE · '+cost+' COINS</button></div><div class="desktopHint">Earn coins outside by defeating enemies. Upgrade levels last for this game session.</div>';
+  desktopContent.querySelector('#stationUpgrade').addEventListener('click',()=>{if(coins<cost){toastMsg('NOT ENOUGH COINS');playUiTone(180);return}coins-=cost;stationLevels[info.levelKey]++;updateHud();playUiTone(760);showStation(kind);toastMsg(info.title+' UPGRADED')});
+}
 desktop.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{playUiTone();showDesktop(Number(b.dataset.tab))}));
-desktop.querySelector('#desktopClose').addEventListener('click',()=>{desktop.classList.remove('open');playUiTone(420)});
+desktop.querySelector('#desktopClose').addEventListener('click',()=>{desktop.classList.remove('open');desktop.querySelector('#desktopTabs').style.display='flex';playUiTone(420)});
 
 let previous=performance.now();
 function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-previous)/1000,.04);previous=now;if(started){gameTime+=dt;movePerson(player,dt);updateEnemies(dt);updateShots(dt);if(!outside)updateRoomActionPrompt();if(outside&&attackHeld&&now-lastShot>650){shoot();lastShot=now}fireTime+=dt;fireLight.intensity=3.5+Math.sin(now*.012)*.45}
@@ -468,7 +522,7 @@ actionBtn.addEventListener('click',()=>{if(!started){startGame();return;}if(!out
   const rest=nearestRestSpot();
   if(rest){restingFurniture=rest;seated=rest.kind==='chair';layingDown=rest.kind==='bed';if(seated)setSeatedPose();else setLyingPose();player.position.set(rest.position.x,rest.kind==='bed'?.43:.12,rest.position.z);player.rotation.y=rest.rotation;getUpBtn.textContent=rest.kind==='bed'?'GET UP':'STAND UP';getUpBtn.style.display='inline-block';actionBtn.style.display='none';objective.textContent=rest.kind==='bed'?'You are resting on the bed. Press GET UP when you are ready.':'You are sitting down. Press STAND UP when you are ready.';toastMsg(rest.kind==='bed'?'YOU LIE DOWN':'YOU SAT DOWN');return}
   const item=nearestRoomInteractable();
-  if(item){toastMsg(item.message);return}
+  if(item){if(item.station){showStation(item.station);playUiTone(680)}else toastMsg(item.message);return}
   if(player.position.distanceTo(new THREE.Vector3(0,0,-8.35))<2.15){enterOutside();return}
   toastMsg('Walk up to the object to use it, or head to the doorway to leave.');
 }else{toastMsg('FOLLOW THE ROAD INTO THE RUINS')}});attackBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();attackHeld=true;if(attackBtn.setPointerCapture)attackBtn.setPointerCapture(e.pointerId)});['pointerup','pointercancel','pointerleave','lostpointercapture'].forEach(ev=>attackBtn.addEventListener(ev,e=>{e.preventDefault();e.stopPropagation();attackHeld=false}));attackBtn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation()});
