@@ -1776,6 +1776,11 @@ const qt=desktopContent.querySelector('#qualityTime');if(qt)qt.addEventListener(
 function showStation(kind){
   desktop.classList.add('open');
   desktop.querySelector('#desktopTabs').style.display='none';
+  if(kind==='customizeGuns'){
+    desktop.querySelector('#desktopTitle').textContent='BLUUNBI ROOM / CUSTOMIZE GUNS';
+    desktopContent.innerHTML='<div class="desktopCard"><strong>WRIST-GUN FORGE</strong><p>Design a personal weapon style by forging its components. Choose one of three wrist-gun frames: Pulse Cuff, Arc Caster or Nova Bracer.</p><div class="desktopRow"><span>AVAILABLE RAM</span><strong>'+ram+'</strong></div></div><div class="desktopCard"><strong>THREE FORGE BAYS</strong><div class="desktopRow"><span>PULSE CUFF</span><strong>WRIST GUN I</strong></div><div class="desktopRow"><span>ARC CASTER</span><strong>WRIST GUN II</strong></div><div class="desktopRow"><span>NOVA BRACER</span><strong>WRIST GUN III</strong></div></div><div class="desktopCard"><strong>COMPONENT FORGING</strong><p>Each component will require RAM before its forge timer begins. Example: a component with an eight-hour build time must finish its full eight-hour timer. This is a visual design preview; crafting, timers and purchases are not active yet.</p></div>';
+    return;
+  }
   if(kind==='bike'){
     const stages=[{key:'frame',name:'REPAIR FRAME',ram:60,money:80,scrap:8,desc:'Straighten the bent frame and replace damaged brackets.'},{key:'engine',name:'REBUILD ENGINE',ram:100,money:140,scrap:12,desc:'Fit a rebuilt engine and reconnect the fuel and drive systems.'},{key:'wheels',name:'FIT WHEELS & TIRES',ram:80,money:100,scrap:10,desc:'Replace the missing wheel parts and fit off-road tires.'}];
     desktop.querySelector('#desktopTitle').textContent='BLUUNBI ROOM / DIRTBIKE WORKSHOP';
