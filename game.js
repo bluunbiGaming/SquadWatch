@@ -546,6 +546,32 @@ function updateHud(){
   if(stats)stats.textContent='LEVEL '+playerLevel+' · XP '+playerXp+'/100 · KILLS '+kills+' · MONEY $'+coins+' · RAM '+ram;
 }
 let seated=true,layingDown=false,restingFurniture=null;
+function startGame(){
+  if(started)return;
+  const startButton=document.getElementById('startGameButton');
+  try{
+    if(!worldBuilt){buildHouse();worldBuilt=true;}
+    player.visible=true;
+    seated=true;layingDown=false;
+    restingFurniture=restFurniture.find(item=>item.name==='Computer Chair')||null;
+    setSeatedPose();
+    started=true;
+    gameRoot.classList.add('started');
+    gameRoot.classList.remove('prestart','mission-hud');
+    document.getElementById('startScreen').classList.add('hidden');
+    controls.classList.remove('hidden');
+    getUpBtn.style.display='inline-block';
+    actionBtn.style.display='none';
+    objective.textContent='Your sky home is your world. Decorate, upgrade, collect, and build your life here.';
+    if(startButton)startButton.disabled=true;
+    toastMsg('WELCOME HOME TO BLUUNBI ROOM');
+  }catch(error){
+    console.error('BLUUNBI ROOM failed to start:',error);
+    if(startButton){startButton.disabled=false;startButton.textContent='TRY AGAIN';}
+    const title=document.querySelector('#startScreen .startTitle');
+    if(title)title.textContent='ROOM LOADING ERROR';
+  }
+}
 let skyBaseMode=false,missionActive=false,jumpingToMission=false,jumpStartedAt=0,jumpOrigin=null;
 let skyDeckObjects=[];
 let homeBaseObjects=[];
