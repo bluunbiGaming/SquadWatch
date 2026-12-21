@@ -908,11 +908,15 @@ function buildEarthCity(){
     car.position.set(i%2===0?-2.35:2.35,.0,-8-Math.floor(i/2)*34-(i%2)*15);car.userData.speed=i%2===0?-7.2:6.4;car.rotation.y=i%2===0?Math.PI:0;cityWorldRoot.add(car);cityCars.push(car);
   }
   // Pedestrians use the game's character model and walk up and down both sidewalks.
+  const residents=[
+    ['Maya','curious'],['Jordan','cautious'],['Alex','upbeat'],['Sam','observant'],['Riley','neighborly'],
+    ['Casey','energetic'],['Taylor','thoughtful'],['Morgan','bold'],['Avery','curious'],['Drew','relaxed']
+  ];
   for(let i=0;i<10;i++){
     const npc=makePerson([0x34495e,0x8b4b3d,0x42634b,0x6a6388,0x9a7a45][i%5]);
     scene.remove(npc);cityWorldRoot.add(npc);npc.scale.setScalar(.82);
     npc.position.set(i%2===0?-8.5:8.5,.12,-5-Math.floor(i/2)*13);
-    npc.userData.npcId='earth-city-resident-'+(i+1);npc.userData.npcName=['Maya','Jordan','Alex','Sam','Riley','Casey','Taylor','Morgan','Avery','Drew'][i];npc.userData.scheduleOffset=i%3;
+    npc.userData.npcId='earth-city-resident-'+(i+1);npc.userData.npcName=residents[i][0];npc.userData.personality=residents[i][1];npc.userData.scheduleOffset=i%3;
     npc.userData.cityDirection=i%3===0?-1:1;npc.userData.citySpeed=.65+(i%4)*.12;cityPedestrians.push(npc);
   }
   // A clearly marked return transporter keeps the city connected to the home base.
@@ -1096,7 +1100,6 @@ function movePerson(obj,dt){
       {minX:-3.7,maxX:-.7,minZ:12.35,maxZ:16.35},
       // Wardrobe cabinet, including its side panels and projecting frame.
       {minX:.75,maxX:4.55,minZ:14.75,maxZ:16.65},
-      // Transporter footprint; the Matrix chair now floats directly above its capsule.
       // The transporter pad remains walkable so players can step onto it.
       // The shooting-range gate blocks the full entrance until Level 80.
       ...(!shootingRangeUnlocked?[{minX:15.75,maxX:16.55,minZ:6,maxZ:14}]:[]),
@@ -1300,7 +1303,24 @@ function playSfx(kind='interact'){
 function openWorldSelector(){if(worldSelector){worldSelector.classList.add('open');playSfx('menu')}}
 function closeWorldSelector(){if(worldSelector)worldSelector.classList.remove('open');playSfx('menu')}
 function rememberNpcInteraction(npc){const id=npc.userData.npcId||'city-resident',memory=npcMemories[id]||{visits:0,topics:[]};memory.visits=(memory.visits||0)+1;memory.lastSeenHour=Number(dayClockHours.toFixed(2));memory.topics=Array.from(new Set([...(memory.topics||[]),'greeted'])).slice(-8);npcMemories[id]=memory;try{localStorage.setItem('bluunbi_npc_memories',JSON.stringify(npcMemories))}catch(_){}return memory}
-function interactWithCityNpc(npc){const memory=rememberNpcInteraction(npc),name=npc.userData.npcName||'Resident';toastMsg(memory.visits>1?name+': Good to see you again. I remember we talked before.':name+': Hey! Welcome to the neighborhood. Traffic is busy today.');objective.textContent=memory.visits>1?name+' remembers you · '+memory.visits+' conversations.':name+' · First conversation saved. Come back and they will remember you.';playSfx('interact')}
+function interactWithCityNpc(npc){
+  const memory=rememberNpcInteraction(npc),name=npc.userData.npcName||'Resident';
+  const dialogue={
+    curious:'Have you explored the blocks farther down the street?',
+    cautious:'Keep an eye on the traffic around here.',
+    upbeat:'Good day! The neighborhood is lively, isn’t it?',
+    observant:'The traffic gets busier around commuting hours.',
+    neighborly:'Welcome to the neighborhood. It’s good to see you.',
+    energetic:'There’s always something happening on this street!',
+    thoughtful:'The city feels different as the day goes on.',
+    bold:'Take a look around. There’s more to this district than the main road.',
+    relaxed:'No rush. Take your time exploring the neighborhood.',
+  };
+  const greeting=dialogue[npc.userData.personality]||dialogue.neighborly;
+  toastMsg(memory.visits>1?name+': Good to see you again. '+greeting:name+': '+greeting);
+  objective.textContent=memory.visits>1?name+' remembers you · '+memory.visits+' conversations.':name+' · First conversation saved. Come back and they will remember you.';
+  playSfx('interact');
+}
 function nearestCityNpc(){if(!cityWorldMode)return null;let chosen=null,best=2.65;for(const npc of cityPedestrians){const d=player.position.distanceTo(npc.position);if(d<best){best=d;chosen=npc}}return chosen}
 function spawnPartnerOnBed(){if(partnerFigure||!partnerType)return;const g=new THREE.Group();const outfit=new THREE.MeshStandardMaterial({color:partnerType==='girlfriend'?0x9b5a9c:0x3d7198,roughness:.8}),skinMat=new THREE.MeshStandardMaterial({color:0xb98263,roughness:.9});const body=new THREE.Mesh(new THREE.CapsuleGeometry(.27,.48,5,10),outfit);body.position.set(0,.08,0);body.rotation.z=Math.PI/2;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.19,14,12),skinMat);head.position.set(-.53,.16,-.02);g.add(head);const hair=new THREE.Mesh(new THREE.SphereGeometry(.2,12,10),new THREE.MeshStandardMaterial({color:partnerType==='girlfriend'?0x30201d:0x211a17}));hair.position.set(-.57,.28,.02);g.add(hair);g.position.set(5.15,.94,5.8);g.rotation.y=Math.PI/2;scene.add(g);partnerFigure=g}
 function showDesktop(tab){
@@ -1481,7 +1501,7 @@ actionBtn.addEventListener('click',()=>{if(!started){startGame();return;}if(!out
   const rest=nearestRestSpot();
   if(rest){restingFurniture=rest;seated=rest.kind==='chair';layingDown=rest.kind==='bed';if(seated)setSeatedPose();else setLyingPose();player.position.set(rest.position.x-.58,rest.kind==='bed'? 1.16:.12,rest.kind==='bed'?rest.position.z-1.0:rest.position.z);player.rotation.y=rest.rotation;if(rest.kind==='bed'&&partnerType&&relationshipPoints>=100)spawnPartnerOnBed();getUpBtn.textContent=rest.kind==='bed'?'GET UP':'STAND UP';getUpBtn.style.display='inline-block';actionBtn.style.display='none';objective.textContent=rest.kind==='bed'?(partnerType&&relationshipPoints>=100?'You are relaxing together. Press GET UP when ready.':'You are resting on the bed. Press GET UP when ready.'):'You are sitting down. Press STAND UP when you are ready.';toastMsg(rest.kind==='bed'?(partnerType&&relationshipPoints>=100?'RELAXING TOGETHER':'YOU LIE DOWN'):'YOU SAT DOWN');return}
   const item=nearestRoomInteractable();
-  if(item){if(item.station==='transporter'){openWorldSelector();playSfx('interact');return}if(item.station==='rangeGate'){if(playerLevel<80){toastMsg('SHOOTING RANGE LOCKED · REACH LEVEL 80');playUiTone(180);return}if(shootingRangeGate){scene.remove(shootingRangeGate);shootingRangeGate=null}shootingRangeUnlocked=true;roomInteractables=roomInteractables.filter(x=>x.station!=='rangeGate');toastMsg('SHOOTING RANGE UNLOCKED');playSfx('reward');updateRoomActionPrompt();return}if(item.station==='bike'&&playerLevel<30){toastMsg('DIRTBIKE WORKSHOP LOCKED · REACH LEVEL 30');playUiTone(180);return}if(item.station){showStation(item.station);playUiTone(680);playSfx('interact')}else toastMsg(item.message);return}
+  if(item){if(item.station==='transporter'){openWorldSelector();playSfx('interact');return}if(item.station==='rangeGate'){if(playerLevel<80){toastMsg('SHOOTING RANGE LOCKED · REACH LEVEL 80');playUiTone(180);return}if(shootingRangeGate){scene.remove(shootingRangeGate);shootingRangeGate=null}shootingRangeUnlocked=true;const gateIndex=roomInteractables.findIndex(interactable=>interactable.station==='rangeGate');if(gateIndex!==-1)roomInteractables.splice(gateIndex,1);toastMsg('SHOOTING RANGE UNLOCKED');playSfx('reward');updateRoomActionPrompt();return}if(item.station==='bike'&&playerLevel<30){toastMsg('DIRTBIKE WORKSHOP LOCKED · REACH LEVEL 30');playUiTone(180);return}if(item.station){showStation(item.station);playUiTone(680);playSfx('interact')}else toastMsg(item.message);return}
   toastMsg('Walk up to an object or station to interact. The house exit is temporarily disabled.');
 }else if(cityWorldMode){const npc=nearestCityNpc();if(npc)interactWithCityNpc(npc);else if(player.position.distanceTo(cityReturnPoint)<3.2)returnFromEarthCity();else toastMsg('WALK UP TO A RESIDENT OR THE HOME BASE PAD')}else if(skyBaseMode){if(player.position.z<-26.2)startMissionJump();else toastMsg('WALK TO THE GLOWING EDGE BEFORE JUMPING')}else{toastMsg('FOLLOW THE ROAD INTO THE RUINS')}});attackBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();attackHeld=true;if(attackBtn.setPointerCapture)attackBtn.setPointerCapture(e.pointerId)});['pointerup','pointercancel','pointerleave','lostpointercapture'].forEach(ev=>attackBtn.addEventListener(ev,e=>{e.preventDefault();e.stopPropagation();attackHeld=false}));attackBtn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation()});
 let stickPointer=null;function setStick(e){const r=stickArea.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=39,len=Math.hypot(dx,dy)||1;if(len>max){dx=dx/len*max;dy=dy/len*max}stick.style.transform='translate('+dx+'px,'+dy+'px)';moveX=dx/max;moveY=dy/max}
