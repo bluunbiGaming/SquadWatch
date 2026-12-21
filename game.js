@@ -956,7 +956,7 @@ window.addEventListener('blur',()=>{
 });
 window.addEventListener('keydown',e=>{if(e.key==='w'||e.key==='ArrowUp')moveY=-1;if(e.key==='s'||e.key==='ArrowDown')moveY=1;if(e.key==='a'||e.key==='ArrowLeft')moveX=-1;if(e.key==='d'||e.key==='ArrowRight')moveX=1;if(e.key===' ')attackHeld=true});window.addEventListener('keyup',e=>{if(['w','s','ArrowUp','ArrowDown'].includes(e.key))moveY=0;if(['a','d','ArrowLeft','ArrowRight'].includes(e.key))moveX=0;if(e.key===' ')attackHeld=false});
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-updateHud();requestAnimationFrame(animate);+coins+' · RAM '+ram}
+updateHud();requestAnimationFrame(animate);
 function startGame(){if(started)return;if(!worldBuilt){buildHouse();worldBuilt=true;}player.visible=true;started=true;seated=true;layingDown=false;restingFurniture=restFurniture.find(x=>x.name==='Computer Chair')||null;setSeatedPose();gameRoot.classList.remove('prestart');document.getElementById('startScreen').classList.add('hidden');controls.classList.remove('hidden');getUpBtn.style.display='inline-block';actionBtn.style.display='none';objective.textContent='Your sky home is your world. Decorate, upgrade, collect, and build your life here.';toastMsg('WELCOME HOME TO BLUUNBI ROOM')}
 let seated=true,layingDown=false,restingFurniture=null;
 let skyBaseMode=false,missionActive=false,jumpingToMission=false,jumpStartedAt=0,jumpOrigin=null;
@@ -1271,7 +1271,7 @@ window.addEventListener('blur',()=>{
 });
 window.addEventListener('keydown',e=>{if(e.key==='w'||e.key==='ArrowUp')moveY=-1;if(e.key==='s'||e.key==='ArrowDown')moveY=1;if(e.key==='a'||e.key==='ArrowLeft')moveX=-1;if(e.key==='d'||e.key==='ArrowRight')moveX=1;if(e.key===' ')attackHeld=true});window.addEventListener('keyup',e=>{if(['w','s','ArrowUp','ArrowDown'].includes(e.key))moveY=0;if(['a','d','ArrowLeft','ArrowRight'].includes(e.key))moveX=0;if(e.key===' ')attackHeld=false});
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-updateHud();requestAnimationFrame(animate);+coins+' · RAM '+ram+' · SCRAP '+scrap;}
+updateHud();requestAnimationFrame(animate);
 function startGame(){if(started)return;if(!worldBuilt){buildHouse();worldBuilt=true;}player.visible=true;started=true;seated=true;layingDown=false;restingFurniture=restFurniture.find(x=>x.name==='Computer Chair')||null;setSeatedPose();gameRoot.classList.remove('prestart');document.getElementById('startScreen').classList.add('hidden');controls.classList.remove('hidden');getUpBtn.style.display='inline-block';actionBtn.style.display='none';objective.textContent='Your sky home is your world. Decorate, upgrade, collect, and build your life here.';toastMsg('WELCOME HOME TO BLUUNBI ROOM')}
 let seated=true,layingDown=false,restingFurniture=null;
 let skyBaseMode=false,missionActive=false,jumpingToMission=false,jumpStartedAt=0,jumpOrigin=null;
@@ -1614,7 +1614,7 @@ window.addEventListener('blur',()=>{
 });
 window.addEventListener('keydown',e=>{if(e.key==='w'||e.key==='ArrowUp')moveY=-1;if(e.key==='s'||e.key==='ArrowDown')moveY=1;if(e.key==='a'||e.key==='ArrowLeft')moveX=-1;if(e.key==='d'||e.key==='ArrowRight')moveX=1;if(e.key===' ')attackHeld=true});window.addEventListener('keyup',e=>{if(['w','s','ArrowUp','ArrowDown'].includes(e.key))moveY=0;if(['a','d','ArrowLeft','ArrowRight'].includes(e.key))moveX=0;if(e.key===' ')attackHeld=false});
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-updateHud();requestAnimationFrame(animate);+coins+' · RAM '+ram}
+updateHud();requestAnimationFrame(animate);
 function startGame(){if(started)return;if(!worldBuilt){buildHouse();worldBuilt=true;}player.visible=true;started=true;seated=true;layingDown=false;restingFurniture=restFurniture.find(x=>x.name==='Computer Chair')||null;setSeatedPose();gameRoot.classList.remove('prestart');document.getElementById('startScreen').classList.add('hidden');controls.classList.remove('hidden');getUpBtn.style.display='inline-block';actionBtn.style.display='none';objective.textContent='Your sky home is your world. Decorate, upgrade, collect, and build your life here.';toastMsg('WELCOME HOME TO BLUUNBI ROOM')}
 let seated=true,layingDown=false,restingFurniture=null;
 let skyBaseMode=false,missionActive=false,jumpingToMission=false,jumpStartedAt=0,jumpOrigin=null;
