@@ -9,6 +9,7 @@ const worldSelector=document.getElementById('worldSelector');
 let sfxStepTimer=0,npcMemories={};try{npcMemories=JSON.parse(localStorage.getItem('bluunbi_npc_memories')||'{}')||{}}catch(_){npcMemories={}}
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x83bfe4);scene.fog=new THREE.Fog(0x83bfe4,38,125);
 const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,150);
+const cameraBlockerRaycaster=new THREE.Raycaster();
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.16;host.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xeaf5ff,0x4a5260,1.25));
@@ -1525,7 +1526,22 @@ function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-prev
   const camOffset=new THREE.Vector3(Math.sin(yaw)*5,3.2+cameraPitch*2.0,Math.cos(yaw)*5.5);const desired=player.position.clone().add(camOffset);
   // Keep the indoor follow camera inside the room instead of letting it pass through walls.
   if(!outside){desired.x=THREE.MathUtils.clamp(desired.x,-15.25,29.15);desired.z=THREE.MathUtils.clamp(desired.z,-17.25,17.25);}else if(skyBaseMode){desired.x=THREE.MathUtils.clamp(desired.x,-11,11);desired.z=THREE.MathUtils.clamp(desired.z,-29,-6);}
-  camera.position.lerp(desired,1-Math.exp(-dt*10.5));
+  // Pull the follow camera forward when a wall or large object blocks its line of sight.
+  const cameraFocus=player.position.clone().add(new THREE.Vector3(0,1.42,0));
+  const cameraDelta=desired.clone().sub(cameraFocus);
+  const cameraDistance=cameraDelta.length();
+  let safeCameraPosition=desired;
+  if(cameraDistance>.01){
+    cameraBlockerRaycaster.set(cameraFocus,cameraDelta.normalize());
+    const blockers=cameraBlockerRaycaster.intersectObjects(scene.children,true);
+    const wallHit=blockers.find(hit=>{
+      let node=hit.object;
+      while(node){if(node===player)return false;node=node.parent}
+      return hit.distance<cameraDistance;
+    });
+    if(wallHit)safeCameraPosition=cameraFocus.clone().addScaledVector(cameraDelta.normalize(),Math.max(.72,wallHit.distance-.32));
+  }
+  camera.position.lerp(safeCameraPosition,1-Math.exp(-dt*10.5));
   if(!outside){camera.position.x=THREE.MathUtils.clamp(camera.position.x,-15.25,29.15);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-17.25,17.25);}else if(skyBaseMode){camera.position.x=THREE.MathUtils.clamp(camera.position.x,-11,11);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-29,-6);}
   const look=player.position.clone().add(new THREE.Vector3(-Math.sin(yaw)*2,1.35+cameraPitch*2.2,-Math.cos(yaw)*2));camera.lookAt(look);captureRecoverySnapshot(now);renderer.render(scene,camera)}
 // Skip the unreliable start overlay and enter the home base automatically.
