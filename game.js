@@ -22,10 +22,11 @@ const mats={stone:new THREE.MeshStandardMaterial({color:0x77746d,roughness:.92})
 function box(w,h,d,mat,x,y,z,shadow=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=shadow;m.receiveShadow=true;scene.add(m);return m}
 function cylinder(rt,rb,h,mat,x,y,z,seg=12){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),mat);m.position.set(x,y,z);m.castShadow=true;scene.add(m);return m}
 function sphere(r,mat,x,y,z){const m=new THREE.Mesh(new THREE.SphereGeometry(r,12,10),mat);m.position.set(x,y,z);m.castShadow=true;scene.add(m);return m}
-function makePerson(){
+function makePerson(shirtColor=0x8d292b){
   const g=new THREE.Group();
   const mat=(color,roughness=.85,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
-  const skin=mat(0x87543a),skinLight=mat(0xa66b4d),shirt=mat(0x8d292b),pants=mat(0x20252b),shoe=mat(0x111316),cap=mat(0x101316),capText=mat(0xe6e5df),gold=mat(0xf2c21c,.55),glass=mat(0x111820,.35,.25),white=mat(0xd8e2e8,.25),hair=mat(0x171311),beard=mat(0x211814);
+  const skin=mat(0x87543a),skinLight=mat(0xa66b4d),shirt=mat(shirtColor,.78),pants=mat(0x20252b,.9),shoe=mat(0x111316,.48,.12),cap=mat(0x101316,.72),capText=mat(0xe6e5df),gold=mat(0xf2c21c,.55),glass=mat(0x111820,.2,.3),white=mat(0xd8e2e8,.25),hair=mat(0x171311),beard=mat(0x211814);
+  const fabricSeam=mat(0xb8a89a,.92),darkFabric=mat(0x171d23,.88),rubber=mat(0x090c10,.95);
   function part(geo,material,x,y,z,rz=0){const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.rotation.z=rz;m.castShadow=true;m.receiveShadow=true;g.add(m);return m}
   // Hip pivots let the legs swing naturally while walking.
   const leftLeg=new THREE.Group();leftLeg.position.set(-.13,.79,0);g.add(leftLeg);
@@ -53,6 +54,13 @@ function makePerson(){
   // Large yellow circular shirt emblem
   const emblemOuter=part(new THREE.CylinderGeometry(.205,.205,.035,32),gold,0,1.17,-.302);emblemOuter.rotation.x=Math.PI/2;
   const emblemInner=part(new THREE.CylinderGeometry(.155,.155,.04,32),mat(0xe8b71b,.65),0,1.17,-.329);emblemInner.rotation.x=Math.PI/2;
+  // Tailored clothing details: collar, sleeve cuffs, jacket seams, belt and pockets.
+  part(new THREE.TorusGeometry(.19,.035,8,24),darkFabric,0,1.48,0);
+  for(const x of [-.43,.43]){const cuff=part(new THREE.CylinderGeometry(.085,.09,.075,10),darkFabric,x*.83,.94,0);cuff.rotation.z=x<0?.12:-.12;}
+  part(new THREE.BoxGeometry(.48,.055,.37),darkFabric,0,.82,0);
+  for(const x of [-.19,.19]){part(new THREE.BoxGeometry(.13,.19,.035),fabricSeam,x,1.05,-.315);part(new THREE.BoxGeometry(.12,.035,.025),darkFabric,x,1.14,-.34);}
+  part(new THREE.BoxGeometry(.7,.045,.38),darkFabric,0,.79,0);
+  for(const x of [-.17,.17])part(new THREE.BoxGeometry(.018,.06,.02),gold,x,.79,-.205);
   // Neck and head
   part(new THREE.CylinderGeometry(.105,.12,.19,12),skin,0,1.61,0);
   part(new THREE.SphereGeometry(.235,20,16),skin,0,1.88,-.015);
@@ -87,6 +95,9 @@ function makePerson(){
   part(new THREE.BoxGeometry(.055,.018,.025),glass,0,1.92,-.255);
   part(new THREE.BoxGeometry(.12,.018,.025),glass,-.255,1.93,-.22);
   part(new THREE.BoxGeometry(.12,.018,.025),glass,.255,1.93,-.22);
+  // Ear and jaw definition plus layered cap construction.
+  part(new THREE.SphereGeometry(.12,12,10),skin,0,1.72,-.02);
+  part(new THREE.TorusGeometry(.19,.018,6,24),beard,0,1.76,-.14);
   // Black baseball cap, crown, curved brim and front lettering
   part(new THREE.SphereGeometry(.255,20,12,0,Math.PI*2,0,Math.PI*.52),cap,0,2.12,.015);
   part(new THREE.BoxGeometry(.49,.045,.31),cap,0,2.08,-.09);
@@ -121,6 +132,9 @@ function buildHouse(){
   const garageWall=new THREE.MeshStandardMaterial({color:0xf1f3f5,metalness:.12,roughness:.42});
   const garageCeiling=new THREE.MeshStandardMaterial({color:0xffffff,metalness:.08,roughness:.34});
   const garageFloor=new THREE.MeshStandardMaterial({color:0xdfe4e8,metalness:.2,roughness:.28});
+  const interiorTrim=new THREE.MeshStandardMaterial({color:0x64727d,metalness:.72,roughness:.28});
+  const floorInlay=new THREE.MeshStandardMaterial({color:0xb6c2ca,metalness:.32,roughness:.34});
+  const wallPanel=new THREE.MeshStandardMaterial({color:0xe3e8eb,metalness:.12,roughness:.52});
   // Floating cloud foundation beneath the entire home, visible from the sky terrace.
   const foundationCloud=new THREE.MeshStandardMaterial({color:0xeaf6fc,roughness:1});
   const foundationShade=new THREE.MeshStandardMaterial({color:0xb8d8e9,roughness:1});
@@ -128,6 +142,11 @@ function buildHouse(){
   for(let i=0;i<30;i++){const a=i*2.399,rad=10.8+(i%4)*.85;const puff=sphere(1,i%4===0?foundationShade:foundationCloud,Math.cos(a)*rad,-2.05-(i%3)*.35,Math.sin(a)*rad);puff.scale.set(1.8+(i%3)*.35,.78+(i%2)*.18,1.7+(i%4)*.2)}
   // stone chamber and flagstone floor
   box(32,.5,36,garageFloor,0,-.28,0);box(32,9,.5,garageWall,0,4.25,-18);
+  // Luxury showroom finish: brushed-metal skirting, inset floor lanes and wall panel rhythm.
+  box(31.5,.12,.16,interiorTrim,0,.02,-17.68);box(.16,.12,35.5,interiorTrim,-15.68,.02,0);box(.16,.12,35.5,interiorTrim,15.68,.02,0);
+  for(let x=-12;x<=12;x+=4){box(.035,.012,34,floorInlay,x,-.018,0,false);box(3.6,.035,.045,interiorTrim,x,7.95,-17.68,false);}
+  for(let z=-14;z<=14;z+=4){box(.045,5.8,.055,interiorTrim,-15.68,4.1,z,false);box(.045,5.8,.055,interiorTrim,15.68,4.1,z,false);}
+  for(let x=-12;x<=12;x+=6){const panel=box(5.6,3.2,.045,wallPanel,x,4.8,-17.7,false);panel.material=wallPanel;}
   // Solid left wall. The right wall has a wide opening into the new range wing.
   box(.5,9,36,garageWall,-16,4.25,0);
   box(.5,9,24,garageWall,16,4.25,-6);
@@ -925,6 +944,33 @@ function buildEarthCity(){
       }
     }
   }
+  // Architectural pass: storefront bases, facade pilasters, roof caps, balconies and warm signage.
+  const trim=mat(0xe1e4e5,.55,.18),darkTrim=mat(0x35434c,.55,.55),warmGlass=mat(0xf4c77d,.28,.08),signMats=[mat(0x173d50,.5,.15),mat(0x653b2d,.55,.1),mat(0x304a3c,.55,.1)];
+  for(let side of [-1,1])for(let i=0;i<14;i++){
+    const z=8-i*9.5,h=9+(i%4)*2.4,w=5.5+(i%3)*1.1,cx=side*(14.5+(i%2)*1.4),front=z+3.53;
+    addBox(w+.18,.24,7.16,trim,cx,h-.18,z);
+    addBox(w+.12,.28,7.12,darkTrim,cx,.35,z);
+    for(let col=0;col<4;col++)addBox(.13,h-.7,.12,trim,cx-w/2+.35+col*(w-.7)/3, h/2-.15,front);
+    // Ground-floor shop glazing, framed doors and illuminated fascia.
+    addBox(w-.55,2.15,.07,warmGlass,cx,1.55,front+.045);
+    addBox(.12,2.5,.13,darkTrim,cx-w/2+.24,1.4,front+.09);
+    addBox(.12,2.5,.13,darkTrim,cx+w/2-.24,1.4,front+.09);
+    addBox(w-.2,.55,.22,signMats[i%3],cx,3.05,front+.13);
+    addBox(w-.42,.045,.24,warmGlass,cx,2.78,front+.16);
+    // Roof equipment and stepped parapet give the skyline a less repetitive silhouette.
+    addBox(w*.72,.22,1.1,darkTrim,cx,h+.02,z-.8);
+    if(i%3===1){addBox(1.2,.75,1.1,trim,cx-w*.22,h+.42,z-.7);addBox(.65,.5,.65,darkTrim,cx+w*.22,h+.3,z-.65);}
+    if(i%4===2){addBox(1.5,.08,1.1,darkTrim,cx,h*.72,z-.8);for(let k=0;k<3;k++)addBox(.055,.72,.06,trim,cx-.5+k*.5,h*.72+.38,z-.8);}
+  }
+  // Street furniture, bins, hydrants, benches and planter beds along both sidewalks.
+  const streetWood=mat(0x654b38,.82),streetMetal=mat(0x303a42,.48,.72),plantMat=mat(0x47744d,.95);
+  for(let side of [-1,1])for(let i=0;i<6;i++){
+    const z=2-i*22,x=side*9.5;
+    addBox(1.45,.16,.42,streetWood,x,.62,z);for(const dx of [-.52,.52])addBox(.09,.55,.12,streetMetal,x+dx,.31,z);
+    addBox(.48,.8,.48,streetMetal,x+side*.7,.42,z-2.5);
+    const hydrant=new THREE.Mesh(new THREE.CylinderGeometry(.17,.2,.55,12),mat(0xb43b35,.55,.2));hydrant.position.set(x-side*.55,.32,z+2.8);cityWorldRoot.add(hydrant);
+    addBox(1.2,.38,1.15,curb,x,.18,z-5);const shrub=new THREE.Mesh(new THREE.SphereGeometry(.55,12,9),plantMat);shrub.position.set(x,.65,z-5);cityWorldRoot.add(shrub);
+  }
   // Dashed lane dividers and pedestrian crossing at the arrival end of the street.
   for(let z=10;z>-130;z-=8)addBox(.12,.025,3.8,line,0,.12,z);
   for(let i=0;i<7;i++)addBox(1.45,.035,4.2,line,-4.4+i*1.47,.14,5);
@@ -938,6 +984,15 @@ function buildEarthCity(){
       const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.2,14),wheelMat);wheel.rotation.z=Math.PI/2;wheel.position.set(x,.38,z);car.add(wheel);
     }
     for(const x of [-.72,.72]){addBox(.32,.16,.06,mat(0xffe6a6),x,.72,-2.04,car);addBox(.32,.16,.06,mat(0xd33b32),x,.72,2.04,car)}
+    // Sculpted front/rear bumpers, grille, mirrors, hood crease and side glass.
+    const chrome=mat(0xb9c5cc,.24,.82),rubberTrim=mat(0x111820,.78,.1),tailGlass=mat(0x203746,.2,.22);
+    addBox(1.8,.16,.14,rubberTrim,0,.38,-2.08,car);addBox(1.8,.16,.14,rubberTrim,0,.38,2.08,car);
+    addBox(.92,.22,.055,chrome,0,.58,-2.13,car);addBox(.62,.16,.06,mat(0x111820,.42,.65),0,.58,-2.17,car);
+    addBox(1.5,.045,1.25,bodyMat,0,1.02,-1.28,car);
+    for(const x of [-1.05,1.05]){addBox(.24,.18,.38,bodyMat,x,1.22,-.52,car);addBox(.055,.13,.12,chrome,x*1.04,1.22,-.52,car);}
+    addBox(.72,.08,.045,chrome,-.48,.76,2.12,car);addBox(.72,.08,.045,chrome,.48,.76,2.12,car);
+    for(const x of [-.58,.58])addBox(.045,.56,.045,rubberTrim,x,1.28,-.12,car);
+    addBox(1.2,.035,.08,chrome,0,.98,1.92,car);
     car.position.set(i%2===0?-2.35:2.35,.0,-8-Math.floor(i/2)*34-(i%2)*15);car.userData.speed=i%2===0?-7.2:6.4;car.rotation.y=i%2===0?Math.PI:0;cityWorldRoot.add(car);cityCars.push(car);
   }
   // Pedestrians use the game's character model and walk up and down both sidewalks.
