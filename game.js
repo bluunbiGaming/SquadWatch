@@ -543,30 +543,7 @@ function updateHud(){
   if(hp)hp.textContent=Math.ceil(health);if(ep)ep.textContent=Math.ceil(energy);if(ap)ap.textContent=ammo+'/'+maxAmmo;
   const money=document.getElementById('moneyValue'),ramEl=document.getElementById('ramValue');
   if(money)money.textContent='$'+coins.toLocaleString('en-US');if(ramEl)ramEl.textContent=ram.toLocaleString('en-US');
-  if(stats)stats.textContent='LEVEL '+playerLevel+' · XP '+playerXp+'/100 · KILLS '+kills+' · MONEY 
-function startGame(){
-  if(started)return;
-  const startButton=document.getElementById('startGameButton');
-  try{
-    if(!worldBuilt){buildHouse();worldBuilt=true;}
-  }catch(error){
-    console.error('BLUUNBI ROOM buildHouse failed during start:',error);
-    toastMsg('ROOM LOADING WITH A RECOVERY WARNING');
-  }
-  player.visible=true;
-  started=true;
-  gameRoot.classList.add('started');
-  seated=true;layingDown=false;
-  restingFurniture=restFurniture.find(x=>x.name==='Computer Chair')||null;
-  try{setSeatedPose()}catch(error){console.error('Seated pose setup failed:',error)}
-  gameRoot.classList.remove('prestart');
-  document.getElementById('startScreen').classList.add('hidden');
-  controls.classList.remove('hidden');
-  getUpBtn.style.display='inline-block';
-  actionBtn.style.display='none';
-  objective.textContent='Your sky home is your world. Decorate, upgrade, collect, and build your life here.';
-  if(startButton)startButton.disabled=true;
-  toastMsg('WELCOME HOME TO BLUUNBI ROOM');
+  if(stats)stats.textContent='LEVEL '+playerLevel+' · XP '+playerXp+'/100 · KILLS '+kills+' · MONEY $'+coins+' · RAM '+ram;
 }
 let seated=true,layingDown=false,restingFurniture=null;
 let skyBaseMode=false,missionActive=false,jumpingToMission=false,jumpStartedAt=0,jumpOrigin=null;
