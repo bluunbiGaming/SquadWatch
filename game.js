@@ -100,7 +100,7 @@ const enemies=[],projectiles=[];const monitorScreens=[];let moveSpeedMultiplier=
 const roomInteractables=[];
 const dayCycleWindows=[];let dayClockHours=8,lastDisplayedMinute=-1;
 let bikeUnlockSign=null,bikeUnlockTexture=null,bikeUnlockCtx=null;
-const restFurniture=[];let chairRig=null;
+const restFurniture=[];
 function addRoomInteractable(name,x,z,message,radius=2.15,station=null){roomInteractables.push({name,position:new THREE.Vector3(x,0,z),message,radius,station});}
 function registerRestFurniture(name,kind,position,rotation=0){
   restFurniture.push({name,kind,position:new THREE.Vector3(position.x,0,position.z),rotation,radius:2.25});
@@ -232,63 +232,9 @@ function buildHouse(){
     workstationRig.add(part);
   });
   workstationRig.rotation.y=Math.PI;
-
-  // Secure lion habitat beside the computer workstation.
-  // A raised reinforced floor, steel cage bars, glass viewing panel and access door
-  // make this the animal's dedicated home-base enclosure.
-  const lionCage=new THREE.Group();lionCage.position.set(5.35,0,2.15);scene.add(lionCage);
-  const cageSteel=new THREE.MeshStandardMaterial({color:0x202a32,metalness:.86,roughness:.24});
-  const cageGold=new THREE.MeshStandardMaterial({color:0xc5a46a,metalness:.88,roughness:.2});
-  const cageFloor=new THREE.MeshStandardMaterial({color:0x303a40,metalness:.35,roughness:.48});
-  const cageGlass=new THREE.MeshPhysicalMaterial({color:0xbfeaf2,metalness:.08,roughness:.08,transparent:true,opacity:.18,transmission:.55,side:THREE.DoubleSide,depthWrite:false});
-  const cagePart=(w,h,d,mat,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;lionCage.add(m);return m};
-  cagePart(4.25,.22,3.55,cageFloor,0,.12,0);
-  cagePart(4.38,.12,3.68,cageGold,0,.025,0);
-  cagePart(4.1,.08,3.4,cageSteel,0,.27,0);
-  // Reinforced upper frame and vertical bars on all four sides.
-  for(const x of [-2.08,2.08])for(const z of [-1.72,1.72])cagePart(.16,2.85,.16,cageGold,x,1.68,z);
-  for(const z of [-1.72,1.72]){
-    cagePart(4.25,.13,.13,cageSteel,0,3.08,z);
-    for(let x=-1.9;x<=1.91;x+=.38)cagePart(.055,2.7,.055,cageSteel,x,1.67,z);
-  }
-  for(const x of [-2.08,2.08]){
-    cagePart(.13,.13,3.45,cageSteel,x,3.08,0);
-    for(let z=-1.5;z<=1.51;z+=.38)cagePart(.055,2.7,.055,cageSteel,x,1.67,z);
-  }
-  // Clear front viewing window and a visibly framed access gate.
-  cagePart(2.55,2.55,.035,cageGlass,-.72,1.68,1.69);
-  cagePart(1.22,2.7,.12,cageSteel,1.42,1.67,1.7);
-  for(const x of [.88,1.96])cagePart(.045,2.55,.06,cageGold,x,1.68,1.62);
-  cagePart(.42,.09,.08,cageGold,1.42,1.72,1.59);
-  // Small habitat nameplate on the front.
-  cagePart(1.85,.36,.09,cageSteel,0,3.32,1.82);
-  // Stylized resting lion inside the enclosure.
-  const lionFur=new THREE.MeshStandardMaterial({color:0xc78b3d,roughness:.86});
-  const lionMane=new THREE.MeshStandardMaterial({color:0x70401e,roughness:.94});
-  const lionCream=new THREE.MeshStandardMaterial({color:0xe6c28a,roughness:.9});
-  const lionDark=new THREE.MeshStandardMaterial({color:0x241a15,roughness:.9});
-  const lionPart=(radius,mat,x,y,z,sx=1,sy=1,sz=1)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(radius,18,14),mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;lionCage.add(m);return m};
-  lionPart(.62,lionFur,-.25,.98,-.12,1.45,.78,.82);
-  lionPart(.62,lionMane,.92,1.13,-.08,1.05,1.12,.95);
-  lionPart(.34,lionFur,1.12,1.2,.12,1,.92,.9);
-  lionPart(.16,lionCream,1.38,1.04,.35,1.1,.65,.7);
-  for(const x of [.94,1.28])lionPart(.12,lionFur,x,1.64,-.02,.8,1.1,.65);
-  for(const x of [1.2,1.48])lionPart(.045,lionDark,x,1.25,.42,.8,.8,.8);
-  for(const x of [-.85,-.45,.35,.68])lionPart(.19,lionFur,x,.55,.05,.75,1.45,.8);
-  const lionTail=new THREE.Mesh(new THREE.CatmullRomCurve3([new THREE.Vector3(-1.05,1.05,-.2),new THREE.Vector3(-1.5,.85,-.35),new THREE.Vector3(-1.65,.48,-.25)]).getPoints(16),new THREE.MeshStandardMaterial({color:0xc78b3d,roughness:.86}));
-  lionTail.geometry=new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(-1.05,1.05,-.2),new THREE.Vector3(-1.5,.85,-.35),new THREE.Vector3(-1.65,.48,-.25)]),16,.055,8,false);lionCage.add(lionTail);
-  lionPart(.12,lionDark,-1.65,.46,-.25,1.2,1,.8);
-  // Blue-white habitat lighting and clear label.
-  const habitatLight=new THREE.PointLight(0x9deaff,1.15,7);habitatLight.position.set(0,2.65,0);lionCage.add(habitatLight);
-  const habitatLabel=document.createElement('canvas');habitatLabel.width=512;habitatLabel.height=128;
-  const hctx=habitatLabel.getContext('2d');hctx.fillStyle='#101c25';hctx.fillRect(0,0,512,128);
-  hctx.fillStyle='#e7f7ff';hctx.font='bold 48px Arial';hctx.textAlign='center';hctx.fillText('LION HABITAT',256,82);
-  const habitatTexture=new THREE.CanvasTexture(habitatLabel);habitatTexture.colorSpace=THREE.SRGBColorSpace;
-  const habitatSign=cagePart(1.7,.34,.025,new THREE.MeshBasicMaterial({map:habitatTexture,toneMapped:false}),0,3.32,1.875);
-
   // Padded gaming chair is a single pivoting rig. It turns with the seated player
   // so the seat, backrest, armrests and base stay aligned under the character.
-  chairRig=new THREE.Group();chairRig.position.set(0,0,4.45);scene.add(chairRig);registerRestFurniture('Computer Chair','chair',chairRig.position);
+  const chairRig=new THREE.Group();chairRig.position.set(0,0,4.45);scene.add(chairRig);registerRestFurniture('Computer Chair','chair',chairRig.position);
   const chairPart=(w,h,d,mat,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;chairRig.add(m);return m};
   const chairCylinder=(rt,rb,h,mat,x,y,z,seg=12)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),mat);m.position.set(x,y,z);m.castShadow=true;chairRig.add(m);return m};
   chairPart(1.05,.18,.92,mats.cloth,0,.82,0);
@@ -296,25 +242,6 @@ function buildHouse(){
   for(const xx of [-.58,.58])chairPart(.12,.12,.72,mats.iron,xx,.95,0);
   chairCylinder(.09,.09,.62,mats.iron,0,.42,0);
   for(let i=0;i<5;i++){const a=i*Math.PI*2/5;const leg=chairPart(.65,.08,.1,mats.iron,Math.cos(a)*.28,.12,Math.sin(a)*.28);leg.rotation.y=-a;chairCylinder(.09,.09,.12,mats.iron,Math.cos(a)*.56,.08,Math.sin(a)*.56,10)}
-  // Modern bedroom bed restored as the player's new starting landmark.
-  const bedRig=new THREE.Group();bedRig.position.set(-11.25,0,5.4);scene.add(bedRig);
-  registerRestFurniture('Bedroom Bed','bed',bedRig.position);
-  restFurniture[restFurniture.length-1].radius=3.15;
-  const bedFrameMat=new THREE.MeshStandardMaterial({color:0x202a34,metalness:.78,roughness:.28});
-  const bedTrimMat=new THREE.MeshStandardMaterial({color:0xc5a46a,metalness:.88,roughness:.2});
-  const bedMattressMat=new THREE.MeshStandardMaterial({color:0xe9edf2,roughness:.88});
-  const bedCoverMat=new THREE.MeshStandardMaterial({color:0x263d56,roughness:.82});
-  const bedPillowMat=new THREE.MeshStandardMaterial({color:0xf7f8fa,roughness:.9});
-  const bedPart=(w,h,d,mat,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;bedRig.add(m);return m};
-  bedPart(3.9,.34,5.05,bedFrameMat,0,.35,0);
-  bedPart(3.72,.38,4.82,bedMattressMat,0,.69,0);
-  bedPart(3.58,.15,2.75,bedCoverMat,0,.91,-.72);
-  bedPart(3.92,1.5,.22,bedFrameMat,0,1.05,2.48);
-  bedPart(3.98,.08,.27,bedTrimMat,0,1.82,2.48);
-  bedPart(1.25,.2,.72,bedPillowMat,-.92,.94,1.72);
-  bedPart(1.25,.2,.72,bedPillowMat,.92,.94,1.72);
-  for(const x of [-1.72,1.72])for(const z of [-2.18,2.18])bedPart(.2,.48,.2,bedFrameMat,x,.24,z);
-  bedPart(3.65,.055,.055,bedTrimMat,0,.5,-2.48);
   // Wall-mounted shield remains; loose decorative wood, books and floor clutter removed.
   cylinder(.48,.48,.12,mats.gold,0,3.45,-9.12,12).rotation.x=Math.PI/2;
   cylinder(.37,.37,.13,mats.iron,0,3.45,-9.2,12).rotation.x=Math.PI/2;
@@ -643,27 +570,28 @@ function updateHud(){
 let seated=true,layingDown=false,restingFurniture=null;
 function startGame(){
   if(started)return;
+  const startButton=document.getElementById('startGameButton');
   try{
     if(!worldBuilt){buildHouse();worldBuilt=true;}
-    // Spawn standing beside the restored bedroom bed, facing into the room.
-    player.position.set(-8.6,.12,5.4);
-    yaw=0;player.rotation.set(0,0,0);
     player.visible=true;
-    seated=false;layingDown=false;restingFurniture=null;
+    seated=true;layingDown=false;
+    restingFurniture=restFurniture.find(item=>item.name==='Computer Chair')||null;
+    setSeatedPose();
     started=true;
     gameRoot.classList.add('started');
     gameRoot.classList.remove('prestart','mission-hud');
+    document.getElementById('startScreen').classList.add('hidden');
     controls.classList.remove('hidden');
-    getUpBtn.style.display='none';
-    actionBtn.style.display='inline-block';
-    objective.textContent='Welcome home. You are standing beside your bed. Explore your sky home.';
-    updateRoomActionPrompt();
+    getUpBtn.style.display='inline-block';
+    actionBtn.style.display='none';
+    objective.textContent='Your sky home is your world. Decorate, upgrade, collect, and build your life here.';
+    if(startButton)startButton.disabled=true;
     toastMsg('WELCOME HOME TO BLUUNBI ROOM');
   }catch(error){
     console.error('BLUUNBI ROOM failed to start:',error);
-    const message=error&&error.message?error.message:String(error);
-    objective.textContent='ROOM LOADING ERROR: '+message;
-    toastMsg('ROOM LOADING ERROR: '+message);
+    if(startButton){startButton.disabled=false;startButton.textContent='TRY AGAIN';}
+    const title=document.querySelector('#startScreen .startTitle');
+    if(title)title.textContent='ROOM LOADING ERROR';
   }
 }
 let skyBaseMode=false,missionActive=false,jumpingToMission=false,jumpStartedAt=0,jumpOrigin=null;
@@ -689,7 +617,6 @@ function movePerson(obj,dt){
     const bodyRadius=.42;
     const solidFurniture=[
       {minX:-2.58,maxX:2.58,minZ:1.25,maxZ:3.08},
-      {minX:-13.2,maxX:-9.3,minZ:2.85,maxZ:7.95},
       {minX:-5.35,maxX:-3.95,minZ:-4.48,maxZ:-3.02},
       {minX:-2.25,maxX:-.85,minZ:-4.48,maxZ:-3.02},
       {minX:.85,maxX:2.25,minZ:-4.48,maxZ:-3.02},
@@ -986,7 +913,13 @@ function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-prev
   camera.position.lerp(desired,.14);
   if(!outside){camera.position.x=THREE.MathUtils.clamp(camera.position.x,-15.25,15.25);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-17.25,17.25);}else if(skyBaseMode){camera.position.x=THREE.MathUtils.clamp(camera.position.x,-11,11);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-29,-6);}
   const look=player.position.clone().add(new THREE.Vector3(-Math.sin(yaw)*2,1.35,-Math.cos(yaw)*2));camera.lookAt(look);captureRecoverySnapshot(now);renderer.render(scene,camera)}
-// Start only after every module-level state value and event handler is initialized.
+// Skip the unreliable start overlay and enter the home base automatically.
+gameRoot.classList.remove('prestart');
+controls.classList.remove('hidden');
+objective.textContent='';
+camera.position.set(0,3.0,8.2);
+camera.lookAt(0,1.2,1.2);
+startGame();
 function nearestRestSpot(){if(outside)return null;let nearest=null,best=Infinity;for(const item of restFurniture){const d=player.position.distanceTo(item.position);if(d<item.radius&&d<best){best=d;nearest=item}}return nearest;}
 function nearestRoomInteractable(){
   if(outside)return null;
@@ -1054,13 +987,3 @@ window.addEventListener('blur',()=>{
 window.addEventListener('keydown',e=>{if(e.key==='w'||e.key==='ArrowUp')moveY=-1;if(e.key==='s'||e.key==='ArrowDown')moveY=1;if(e.key==='a'||e.key==='ArrowLeft')moveX=-1;if(e.key==='d'||e.key==='ArrowRight')moveX=1;if(e.key===' ')attackHeld=true});window.addEventListener('keyup',e=>{if(['w','s','ArrowUp','ArrowDown'].includes(e.key))moveY=0;if(['a','d','ArrowLeft','ArrowRight'].includes(e.key))moveX=0;if(e.key===' ')attackHeld=false});
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 updateHud();requestAnimationFrame(animate);
-
-// Start the room after the full module has initialized, avoiding early access to later state.
-gameRoot.classList.remove('prestart');
-controls.classList.remove('hidden');
-objective.textContent='';
-const startScreen=document.getElementById('startScreen');
-if(startScreen)startScreen.remove();
-camera.position.set(-8.6,3.32,10.9);
-camera.lookAt(-8.6,1.35,3.4);
-startGame();
