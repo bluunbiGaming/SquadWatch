@@ -890,7 +890,16 @@ function showStation(kind){
   if(kind==='weapon'){
     desktop.querySelector('#desktopTitle').textContent='BLUUNBI ROOM / WEAPON FORGE';
     const groups=['PISTOL','MACHINE GUN','AUTOMATIC','BAZOOKA'];
-    desktopContent.innerHTML='<div class="desktopCard"><strong>WEAPON BLUEPRINT ARCHIVE</strong><p>Twenty holographic weapon designs are on display. Every blueprint is currently locked. Character level and RAM requirements are previews only; weapon unlocking and equipping are not active yet.</p><div class="desktopRow"><span>PLAYER LEVEL</span><strong>'+playerLevel+'</strong></div><div class="desktopRow"><span>AVAILABLE RAM</span><strong>'+ram+'</strong></div></div>'+groups.map(group=>'<div class="desktopCard"><strong>'+group+' SERIES</strong><div class="desktopHint">Five designs · all currently locked</div>'+weaponBlueprints.filter(w=>w.family===group).map(w=>'<div class="desktopRow"><span>'+w.name+' · LEVEL '+w.level+'</span><strong>'+w.ram+' RAM · LOCKED</strong></div>').join('')+'</div>').join('')+'<div class="desktopHint">The archive previews the long-term weapon path. No weapon can be claimed or equipped from this screen yet.</div>';
+    const weaponHologram=(weapon)=>{ 
+      const shapes={
+        'PISTOL':'<path d="M14 25h42l9 8h-18l-5 17h-9l2-17H14z"/><path d="M28 25v-7h20v7"/>',
+        'MACHINE GUN':'<path d="M8 27h55v9H8z"/><path d="M17 27v-8h18v8M63 29h17v5H63M26 36l-4 15h9l7-15M44 36v12h8V36"/>',
+        'AUTOMATIC':'<path d="M7 25h48l12 6h13v7H56l-8 12h-9l3-12H7z"/><path d="M21 25v-8h18v8M62 25v-7h5v7"/>',
+        'BAZOOKA':'<path d="M9 24h60v13H9z"/><path d="M69 21l13 9.5L69 41zM22 37l-5 14h11l7-14M42 37v11h8V37"/>'
+      };
+      return '<svg viewBox="0 0 88 64" role="img" aria-label="'+weapon.family+' hologram" style="width:76px;height:54px;flex:0 0 76px;filter:drop-shadow(0 0 5px #45dcff)"><g fill="rgba(61,220,255,.13)" stroke="#72edff" stroke-width="2.2" stroke-linejoin="round">'+shapes[weapon.family]+'</g><path d="M5 57h78" stroke="#42dfff" stroke-opacity=".5" stroke-width="1"/></svg>';
+    };
+    desktopContent.innerHTML='<div class="desktopCard"><strong>WEAPON BLUEPRINT ARCHIVE</strong><p>Twenty holographic weapon designs are on display. Every blueprint is currently locked. Character level and RAM requirements are previews only; weapon unlocking and equipping are not active yet.</p><div class="desktopRow"><span>PLAYER LEVEL</span><strong>'+playerLevel+'</strong></div><div class="desktopRow"><span>AVAILABLE RAM</span><strong>'+ram+'</strong></div></div>'+groups.map(group=>'<div class="desktopCard"><strong>'+group+' SERIES</strong><div class="desktopHint">Five designs · all currently locked</div>'+weaponBlueprints.filter(w=>w.family===group).map(w=>'<div class="desktopRow" style="align-items:center;gap:12px"><span style="display:flex;align-items:center;gap:10px;min-width:0">'+weaponHologram(w)+'<span>'+w.name+' · LEVEL '+w.level+'</span></span><strong>'+w.ram+' RAM · LOCKED</strong></div>').join('')+'</div>').join('')+'<div class="desktopHint">The archive previews the long-term weapon path. No weapon can be claimed or equipped from this screen yet.</div>';
     return;
   }
   if(kind==='customizeGuns'){
