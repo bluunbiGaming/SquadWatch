@@ -228,6 +228,13 @@ function buildHouse(){
     const cafeLamp=new THREE.PointLight(0xffd29a,1.0,8);
     cafeLamp.position.set(x,7.75,-9);scene.add(cafeLamp);
   }
+  // Preserve the separate shooting-range side hall in its original back-right position.
+  box(14,.5,8,garageFloor,23,-.28,10);
+  box(14,1.6,8,foundationShade,23,-1.35,10);
+  box(14,9,.5,garageWall,23,4.25,6);
+  box(14,9,.5,garageWall,23,4.25,14);
+  box(.5,9,8,garageWall,30,4.25,10);
+  box(14,.45,8,garageCeiling,23,8.6,10);
   // Open entry has no door or gate, leaving a clear passage from the main room.
   // Laboratory-style trim and lighting guide the player down the range.
   const rangeTrim=new THREE.MeshStandardMaterial({color:0x53616d,metalness:.82,roughness:.24});
