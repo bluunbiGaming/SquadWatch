@@ -1184,12 +1184,12 @@ function buildPlayerHome(){
   const grass=mat(0x477b3d),grassLight=mat(0x568b46),trunk=mat(0x68452d),leafA=mat(0x245b35),leafB=mat(0x347444),stone=mat(0x52616a,.75),glow=new THREE.MeshStandardMaterial({color:0x62eaff,emissive:0x087e9b,emissiveIntensity:1.45,metalness:.45,roughness:.22});
   const add=(geometry,material,x,y,z)=>{const m=new THREE.Mesh(geometry,material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;playerHomeRoot.add(m);return m};
   add(new THREE.BoxGeometry(58,.5,58),grass,0,-.32,0);
-  for(let i=0;i<28;i++){const x=((i*17)%46)-23,z=((i*29)%46)-23;if(Math.abs(x)<8&&Math.abs(z)<8)continue;const patch=add(new THREE.CircleGeometry(1.2+(i%3)*.45,12),grassLight,x,.0,z);patch.rotation.x=-Math.PI/2;}
+  for(let i=0;i<28;i++){const x=((i*17)%46)-23,z=((i*29)%46)-23;if(Math.abs(x)<8&&Math.abs(z)<8)continue;const patch=add(new THREE.CircleGeometry(1.2+(i%3)*.45,worldDetailSegments),grassLight,x,.0,z);patch.rotation.x=-Math.PI/2;}
   for(let i=0;i<28;i++){
     const a=i/28*Math.PI*2,rad=25+(i%3)*1.1,x=Math.cos(a)*rad,z=Math.sin(a)*rad;
-    add(new THREE.CylinderGeometry(.34,.52,4.2,8),trunk,x,1.8,z);
-    const crown=add(new THREE.SphereGeometry(2.35,10,8),i%2?leafA:leafB,x,4.6,z);crown.scale.set(1,1.15,1);
-    const crown2=add(new THREE.SphereGeometry(1.55,9,7),i%2?leafB:leafA,x+.8,5.35,z-.25);crown2.scale.set(1.1,1,1);
+    add(new THREE.CylinderGeometry(.34,.52,4.2,worldDetailSegments),trunk,x,1.8,z);
+    const crown=add(new THREE.SphereGeometry(2.35,worldDetailSegments,Math.max(10,Math.round(worldDetailSegments*.7))),i%2?leafA:leafB,x,4.6,z);crown.scale.set(1,1.15,1);
+    const crown2=add(new THREE.SphereGeometry(1.55,worldDetailSegments,Math.max(10,Math.round(worldDetailSegments*.7))),i%2?leafB:leafA,x+.8,5.35,z-.25);crown2.scale.set(1.1,1,1);
   }
   for(let i=0;i<12;i++){const a=i/12*Math.PI*2,x=Math.cos(a)*20,z=Math.sin(a)*20;const rock=add(new THREE.DodecahedronGeometry(.65+(i%3)*.18,0),stone,x,.35,z);rock.scale.y=.65;}
   buildPlayerHomeSpaceship();
@@ -1418,7 +1418,7 @@ function buildOutside(){
   // Sun-warmed ruins and a hazy coastal sunset frame the road.
   for(let side of [-1,1]){
     for(let i=0;i<12;i++){let z=-8-i*5;let h=2.5+Math.sin(i*3)*1.2;box(1.8,h,2.4,mats.darkStone,side*(8+Math.random()*3),h/2,z);if(i%3===0)box(2.2,.3,2.7,mats.stone,side*9.5,h+.1,z)}
-    for(let i=0;i<18;i++){let z=-6-i*4;const trunk=cylinder(.15,.28,3.5,mats.wood,side*(10+Math.random()*4),1.5,z,7);trunk.rotation.z=(Math.random()-.5)*.3;const crown=sphere(1.7,new THREE.MeshStandardMaterial({color:0x17221d,roughness:1}),trunk.position.x,3.4,z);crown.scale.set(1,1.4,1)}
+    for(let i=0;i<18;i++){let z=-6-i*4;const trunk=cylinder(.15,.28,3.5,mats.wood,side*(10+Math.random()*4),1.5,z,worldDetailSegments);trunk.rotation.z=(Math.random()-.5)*.3;const crown=sphere(1.7,new THREE.MeshStandardMaterial({color:0x17221d,roughness:.96}),trunk.position.x,3.4,z);crown.scale.set(1,1.4,1)}
   }
   const sunsetSun=sphere(5,new THREE.MeshBasicMaterial({color:0xffd19a}),-19,17,-62);sunsetSun.material.transparent=true;sunsetSun.material.opacity=.92;
   const haze=new THREE.Mesh(new THREE.PlaneGeometry(150,45),new THREE.MeshBasicMaterial({color:0xe89b75,transparent:true,opacity:.16,depthWrite:false}));haze.position.set(0,10,-78);scene.add(haze);
@@ -1457,7 +1457,7 @@ function buildCombatWorld(id){
   for(let i=0;i<5;i++)box(5,.2,1,lava,(i%2?1:-1)*4,.02,-24-i*19);
  }else if(id==='neptune'){
   scene.background=new THREE.Color(0x123b67);scene.fog=new THREE.Fog(0x397da4,22,115);const ice=mat(0xc5f3ff,.24,.18),deep=mat(0x397b9c,.28,.25),crystal=mat(0x66dfff,.18,.35,0x1b9dcc);
-  for(let i=0;i<24;i++){let side=i%2?1:-1,z=-4-Math.floor(i/2)*9.5,x=side*(8+(i%4)*2);const spike=new THREE.Mesh(new THREE.ConeGeometry(.9,4+(i%4),6),i%3===0?crystal:ice);spike.position.set(x,1.6,z);spike.castShadow=true;r.add(spike);box(3,.25,2,deep,x,-.1,z+2)}
+  for(let i=0;i<24;i++){let side=i%2?1:-1,z=-4-Math.floor(i/2)*9.5,x=side*(8+(i%4)*2);const spike=new THREE.Mesh(new THREE.ConeGeometry(.9,4+(i%4),worldDetailSegments),i%3===0?crystal:ice);spike.position.set(x,1.6,z);spike.castShadow=true;r.add(spike);box(3,.25,2,deep,x,-.1,z+2)}
   for(let i=0;i<7;i++){let x=(i%2?1:-1)*(5+(i%3)*4),z=-16-i*14;box(3.5,4.5,3.5,deep,x,2.25,z);box(3.7,.18,3.7,crystal,x,4.55,z);box(.16,4.2,.16,ice,x-1.4,2.1,z-1.4)}
   const aurora=new THREE.PointLight(0x51cfff,3.5,65);aurora.position.set(0,12,-45);r.add(aurora);
  }else{
