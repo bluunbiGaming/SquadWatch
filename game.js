@@ -14,72 +14,74 @@ const scene=new THREE.Scene();scene.background=new THREE.Color(0x83bfe4);scene.f
 const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,150);
 const isTouchDevice=(navigator.maxTouchPoints||0)>1||matchMedia('(max-width: 760px)').matches;
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,isTouchDevice?1.25:1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.16;host.appendChild(renderer.domElement);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,isTouchDevice?1.25:1.75));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.info.autoReset=true;renderer.domElement.style.imageRendering='auto';host.appendChild(renderer.domElement);
 const hemisphereLight=new THREE.HemisphereLight(0xeaf5ff,0x4a5260,1.25);scene.add(hemisphereLight);
 const moon=new THREE.DirectionalLight(0xffe0bd,2.45);moon.position.set(-8,16,-5);moon.castShadow=true;moon.shadow.mapSize.set(isTouchDevice?1024:2048,isTouchDevice?1024:2048);moon.shadow.camera.left=-34;moon.shadow.camera.right=34;moon.shadow.camera.top=28;moon.shadow.camera.bottom=-28;moon.shadow.camera.near=.5;moon.shadow.camera.far=75;moon.shadow.bias=-.00018;moon.shadow.normalBias=.025;scene.add(moon);
 const roomFillLight=new THREE.PointLight(0xe8f7ff,1.85,42,1.55);roomFillLight.position.set(0,7.1,1);scene.add(roomFillLight);
 const warmRoomLight=new THREE.PointLight(0xffd1a1,.8,22,1.8);warmRoomLight.position.set(-9,5.4,9);scene.add(warmRoomLight);
 const coolRoomLight=new THREE.PointLight(0x86dfff,1.05,24,1.8);coolRoomLight.position.set(9,5.8,9);scene.add(coolRoomLight);
 const fireLight=new THREE.PointLight(0xff9a55,2.4,10);fireLight.position.set(-4,1.5,-3);scene.add(fireLight);
-const mats={stone:new THREE.MeshStandardMaterial({color:0x77746d,roughness:.92}),darkStone:new THREE.MeshStandardMaterial({color:0x373b3d,roughness:.92}),wood:new THREE.MeshStandardMaterial({color:0x59402f,roughness:.82}),floor:new THREE.MeshStandardMaterial({color:0x777064,roughness:.95}),iron:new THREE.MeshStandardMaterial({color:0x343b40,metalness:.65,roughness:.38}),flame:new THREE.MeshStandardMaterial({color:0xff7a25,emissive:0xff4a0b,emissiveIntensity:2}),cloth:new THREE.MeshStandardMaterial({color:0x293b43,roughness:1}),skin:new THREE.MeshStandardMaterial({color:0xb68b6a,roughness:.9}),enemy:new THREE.MeshStandardMaterial({color:0x4c2927,roughness:1}),gold:new THREE.MeshStandardMaterial({color:0x9c7946,metalness:.6,roughness:.45})};
+const mats={stone:new THREE.MeshStandardMaterial({color:0x77746d,roughness:.88}),darkStone:new THREE.MeshStandardMaterial({color:0x373b3d,roughness:.9}),wood:new THREE.MeshStandardMaterial({color:0x59402f,roughness:.76}),floor:new THREE.MeshStandardMaterial({color:0x777064,roughness:.9}),iron:new THREE.MeshStandardMaterial({color:0x343b40,metalness:.72,roughness:.32}),flame:new THREE.MeshStandardMaterial({color:0xff7a25,emissive:0xff4a0b,emissiveIntensity:2}),cloth:new THREE.MeshStandardMaterial({color:0x293b43,roughness:.94}),skin:new THREE.MeshStandardMaterial({color:0xb68b6a,roughness:.78}),enemy:new THREE.MeshStandardMaterial({color:0x4c2927,roughness:.9}),gold:new THREE.MeshStandardMaterial({color:0x9c7946,metalness:.68,roughness:.34})};
 const sharedSceneMaterials=new Set(Object.values(mats));
 function disposeObject3D(root,protectedMaterials=sharedSceneMaterials,protectedGeometries=new Set()){if(!root)return;const geometries=new Set(),materials=new Set(),textures=new Set();root.traverse(object=>{if(object.geometry&&!protectedGeometries.has(object.geometry))geometries.add(object.geometry);if(object.material){for(const material of (Array.isArray(object.material)?object.material:[object.material])){if(!material||protectedMaterials.has(material))continue;materials.add(material);for(const value of Object.values(material)){if(value&&value.isTexture)textures.add(value)}}}});geometries.forEach(geometry=>geometry.dispose());textures.forEach(texture=>texture.dispose());materials.forEach(material=>material.dispose());}
+const worldDetailSegments=isTouchDevice?14:20;
 function box(w,h,d,mat,x,y,z,shadow=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=shadow;m.receiveShadow=true;scene.add(m);return m}
-function cylinder(rt,rb,h,mat,x,y,z,seg=12){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),mat);m.position.set(x,y,z);m.castShadow=true;scene.add(m);return m}
-function sphere(r,mat,x,y,z){const m=new THREE.Mesh(new THREE.SphereGeometry(r,12,10),mat);m.position.set(x,y,z);m.castShadow=true;scene.add(m);return m}
+function cylinder(rt,rb,h,mat,x,y,z,seg=worldDetailSegments){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),mat);m.position.set(x,y,z);m.castShadow=true;scene.add(m);return m}
+function sphere(r,mat,x,y,z){const m=new THREE.Mesh(new THREE.SphereGeometry(r,worldDetailSegments,Math.max(10,Math.round(worldDetailSegments*.7))),mat);m.position.set(x,y,z);m.castShadow=true;scene.add(m);return m}
 function makePerson(){
   const g=new THREE.Group();
+  const characterDetailSegments=isTouchDevice?14:20;
   const mat=(color,roughness=.85,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
   const skin=mat(0x87543a),skinLight=mat(0xa66b4d),shirt=mat(0x8d292b),pants=mat(0x20252b),shoe=mat(0x111316),cap=mat(0x101316),capText=mat(0xe6e5df),gold=mat(0xf2c21c,.55),glass=mat(0x111820,.35,.25),white=mat(0xd8e2e8,.25),hair=mat(0x171311),beard=mat(0x211814);
   function part(geo,material,x,y,z,rz=0){const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.rotation.z=rz;m.castShadow=true;m.receiveShadow=true;g.add(m);return m}
   // Hip pivots let the legs swing naturally while walking.
   const leftLeg=new THREE.Group();leftLeg.position.set(-.13,.79,0);g.add(leftLeg);
   const rightLeg=new THREE.Group();rightLeg.position.set(.13,.79,0);g.add(rightLeg);
-  const legGeo=new THREE.CylinderGeometry(.105,.13,.63,10);
+  const legGeo=new THREE.CylinderGeometry(.105,.13,.63,characterDetailSegments);
   const leftLegMesh=new THREE.Mesh(legGeo,pants);leftLegMesh.position.y=-.30;leftLeg.add(leftLegMesh);
   const rightLegMesh=new THREE.Mesh(legGeo,pants);rightLegMesh.position.y=-.30;rightLeg.add(rightLegMesh);
   const leftShoe=new THREE.Mesh(new THREE.BoxGeometry(.23,.16,.39),shoe);leftShoe.position.set(0,-.65,-.075);leftLeg.add(leftShoe);
   const rightShoe=new THREE.Mesh(new THREE.BoxGeometry(.23,.16,.39),shoe);rightShoe.position.set(0,-.65,-.075);rightLeg.add(rightShoe);
   [leftLegMesh,rightLegMesh,leftShoe,rightShoe].forEach(m=>{m.castShadow=true;m.receiveShadow=true});
   // Red graphic tee and shoulders
-  part(new THREE.CapsuleGeometry(.34,.48,5,12),shirt,0,1.13,0);
-  part(new THREE.SphereGeometry(.19,12,10),shirt,-.39,1.42,0);
-  part(new THREE.SphereGeometry(.19,12,10),shirt,.39,1.42,0);
+  part(new THREE.CapsuleGeometry(.34,.48,6,characterDetailSegments),shirt,0,1.13,0);
+  part(new THREE.SphereGeometry(.19,characterDetailSegments,Math.max(10,Math.round(characterDetailSegments*.7))),shirt,-.39,1.42,0);
+  part(new THREE.SphereGeometry(.19,characterDetailSegments,Math.max(10,Math.round(characterDetailSegments*.7))),shirt,.39,1.42,0);
   // Shoulder pivots swing opposite the legs for a relaxed human walk.
   const leftArm=new THREE.Group();leftArm.position.set(-.39,1.42,0);g.add(leftArm);
   const rightArm=new THREE.Group();rightArm.position.set(.39,1.42,0);g.add(rightArm);
   function armPart(parent,geo,material,x,y,z){const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
-  armPart(leftArm,new THREE.CylinderGeometry(.105,.12,.52,10),shirt,-.07,-.26,0);
-  armPart(rightArm,new THREE.CylinderGeometry(.105,.12,.52,10),shirt,.07,-.26,0);
-  armPart(leftArm,new THREE.CylinderGeometry(.075,.08,.39,10),skin,-.12,-.69,-.015);
-  armPart(rightArm,new THREE.CylinderGeometry(.075,.08,.39,10),skin,.12,-.69,-.015);
-  armPart(leftArm,new THREE.SphereGeometry(.09,10,8),skin,-.13,-.88,-.02);
-  armPart(rightArm,new THREE.SphereGeometry(.09,10,8),skin,.13,-.88,-.02);
+  armPart(leftArm,new THREE.CylinderGeometry(.105,.12,.52,characterDetailSegments),shirt,-.07,-.26,0);
+  armPart(rightArm,new THREE.CylinderGeometry(.105,.12,.52,characterDetailSegments),shirt,.07,-.26,0);
+  armPart(leftArm,new THREE.CylinderGeometry(.075,.08,.39,characterDetailSegments),skin,-.12,-.69,-.015);
+  armPart(rightArm,new THREE.CylinderGeometry(.075,.08,.39,characterDetailSegments),skin,.12,-.69,-.015);
+  armPart(leftArm,new THREE.SphereGeometry(.09,characterDetailSegments,Math.max(10,Math.round(characterDetailSegments*.7))),skin,-.13,-.88,-.02);
+  armPart(rightArm,new THREE.SphereGeometry(.09,characterDetailSegments,Math.max(10,Math.round(characterDetailSegments*.7))),skin,.13,-.88,-.02);
   // Large yellow circular shirt emblem
   const emblemOuter=part(new THREE.CylinderGeometry(.205,.205,.035,32),gold,0,1.17,-.302);emblemOuter.rotation.x=Math.PI/2;
   const emblemInner=part(new THREE.CylinderGeometry(.155,.155,.04,32),mat(0xe8b71b,.65),0,1.17,-.329);emblemInner.rotation.x=Math.PI/2;
   // Neck and head
-  part(new THREE.CylinderGeometry(.105,.12,.19,12),skin,0,1.61,0);
+  part(new THREE.CylinderGeometry(.105,.12,.19,characterDetailSegments),skin,0,1.61,0);
   part(new THREE.SphereGeometry(.235,20,16),skin,0,1.88,-.015);
   // Ears
-  part(new THREE.SphereGeometry(.055,10,8),skinLight,-.235,1.88,-.015);
-  part(new THREE.SphereGeometry(.055,10,8),skinLight,.235,1.88,-.015);
+  part(new THREE.SphereGeometry(.055,characterDetailSegments,Math.max(10,Math.round(characterDetailSegments*.7))),skinLight,-.235,1.88,-.015);
+  part(new THREE.SphereGeometry(.055,characterDetailSegments,Math.max(10,Math.round(characterDetailSegments*.7))),skinLight,.235,1.88,-.015);
   // Hair at sides/back and short locs
-  part(new THREE.SphereGeometry(.24,16,12),hair,0,2.02,.055);
+  part(new THREE.SphereGeometry(.24,characterDetailSegments,Math.max(10,Math.round(characterDetailSegments*.7))),hair,0,2.02,.055);
   for(let i=0;i<5;i++){
     const x=-.2+i*.1;
-    part(new THREE.CylinderGeometry(.025,.03,.22,7),hair,x,1.87,.18,(i-2)*.08);
+    part(new THREE.CylinderGeometry(.025,.03,.22,characterDetailSegments),hair,x,1.87,.18,(i-2)*.08);
   }
   for(let i=0;i<5;i++){
     const x=-.22+i*.11;
-    const loc=part(new THREE.CylinderGeometry(.022,.027,.2,7),hair,x,1.83,.19,(i-2)*.08);
+    const loc=part(new THREE.CylinderGeometry(.022,.027,.2,characterDetailSegments),hair,x,1.83,.19,(i-2)*.08);
     loc.rotation.x=-.25;
   }
   // Face: brows, eyes, nose, moustache and goatee
   part(new THREE.BoxGeometry(.105,.025,.025),beard,-.095,1.96,-.222,-.06);
   part(new THREE.BoxGeometry(.105,.025,.025),beard,.095,1.96,-.222,.06);
-  part(new THREE.SphereGeometry(.027,8,8),beard,-.09,1.91,-.231);
-  part(new THREE.SphereGeometry(.027,8,8),beard,.09,1.91,-.231);
+  part(new THREE.SphereGeometry(.027,characterDetailSegments,Math.max(10,Math.round(characterDetailSegments*.7))),beard,-.09,1.91,-.231);
+  part(new THREE.SphereGeometry(.027,characterDetailSegments,Math.max(10,Math.round(characterDetailSegments*.7))),beard,.09,1.91,-.231);
   part(new THREE.BoxGeometry(.055,.11,.045),skinLight,0,1.84,-.24);
   part(new THREE.BoxGeometry(.16,.045,.045),beard,0,1.78,-.235);
   part(new THREE.ConeGeometry(.07,.16,8),beard,0,1.69,-.19);
