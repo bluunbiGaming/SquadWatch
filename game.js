@@ -102,22 +102,40 @@ function makePerson(){
   weaponBarrel.rotation.x=Math.PI/2;weaponBarrel.position.set(0,.015,-.58);combatWeapon.add(weaponBarrel);
   const weaponGrip=new THREE.Mesh(new THREE.BoxGeometry(.11,.25,.13),mat(0x151b20,.7,.2));
   weaponGrip.position.set(0,-.19,.18);weaponGrip.rotation.x=-.18;combatWeapon.add(weaponGrip);
-  const weaponSight=new THREE.Mesh(new THREE.BoxGeometry(.07,.09,.1),mat(0x9beaff,.2,.5));
-  weaponSight.position.set(0,.15,-.13);combatWeapon.add(weaponSight);
-  combatWeapon.position.set(0,1.12,-.72);combatWeapon.visible=false;g.add(combatWeapon);
-  g.userData={mascot:true,leftLeg,rightLeg,leftArm,rightArm,walkPhase:0,combatWeapon};
+  const makeCombatGun=(type,scale=1)=>{
+    const gun=new THREE.Group(),dark=mat(0x202a32,.42,.72),steel=mat(0x56636d,.35,.78),black=mat(0x111820,.3,.85),grip=mat(0x151b20,.7,.2);
+    const add=(geo,material,x,y,z)=>{const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.castShadow=true;gun.add(m);return m};
+    add(type==='pistol'?new THREE.BoxGeometry(.15,.14,.42):new THREE.BoxGeometry(type==='machinegun'?.23:.18,.16,type==='machinegun'?1.12:.92),dark,0,0,0);
+    add(new THREE.BoxGeometry(.11,.22,.13),grip,0,-.16,.1);
+    const barrel=add(new THREE.CylinderGeometry(type==='machinegun'?.055:.04,type==='machinegun'?.055:.04,type==='pistol'?.16:.34,10),black,0,.01,type==='pistol'?-.29:-.61);barrel.rotation.x=Math.PI/2;
+    if(type!=='pistol'){add(new THREE.BoxGeometry(.12,.055,.55),steel,0,.105,-.04);add(new THREE.BoxGeometry(.07,.09,.1),mat(0x9beaff,.2,.5),0,.15,-.13)}
+    if(type==='machinegun')add(new THREE.BoxGeometry(.16,.32,.18),grip,0,-.22,-.05);
+    gun.scale.setScalar(scale);return gun;
+  };
+  const pistol=makeCombatGun('pistol',.9),assaultRifle=combatWeapon,machineGun=makeCombatGun('machinegun',1);
+  g.userData={mascot:true,leftLeg,rightLeg,leftArm,rightArm,walkPhase:0,combatWeapon,combatGuns:{pistol,assaultRifle,machineGun}};
+  for(const gun of [pistol,assaultRifle,machineGun]){gun.visible=false;g.add(gun)}
   scene.add(g);return g;
 }
 const player=makePerson(0x293a42);player.position.set(0,.12,5.0);player.rotation.y=0;player.visible=false;
+let equippedCombatWeapon='assaultRifle';
+const combatWeaponStats={pistol:{label:'PISTOL',ammo:12,rate:520},assaultRifle:{label:'ASSAULT RIFLE',ammo:30,rate:160},machineGun:{label:'MACHINE GUN',ammo:60,rate:90}};
 function applyCombatWeaponPose(){
-  const rig=player.userData;if(!rig?.combatWeapon)return;
-  rig.combatWeapon.visible=!!combatWorldMode;
-  if(combatWorldMode){
-    // Both forearms stay raised and meet around the equipped rifle grip.
-    rig.leftArm.rotation.set(1.18,0,.12);
-    rig.rightArm.rotation.set(1.18,0,-.12);
-    rig.combatWeapon.rotation.set(0,0,0);
-  }
+ const rig=player.userData;if(!rig?.combatGuns)return;
+ for(const [name,gun] of Object.entries(rig.combatGuns)){
+  gun.visible=!!combatWorldMode;
+  if(name===equippedCombatWeapon){gun.position.set(0,1.12,-.72);gun.rotation.set(0,0,0)}
+  else if(name==='pistol'){gun.position.set(.38,.88,.18);gun.rotation.set(0,Math.PI,0)}
+  else if(name==='assaultRifle'){gun.position.set(-.3,1.35,.22);gun.rotation.set(0,Math.PI,Math.PI/2)}
+  else{gun.position.set(.34,1.34,.25);gun.rotation.set(0,Math.PI,-Math.PI/2)}
+ }
+ if(combatWorldMode){rig.leftArm.rotation.set(1.18,0,.12);rig.rightArm.rotation.set(1.18,0,-.12)}
+}
+function selectCombatWeapon(name){
+ if(!combatWorldMode||!combatWeaponStats[name])return;
+ equippedCombatWeapon=name;maxAmmo=combatWeaponStats[name].ammo;ammo=maxAmmo;reloadUntil=0;applyCombatWeaponPose();updateHud();
+ document.querySelectorAll('[data-combat-weapon]').forEach(button=>button.classList.toggle('selected',button.dataset.combatWeapon===name));
+ toastMsg(combatWeaponStats[name].label+' EQUIPPED');playUiTone(720);
 }
 let yaw=0,moveX=0,moveY=0,cameraMoveX=0,cameraMoveY=0,cameraPitch=0,started=false,outside=false,attackHeld=false,coins=0,ram=0,kills=0,health=100,energy=100,ammo=30,maxAmmo=30,reloadUntil=0,lastShot=0,fireTime=0,gameTime=0;
 let worldBuilt=false;
@@ -1151,7 +1169,7 @@ function buildCombatWorld(id){
 function enterCombatWorld(id){
  if(combatWorldMode)return;activeCombatWorld=id;combatWorldMode=true;cityWorldMode=false;outside=true;skyBaseMode=false;missionActive=true;seated=false;layingDown=false;restingFurniture=null;attackHeld=false;gameTime=0;health=100;ammo=maxAmmo;
  homeBaseObjects.forEach(o=>o.visible=false);if(houseDog)houseDog.visible=false;controls.classList.remove('sky-mode');controls.classList.add('outside-mode');gameRoot.classList.add('mission-hud');
- buildCombatWorld(id);player.position.set(0,.12,4.5);yaw=0;player.rotation.y=0;applyCombatWeaponPose();actionBtn.style.display='inline-block';actionBtn.textContent='EXPLORE';getUpBtn.style.display='none';
+ buildCombatWorld(id);equippedCombatWeapon='assaultRifle';maxAmmo=combatWeaponStats.assaultRifle.ammo;ammo=maxAmmo;player.position.set(0,.12,4.5);yaw=0;player.rotation.y=0;applyCombatWeaponPose();actionBtn.style.display='inline-block';actionBtn.textContent='EXPLORE';getUpBtn.style.display='none';
  const name=id==='mars'?'MARS · RED DUNES':id==='neptune'?'NEPTUNE · FROZEN FRONTIER':'ABANDONED WAREHOUSE';objective.textContent=name+' | Clear enemy waves, collect rewards and find the glowing return pad.';toastMsg('DEPLOYED TO '+name);playSfx('travel');
 }
 function returnFromCombatWorld(){
@@ -1162,7 +1180,7 @@ function returnFromCombatWorld(){
 function updateCombatActionPrompt(){if(!combatWorldMode)return;const near=player.position.distanceTo(combatReturnPoint)<3.2;actionBtn.textContent=near?'RETURN TO HOME BASE':'EXPLORE / FIGHT';objective.textContent=near?'HOME BASE TRANSPORTER · Step onto the glowing pad and return.':(activeCombatWorld==='mars'?'MARS · RED DUNES':activeCombatWorld==='neptune'?'NEPTUNE · FROZEN FRONTIER':'ABANDONED WAREHOUSE')+' | Defeat enemies to earn RAM, money and XP. Return pad is near the entrance.';}
 
 function spawnEnemy(big=false){const g=new THREE.Group();const material=new THREE.MeshStandardMaterial({color:big?0x512b2b:0x493b32,roughness:1});const body=new THREE.Mesh(new THREE.CapsuleGeometry(big? .52:.32,big? .8:.45,4,8),material);body.position.y=big?1.25:1;body.castShadow=true;g.add(body);const head=sphere(big? .3:.2,mats.skin,0,big?2.1:1.75,0);g.add(head);const eye=sphere(.055,new THREE.MeshBasicMaterial({color:0xe14b2e}),-.09,big?2.15:1.8,-.18);g.add(eye);const eye2=eye.clone();eye2.position.x=.09;g.add(eye2);scene.add(g);g.position.set((Math.random()-.5)*12,0,-28-Math.random()*12);g.userData={hp:big?5:2,big,speed:big?1.15:1.8};enemies.push(g)}
-function shoot(){if(ammo<=0){if(!reloadUntil)reloadUntil=performance.now()+2200;return}ammo--;updateHud();const origin=player.position.clone().add(new THREE.Vector3(0,1.4,0));const direction=new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw));const mesh=sphere(.09,new THREE.MeshBasicMaterial({color:0xffd47b}),origin.x,origin.y,origin.z);scene.add(mesh);projectiles.push({mesh,velocity:direction.multiplyScalar(22),life:2})}
+function shoot(){if(ammo<=0){if(!reloadUntil)reloadUntil=performance.now()+2200;return}ammo--;updateHud();const origin=player.position.clone().add(new THREE.Vector3(0,1.4,0));const direction=new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw));const mesh=sphere(equippedCombatWeapon==='machineGun'?.07:.09,new THREE.MeshBasicMaterial({color:equippedCombatWeapon==='pistol'?0xffe3a0:0xffd47b}),origin.x,origin.y,origin.z);scene.add(mesh);projectiles.push({mesh,velocity:direction.multiplyScalar(equippedCombatWeapon==='pistol'?19:equippedCombatWeapon==='machineGun'?25:22),life:2})}
 function toastMsg(s){toast.textContent=s;clearTimeout(toastMsg.t);toastMsg.t=setTimeout(()=>toast.textContent='',2300)}
 function refreshBikeUnlockSign(){
   if(!bikeUnlockCtx||!bikeUnlockTexture)return;
@@ -1635,7 +1653,7 @@ function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-prev
   dayClockHours=(dayClockHours+dt/60)%24;const hour=dayClockHours;const daylight=THREE.MathUtils.clamp((Math.sin((hour-6)*Math.PI/12)+.12)/1.12,0,1);moon.intensity=.22+daylight*1.8;scene.children.forEach(o=>{if(o.isHemisphereLight)o.intensity=.35+daylight*1.35});
   const hh=Math.floor(hour),mm=Math.floor((hour-hh)*60),minuteKey=hh*60+mm,clockText=(hh%12||12).toString().padStart(2,'0')+':'+mm.toString().padStart(2,'0')+(hh<12?' AM':' PM');
   for(const w of dayCycleWindows){if(minuteKey!==lastDisplayedMinute){w.clockCtx.clearRect(0,0,512,128);w.clockCtx.fillStyle='#07131e';w.clockCtx.fillRect(0,0,512,128);w.clockCtx.fillStyle='#f4f8ff';w.clockCtx.font='bold 58px Arial';w.clockCtx.textAlign='center';w.clockCtx.textBaseline='middle';w.clockCtx.fillText(clockText,256,64);w.clockTexture.needsUpdate=true}}lastDisplayedMinute=minuteKey;
-  if(reloadUntil&&now>=reloadUntil){ammo=maxAmmo;reloadUntil=0;toastMsg('AMMO RELOADED');updateHud()}if(transporterPulseLight){const pulse=1+Math.sin(now*.0024)*.16;transporterPulseLight.intensity=5.2*pulse;transporterPulseMaterials.forEach(mat=>mat.emissiveIntensity=1.75+Math.sin(now*.0024)*.42)}if(started){updateLivingWorldPreview(now);updateWorkshopVent(dt,now);if(!outside){yaw=THREE.MathUtils.euclideanModulo(yaw-cameraMoveX*dt*2.35*cameraSensitivity+Math.PI,Math.PI*2)-Math.PI;cameraPitch=THREE.MathUtils.clamp(cameraPitch-cameraMoveY*dt*1.25,-.55,.55)}gameTime+=dt;updateHouseDog(dt);if(cityWorldMode)updateEarthCity(dt);if(jumpingToMission){const t=Math.min(1,(now-jumpStartedAt)/1550);player.position.x=jumpOrigin.x;player.position.z=jumpOrigin.z-5.2*t;player.position.y=Math.sin(Math.PI*t)*5.8;if(t>=1)launchMissionWorld()}else{movePerson(player,dt);applyCombatWeaponPose();if(!outside&&!seated&&!layingDown&&player.position.z<=-17.15)enterOutside();else if(skyBaseMode&&!jumpingToMission&&player.position.z>-16.85)returnToHomeBase()}updateEnemies(dt);updateShots(dt);if(cityWorldMode)updateCityActionPrompt();else if(combatWorldMode)updateCombatActionPrompt();else if(!outside)updateRoomActionPrompt();else if(skyBaseMode)updateSkyActionPrompt();if(missionActive&&attackHeld&&now-lastShot>650){shoot();lastShot=now}if(Math.floor(now/250)!==Math.floor((now-dt*1000)/250))updateHud();fireTime+=dt;fireLight.intensity=3.5+Math.sin(now*.012)*.45}
+  if(reloadUntil&&now>=reloadUntil){ammo=maxAmmo;reloadUntil=0;toastMsg('AMMO RELOADED');updateHud()}if(transporterPulseLight){const pulse=1+Math.sin(now*.0024)*.16;transporterPulseLight.intensity=5.2*pulse;transporterPulseMaterials.forEach(mat=>mat.emissiveIntensity=1.75+Math.sin(now*.0024)*.42)}if(started){updateLivingWorldPreview(now);updateWorkshopVent(dt,now);if(!outside){yaw=THREE.MathUtils.euclideanModulo(yaw-cameraMoveX*dt*2.35*cameraSensitivity+Math.PI,Math.PI*2)-Math.PI;cameraPitch=THREE.MathUtils.clamp(cameraPitch-cameraMoveY*dt*1.25,-.55,.55)}gameTime+=dt;updateHouseDog(dt);if(cityWorldMode)updateEarthCity(dt);if(jumpingToMission){const t=Math.min(1,(now-jumpStartedAt)/1550);player.position.x=jumpOrigin.x;player.position.z=jumpOrigin.z-5.2*t;player.position.y=Math.sin(Math.PI*t)*5.8;if(t>=1)launchMissionWorld()}else{movePerson(player,dt);applyCombatWeaponPose();if(!outside&&!seated&&!layingDown&&player.position.z<=-17.15)enterOutside();else if(skyBaseMode&&!jumpingToMission&&player.position.z>-16.85)returnToHomeBase()}updateEnemies(dt);updateShots(dt);if(cityWorldMode)updateCityActionPrompt();else if(combatWorldMode)updateCombatActionPrompt();else if(!outside)updateRoomActionPrompt();else if(skyBaseMode)updateSkyActionPrompt();if(missionActive&&attackHeld&&now-lastShot>(combatWorldMode?combatWeaponStats[equippedCombatWeapon].rate:650)){shoot();lastShot=now}if(Math.floor(now/250)!==Math.floor((now-dt*1000)/250))updateHud();fireTime+=dt;fireLight.intensity=3.5+Math.sin(now*.012)*.45}
   const camOffset=new THREE.Vector3(Math.sin(yaw)*5,3.2+cameraPitch*2.0,Math.cos(yaw)*5.5);const desired=player.position.clone().add(camOffset);
   // Keep the indoor follow camera inside the room instead of letting it pass through walls.
   if(!outside){desired.x=THREE.MathUtils.clamp(desired.x,-15.25,29.15);desired.z=THREE.MathUtils.clamp(desired.z,-17.25,17.25);}else if(skyBaseMode){desired.x=THREE.MathUtils.clamp(desired.x,-11,11);desired.z=THREE.MathUtils.clamp(desired.z,-29,-6);}
