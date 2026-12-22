@@ -145,6 +145,24 @@ let worldBuilt=false;
 let homeLevel=1,playerLevel=165,playerXp=0,relationshipPoints=0,relationshipLevel=0,partnerType='',partnerFigure=null,partnerWelcomeActive=false,partnerHeart=null,partnerGreetingSprite=null,partnerWelcomeDone=false;
 try{const savedRelationship=JSON.parse(localStorage.getItem('bluunbi_relationship')||'null');if(savedRelationship){relationshipPoints=Math.max(0,Math.min(120,Number(savedRelationship.points)||0));relationshipLevel=relationshipPoints;partnerType=savedRelationship.partner==='girlfriend'||savedRelationship.partner==='boyfriend'?savedRelationship.partner:''}}catch(_){}
 function saveRelationship(){try{localStorage.setItem('bluunbi_relationship',JSON.stringify({points:relationshipPoints,partner:partnerType}))}catch(_){}}
+function makeLevelLockPlaque(name,label,position){
+ const g=new THREE.Group();g.name=name;g.position.set(position.x,position.y,position.z);
+ const frame=new THREE.Mesh(new THREE.BoxGeometry(3.7,1.35,.18),new THREE.MeshStandardMaterial({color:0x101a27,metalness:.88,roughness:.22}));
+ g.add(frame);
+ const canvas=document.createElement('canvas');canvas.width=768;canvas.height=256;const ctx=canvas.getContext('2d');
+ ctx.fillStyle='#081522';ctx.fillRect(0,0,768,256);ctx.strokeStyle='#67eaff';ctx.lineWidth=10;ctx.strokeRect(8,8,752,240);
+ ctx.fillStyle='#78efff';ctx.font='bold 48px Arial';ctx.textAlign='center';ctx.fillText('LOCKED · LEVEL 60',384,100);
+ ctx.fillStyle='#ffffff';ctx.font='bold 34px Arial';ctx.fillText(label,384,164);
+ const face=new THREE.Mesh(new THREE.PlaneGeometry(3.48,1.16),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(canvas),side:THREE.DoubleSide,toneMapped:false}));
+ face.position.z=.105;g.add(face);scene.add(g);return g;
+}
+function refreshHomeLevelUnlocks(){
+ const unlocked=playerLevel>=60;
+ if(homeTvGroup)homeTvGroup.visible=unlocked;
+ if(partnerKitchenGroup)partnerKitchenGroup.visible=unlocked;
+ if(tvLockPlaque)tvLockPlaque.visible=!unlocked;
+ if(kitchenLockPlaque)kitchenLockPlaque.visible=!unlocked;
+}
 const playerLevelCeiling=165;
 const maxHealth=120;
 let homeTvGroup=null,partnerKitchenGroup=null,tvLockPlaque=null,kitchenLockPlaque=null;
@@ -475,6 +493,7 @@ function buildHouse(){
   homeTvGroup=new THREE.Group();const worldScreen=homeTvGroup;worldScreen.name='Home Base Living World TV';worldScreen.position.set(10.8,3.25,-17.42);scene.add(worldScreen);
   // Double the previous display size; centered in the right-hand wall bay between door and corner.
   worldScreen.position.set(8,3.45,-17.42);
+  tvLockPlaque=makeLevelLockPlaque('TV Level Lock Plaque','LIVING WORLD TV',{x:8,y:3.45,z:-17.08});
   const tvBody=new THREE.Mesh(new THREE.BoxGeometry(10.8,5.7,.42),worldScreenFrame);tvBody.castShadow=true;worldScreen.add(tvBody);
   const tvCanvas=document.createElement('canvas');tvCanvas.width=1280;tvCanvas.height=680;const tvCtx=tvCanvas.getContext('2d');
   const tvTexture=new THREE.CanvasTexture(tvCanvas);tvTexture.colorSpace=THREE.SRGBColorSpace;
@@ -846,6 +865,39 @@ function buildHouse(){
   bedGirl.position.set(0,.28,0);bedroomBed.add(bedGirl);
   registerRestFurniture('Home Base Bed','bed',bedroomBed.position,bedroomBed.rotation.y);
   addRoomInteractable('HOME BASE BED',-2.2,14.35,'Rest on your bed.',2.35,'bed');
+
+  // Partner's futuristic kitchen suite: installed in the top-right corner and gated at level 60.
+  partnerKitchenGroup=new THREE.Group();partnerKitchenGroup.name='Partner Futuristic Kitchen';partnerKitchenGroup.position.set(10.5,0,12.55);scene.add(partnerKitchenGroup);
+  const kitchenDark=new THREE.MeshStandardMaterial({color:0x172633,metalness:.88,roughness:.2});
+  const kitchenSilver=new THREE.MeshStandardMaterial({color:0x9fb6c3,metalness:.9,roughness:.18});
+  const kitchenGlow=new THREE.MeshStandardMaterial({color:0x57eaff,emissive:0x16a9c9,emissiveIntensity:1.65,metalness:.45,roughness:.2});
+  const kitchenBlack=new THREE.MeshStandardMaterial({color:0x080e16,metalness:.72,roughness:.16});
+  const kitchenPart=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;partnerKitchenGroup.add(m);return m};
+  kitchenPart(new THREE.BoxGeometry(5.1,.92,1.12),kitchenDark,0,.53,0);
+  kitchenPart(new THREE.BoxGeometry(5.18,.12,1.18),kitchenSilver,0,1.05,0);
+  kitchenPart(new THREE.BoxGeometry(4.98,.07,.045),kitchenGlow,0,.18,-.58);
+  for(const x of [-1.95,-.65,.65,1.95]){kitchenPart(new THREE.BoxGeometry(1.2,.72,.045),kitchenSilver,x,.55,-.57);kitchenPart(new THREE.BoxGeometry(.045,.62,.045),kitchenGlow,x+.48,.55,-.535)}
+  kitchenPart(new THREE.BoxGeometry(4.95,.82,.48),kitchenDark,0,2.05,.42);
+  for(const x of [-1.72,-.58,.58,1.72]){kitchenPart(new THREE.BoxGeometry(1.02,.72,.08),kitchenSilver,x,2.05,.15);kitchenPart(new THREE.BoxGeometry(.045,.5,.035),kitchenGlow,x+.38,2.05,.095)}
+  // Smart induction hob and illuminated controls.
+  kitchenPart(new THREE.BoxGeometry(1.28,.045,.72),kitchenBlack,-1.52,1.13,-.02);
+  for(const x of [-1.83,-1.21])for(const z of [-.2,.15]){const ring=new THREE.Mesh(new THREE.TorusGeometry(.19,.018,8,24),kitchenGlow);ring.rotation.x=Math.PI/2;ring.position.set(x,1.16,z);partnerKitchenGroup.add(ring)}
+  // Futuristic inset sink with animated-looking cyan water surface and tap.
+  kitchenPart(new THREE.BoxGeometry(1.0,.035,.68),kitchenBlack,.12,1.13,-.04);
+  kitchenPart(new THREE.BoxGeometry(.72,.025,.43),new THREE.MeshStandardMaterial({color:0x176b82,metalness:.5,roughness:.15,transparent:true,opacity:.85}),.12,1.16,-.04);
+  const tap=kitchenPart(new THREE.TorusGeometry(.16,.035,8,20,Math.PI),kitchenSilver,.12,1.38,.19);tap.rotation.z=Math.PI;
+  kitchenPart(new THREE.BoxGeometry(.08,.23,.08),kitchenSilver,.28,1.28,.19);
+  // Tall smart refrigerator at the right end.
+  kitchenPart(new THREE.BoxGeometry(.92,2.65,.92),kitchenSilver,2.72,1.35,.04);
+  kitchenPart(new THREE.BoxGeometry(.78,2.42,.06),kitchenDark,2.72,1.35,-.45);
+  kitchenPart(new THREE.BoxGeometry(.055,.8,.07),kitchenGlow,3.02,1.32,-.49);
+  kitchenPart(new THREE.BoxGeometry(.52,.32,.04),kitchenGlow,2.72,2.08,-.49);
+  // Floating cyan under-cabinet lighting and a wall display.
+  kitchenPart(new THREE.BoxGeometry(4.55,.045,.045),kitchenGlow,0,1.58,.13);
+  const kitchenPanelCanvas=document.createElement('canvas');kitchenPanelCanvas.width=512;kitchenPanelCanvas.height=160;const kp=kitchenPanelCanvas.getContext('2d');kp.fillStyle='#081522';kp.fillRect(0,0,512,160);kp.fillStyle='#8ff4ff';kp.font='bold 42px Arial';kp.textAlign='center';kp.fillText('BLUUNBI · SMART KITCHEN',256,98);
+  const kitchenPanel=new THREE.Mesh(new THREE.PlaneGeometry(2.5,.78),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(kitchenPanelCanvas),toneMapped:false}));kitchenPanel.position.set(0,2.85,.12);partnerKitchenGroup.add(kitchenPanel);
+  const kitchenLight=new THREE.PointLight(0x52dff5,1.2,7);kitchenLight.position.set(0,2.3,-.25);partnerKitchenGroup.add(kitchenLight);
+  kitchenLockPlaque=makeLevelLockPlaque('Kitchen Level Lock Plaque','PARTNER KITCHEN',{x:10.5,y:2.5,z:11.86});
   // Walk-in gear closet with illuminated hanging rails and a full-length mirror.
   const wardrobe=new THREE.Group();wardrobe.position.set(2.65,0,15.75);wardrobe.rotation.y=Math.PI;scene.add(wardrobe);
   const wardrobeBack=new THREE.Mesh(new THREE.BoxGeometry(3.25,3.35,.24),suiteMetal);wardrobeBack.position.set(0,1.68,0);wardrobe.add(wardrobeBack);
@@ -1150,7 +1202,7 @@ function buildCombatWorld(id){
   // Duplicate the complete home-base scene as a separate combat destination.
   // Clone only the home-base objects so the live home remains untouched.
   scene.background=new THREE.Color(0x83bfe4);scene.fog=new THREE.Fog(0x83bfe4,38,125);
-  homeBaseObjects.forEach(source=>{if(source.name==='Home Base Living World TV')return;const copy=source.clone(true);copy.visible=true;r.add(copy)});
+  homeBaseObjects.forEach(source=>{if(['Home Base Living World TV','Partner Futuristic Kitchen','TV Level Lock Plaque','Kitchen Level Lock Plaque'].includes(source.name))return;const copy=source.clone(true);copy.visible=true;r.add(copy)});
   combatReturnPoint.set(0,0,3.5);
   bossRoomBreached=false;
   // Countdown blast is deliberately confined to the centered entrance wall.
