@@ -124,6 +124,10 @@ function makePerson(){
   scene.add(g);return g;
 }
 const player=makePerson(0x293a42);player.position.set(0,.12,5.0);player.rotation.y=0;player.visible=false;
+const dodgeWindGroup=new THREE.Group();dodgeWindGroup.visible=false;player.add(dodgeWindGroup);
+const dodgeWindMaterial=new THREE.MeshBasicMaterial({color:0xc8f7ff,transparent:true,opacity:.78,depthWrite:false,blending:THREE.AdditiveBlending});
+const dodgeWindAccent=new THREE.MeshBasicMaterial({color:0x55dfff,transparent:true,opacity:.58,depthWrite:false,blending:THREE.AdditiveBlending});
+for(let i=0;i<7;i++){const streak=new THREE.Mesh(new THREE.ConeGeometry(i%2?.045:.075,1.45+(i%3)*.34,5,1),i%2?dodgeWindAccent:dodgeWindMaterial);streak.rotation.x=Math.PI/2;streak.position.set((i-3)*.19,.35+((i%3)-1)*.38,.55+(i%2)*.12);dodgeWindGroup.add(streak)}
 let equippedCombatWeapon='assaultRifle';
 const combatWeaponStats={assaultRifle:{label:'AK',ammo:30,rate:125},knife:{label:'KNIFE',ammo:1,rate:420},pistol:{label:'GLOCK 19',ammo:15,rate:330},machineGun:{label:'MINI MAC',ammo:32,rate:92}};
 function applyCombatWeaponPose(){
@@ -138,7 +142,7 @@ function applyCombatWeaponPose(){
  }
  if(combatWorldMode){rig.leftArm.rotation.set(1.18,0,.12);rig.rightArm.rotation.set(1.18,0,-.12)}
 }
-function dodge(side){if(!combatWorldMode||seated||performance.now()<dodgeCooldownUntil)return;const right=new THREE.Vector3(Math.cos(yaw),0,Math.sin(yaw));dodgeVelocity.copy(right.multiplyScalar(side*13.5));dodgeSide=side;dodgeTime=dodgeDuration;dodgeCooldownUntil=performance.now()+620;toastMsg(side<0?'DODGE LEFT':'DODGE RIGHT');playSfx('dodge')}
+function dodge(side){if(!combatWorldMode||seated||performance.now()<dodgeCooldownUntil)return;const right=new THREE.Vector3(Math.cos(yaw),0,Math.sin(yaw));dodgeVelocity.copy(right.multiplyScalar(side*19));dodgeSide=side;dodgeTime=dodgeDuration;dodgeWindGroup.visible=true;dodgeWindGroup.rotation.set(0,0,0);dodgeCooldownUntil=performance.now()+620;toastMsg(side<0?'DODGE LEFT':'DODGE RIGHT');playSfx('dodge')}
 function selectCombatWeapon(name){
  if(!combatWorldMode||!combatWeaponStats[name])return;
  equippedCombatWeapon=name;maxAmmo=combatWeaponStats[name].ammo;ammo=maxAmmo;reloadUntil=0;attackBtn.textContent=name==='knife'?'SLASH':'SHOOT';applyCombatWeaponPose();updateHud();
@@ -1413,7 +1417,7 @@ function movePerson(obj,dt){
   if(v.lengthSq()>1)v.normalize();
   const bikeBonus=bikeBuild.frame&&bikeBuild.engine&&bikeBuild.wheels?1.65:1;const speed=(combatWorldMode?4.4:3.2)*moveSpeedMultiplier*bikeBonus;energy=maxEnergy;
   const previousX=player.position.x,previousZ=player.position.z;
-  if(!seated){player.position.addScaledVector(v,speed*dt);if(dodgeVelocity.lengthSq()>.01){player.position.addScaledVector(dodgeVelocity,dt);dodgeVelocity.multiplyScalar(Math.exp(-dt*10))}else dodgeVelocity.set(0,0,0);dodgeTime=Math.max(0,dodgeTime-dt)}
+  if(!seated){player.position.addScaledVector(v,speed*dt);if(dodgeVelocity.lengthSq()>.01){player.position.addScaledVector(dodgeVelocity,dt);dodgeVelocity.multiplyScalar(Math.exp(-dt*8.2))}else dodgeVelocity.set(0,0,0);dodgeTime=Math.max(0,dodgeTime-dt);if(dodgeTime<=0)dodgeWindGroup.visible=false}
   if(inputAmount>.12){sfxStepTimer-=dt;if(sfxStepTimer<=0){playSfx('footstep');sfxStepTimer=.39}}else sfxStepTimer=0;
   // Solid furniture collision in the starting room. Resolve axes separately
   // so the player can slide along the edges of the desk and bed.
@@ -1519,8 +1523,8 @@ function movePerson(obj,dt){
     player.rotation.x*=1-settle;
     player.rotation.z*=1-settle;
   }
-  // A dodge has its own readable weight shift: hips, shoulders, knees and shoes sway together.
-  if(!seated&&dodgeTime>0){const progress=1-dodgeTime/dodgeDuration;const blend=Math.sin(Math.PI*THREE.MathUtils.clamp(progress,0,1));const side=dodgeSide;rig.leftLeg.rotation.z+=-side*.48*blend;rig.rightLeg.rotation.z+=-side*.2*blend;rig.leftLeg.rotation.x+=-.42*blend;rig.rightLeg.rotation.x+=.34*blend;rig.leftArm.rotation.z+=side*.28*blend;rig.rightArm.rotation.z+=side*.38*blend;rig.leftArm.rotation.x-=.18*blend;rig.rightArm.rotation.x-=.18*blend;player.rotation.z+=-side*.24*blend;player.position.y+=.075*blend;}
+  // A fast lateral sling keeps the torso upright; limbs counter-swing while a wind burst wraps around the movement.
+  if(!seated&&dodgeTime>0){const progress=1-dodgeTime/dodgeDuration;const blend=Math.sin(Math.PI*THREE.MathUtils.clamp(progress,0,1));const side=dodgeSide;rig.leftLeg.rotation.z+=-side*.22*blend;rig.rightLeg.rotation.z+=side*.16*blend;rig.leftLeg.rotation.x+=-.58*blend;rig.rightLeg.rotation.x+=.48*blend;rig.leftArm.rotation.z+=side*.16*blend;rig.rightArm.rotation.z-=side*.16*blend;rig.leftArm.rotation.x-=.12*blend;rig.rightArm.rotation.x-=.12*blend;player.position.y+=.035*blend;dodgeWindGroup.visible=true;dodgeWindGroup.rotation.y=side*.22*blend;dodgeWindGroup.rotation.z=-side*.18*blend;dodgeWindGroup.scale.set(1+blend*.35,1+blend*.12,1+blend*.75);dodgeWindMaterial.opacity=.18+blend*.62;dodgeWindAccent.opacity=.12+blend*.5;}
   // Layer jump height over the movement pose, then settle back onto the floor.
 }
 function enterOutside(){enterSkyDeck()}
