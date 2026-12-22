@@ -816,7 +816,7 @@ function buildHouse(){
   const bikeRubber=new THREE.MeshStandardMaterial({color:0x17191b,roughness:1});
   const bikePaint=new THREE.MeshStandardMaterial({color:0x9a3026,metalness:.35,roughness:.62});
   const bikeGlow=new THREE.MeshStandardMaterial({color:0xe7b75f,emissive:0x8b4d16,emissiveIntensity:.4});
-  dirtbikeRig=new THREE.Group();dirtbikeRig.position.set(-11.4,0,13.2);dirtbikeRig.rotation.y=Math.PI;dirtbikeRig.scale.setScalar(1.48);scene.add(dirtbikeRig);
+  dirtbikeRig=new THREE.Group();dirtbikeRig.position.set(-11.4,0,14.2);dirtbikeRig.rotation.y=Math.PI;dirtbikeRig.scale.setScalar(1.48);scene.add(dirtbikeRig);
   // Full-footprint glossy carbon-fiber bay floor, beneath the bike and complete workbench.
   const carbonCanvas=document.createElement('canvas');carbonCanvas.width=512;carbonCanvas.height=512;
   const carbonCtx=carbonCanvas.getContext('2d');carbonCtx.fillStyle='#10151b';carbonCtx.fillRect(0,0,512,512);
@@ -866,7 +866,7 @@ function buildHouse(){
   const suiteGold=new THREE.MeshStandardMaterial({color:0xc8a568,metalness:.9,roughness:.2});
   const suiteFabric=new THREE.MeshStandardMaterial({color:0x253e53,roughness:.82});
   const suiteGlow=new THREE.MeshStandardMaterial({color:0x69eaff,emissive:0x168ca8,emissiveIntensity:1.05,metalness:.45,roughness:.24});
-  const bedroomBed=new THREE.Group();bedroomBed.position.set(-2.2,0,14.35);bedroomBed.rotation.y=0;scene.add(bedroomBed);
+  const bedroomBed=new THREE.Group();bedroomBed.position.set(-2.2,0,15.94);bedroomBed.rotation.y=0;scene.add(bedroomBed);
   const bedBase=new THREE.Mesh(new THREE.BoxGeometry(2.65,.48,3.45),suiteMetal);bedBase.position.y=.34;bedBase.castShadow=true;bedroomBed.add(bedBase);
   const bedMattress=new THREE.Mesh(new THREE.BoxGeometry(2.58,.28,3.35),suiteFabric);bedMattress.position.y=.69;bedMattress.castShadow=true;bedroomBed.add(bedMattress);
   const bedHead=new THREE.Mesh(new THREE.BoxGeometry(2.72,1.35,.22),suiteMetal);bedHead.position.set(0,1.05,1.7);bedroomBed.add(bedHead);
@@ -896,7 +896,7 @@ function buildHouse(){
   // Female companion remains on the bedroom bed until the kitchen wing is safely rebuilt.
   bedGirl.position.set(0,.28,0);bedroomBed.add(bedGirl);
   registerRestFurniture('Home Base Bed','bed',bedroomBed.position,bedroomBed.rotation.y);
-  addRoomInteractable('HOME BASE BED',-2.2,14.35,'Rest on your bed.',2.35,'bed');
+  addRoomInteractable('HOME BASE BED',-2.2,15.94,'Rest on your bed.',2.35,'bed');
 
   // BLUUNBI cafe kitchen: expanded into a dedicated open side hall, clear of the front entrance and TV wall.
   partnerKitchenGroup=new THREE.Group();partnerKitchenGroup.name='Partner Cafe Kitchen';partnerKitchenGroup.position.set(29.45,.22,-9);partnerKitchenGroup.rotation.y=Math.PI/2;scene.add(partnerKitchenGroup);
@@ -944,7 +944,7 @@ function buildHouse(){
   const kitchenLight=new THREE.PointLight(0x52dff5,1.2,7);kitchenLight.position.set(0,2.3,-.25);partnerKitchenGroup.add(kitchenLight);
   kitchenLockPlaque=makeLevelLockPlaque('Kitchen Level Lock Plaque','BLUUNBI CAFE',{x:29.2,y:2.65,z:-9});
   // Walk-in gear closet with illuminated hanging rails and a full-length mirror.
-  const wardrobe=new THREE.Group();wardrobe.position.set(2.65,0,15.75);wardrobe.rotation.y=Math.PI;scene.add(wardrobe);
+  const wardrobe=new THREE.Group();wardrobe.position.set(2.65,0,17.75);wardrobe.rotation.y=Math.PI;scene.add(wardrobe);
   const wardrobeBack=new THREE.Mesh(new THREE.BoxGeometry(3.25,3.35,.24),suiteMetal);wardrobeBack.position.set(0,1.68,0);wardrobe.add(wardrobeBack);
   for(const x of [-1.55,1.55]){const side=new THREE.Mesh(new THREE.BoxGeometry(.16,3.35,1.15),suiteGold);side.position.set(x,1.68,.48);wardrobe.add(side)}
   const wardrobeTop=new THREE.Mesh(new THREE.BoxGeometry(3.25,.18,1.15),suiteGold);wardrobeTop.position.set(0,3.28,.48);wardrobe.add(wardrobeTop);
@@ -954,10 +954,10 @@ function buildHouse(){
   const mirror=new THREE.Mesh(new THREE.PlaneGeometry(.82,2.25),new THREE.MeshPhysicalMaterial({color:0x9ad5e4,metalness:.9,roughness:.12,transparent:true,opacity:.72,side:THREE.DoubleSide}));mirror.position.set(0,1.85,1.075);wardrobe.add(mirror);
   const closetSignCanvas=document.createElement('canvas');closetSignCanvas.width=768;closetSignCanvas.height=144;const closetSignCtx=closetSignCanvas.getContext('2d');closetSignCtx.fillStyle='#07131e';closetSignCtx.fillRect(0,0,768,144);closetSignCtx.strokeStyle='#69eaff';closetSignCtx.lineWidth=8;closetSignCtx.strokeRect(6,6,756,132);closetSignCtx.fillStyle='#ffffff';closetSignCtx.font='bold 54px Arial';closetSignCtx.textAlign='center';closetSignCtx.textBaseline='middle';closetSignCtx.fillText('WARDROBE',384,74);
   const closetSign=new THREE.Mesh(new THREE.PlaneGeometry(2.8,.52),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(closetSignCanvas),toneMapped:false,side:THREE.DoubleSide}));closetSign.position.set(0,3.72,.08);wardrobe.add(closetSign);
-  addRoomInteractable('WARDROBE',2.65,14.2,'Change your character gear and outfits here.',2.4,'wardrobe');
+  addRoomInteractable('WARDROBE',2.65,16.7,'Change your character gear and outfits here.',2.4,'wardrobe');
 
   // CUSTOMIZE GUNS: a dedicated wrist-weapon forge in the back-right corner.
-  const gunForge=new THREE.Group();gunForge.position.set(11.4,0,13.2);scene.add(gunForge);
+  const gunForge=new THREE.Group();gunForge.position.set(11.4,0,15.03);scene.add(gunForge);
   const forgeDark=new THREE.MeshStandardMaterial({color:0x171324,metalness:.82,roughness:.24});
   const forgeViolet=new THREE.MeshStandardMaterial({color:0x542b88,metalness:.72,roughness:.25});
   const forgeEdge=new THREE.MeshStandardMaterial({color:0xb58aff,emissive:0x6535b0,emissiveIntensity:.72,metalness:.55,roughness:.22});
@@ -1013,7 +1013,7 @@ function buildHouse(){
     tool.rotation.z=(i-2)*.12;
     forgePart(new THREE.SphereGeometry(.11,10,8),forgeEdge,-1.7+i*.85,1.55,2.34);
   }
-  addRoomInteractable('CUSTOMIZE GUNS WORKSHOP',11.4,10.1,'Forge and customize your own wrist guns here.',3.1,'customizeGuns');
+  addRoomInteractable('CUSTOMIZE GUNS WORKSHOP',11.4,11.9,'Forge and customize your own wrist guns here.',3.1,'customizeGuns');
   // HOOK THE CRIB UP: future home-customization hub, visual station only for now.
   const cribStation=new THREE.Group();cribStation.position.set(13.55,0,0);cribStation.rotation.y=-Math.PI/2;scene.add(cribStation);
   const cribDark=new THREE.MeshStandardMaterial({color:0x18232d,metalness:.78,roughness:.24});
