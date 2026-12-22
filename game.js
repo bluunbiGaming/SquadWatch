@@ -1281,7 +1281,7 @@ function movePerson(obj,dt){
   const v=seated?new THREE.Vector3():forward.clone().multiplyScalar(-moveY).add(right.multiplyScalar(moveX));
   const inputAmount=seated?0:Math.min(1,v.length());
   if(v.lengthSq()>1)v.normalize();
-  const bikeBonus=bikeBuild.frame&&bikeBuild.engine&&bikeBuild.wheels?1.65:1;const homeBoost=!outside?1.8:1;const speed=(missionActive?4.4:3.2)*moveSpeedMultiplier*bikeBonus*homeBoost;energy=maxEnergy;
+  const bikeBonus=bikeBuild.frame&&bikeBuild.engine&&bikeBuild.wheels?1.65:1;const speed=(combatWorldMode?4.4:3.2)*moveSpeedMultiplier*bikeBonus;energy=maxEnergy;
   const previousX=player.position.x,previousZ=player.position.z;
   if(!seated){player.position.addScaledVector(v,speed*dt);if(dodgeVelocity.lengthSq()>.01){player.position.addScaledVector(dodgeVelocity,dt);dodgeVelocity.multiplyScalar(Math.exp(-dt*8))}else dodgeVelocity.set(0,0,0)}
   if(inputAmount>.12){sfxStepTimer-=dt;if(sfxStepTimer<=0){playSfx('footstep');sfxStepTimer=.39}}else sfxStepTimer=0;
