@@ -623,7 +623,8 @@ function buildHouse(){
   const stationDefs=[
     {name:'WEAPON FORGE',x:-11,z:-8.5,kind:'weapon',message:'Weapon Forge ready. Upgrade your weapon here.'},
     {name:'GEAR ARMOR',x:-15.35,y:1.15,z:-5.2,kind:'gear',wallMounted:true,interactX:-13.55,message:'Gear station ready. Improve your armor here.'},
-    {name:'FABRICATOR',x:-15.2,y:1.15,z:7.0,kind:'craft',wallMounted:true,interactX:-13.55,message:'Fabricator ready. Craft useful equipment here.'}
+    {name:'FABRICATOR',x:-15.2,y:1.15,z:7.0,kind:'craft',wallMounted:true,interactX:-13.55,message:'Fabricator ready. Craft useful equipment here.'},
+    {name:'HOME FABRICATOR',x:11,z:-8.5,kind:'home',message:'Home Fabricator ready. Unlock home items here.'}
   ];
   for(let i=0;i<stationDefs.length;i++){
     const def=stationDefs[i],rig=new THREE.Group();rig.position.set(def.x,def.y||0,def.z);if(def.wallMounted)rig.rotation.y=Math.PI/2;scene.add(rig);
