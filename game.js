@@ -1,4 +1,5 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { createRuntimeSystems } from './runtime-systems.js';
 
 const host=document.getElementById('scene'),stats=document.getElementById('stats'),objective=document.getElementById('objective');
 const controls=document.getElementById('controls'),gameRoot=document.getElementById('gameRoot');
@@ -1315,11 +1316,11 @@ function buildCombatWorld(id){
 function enterCombatWorld(id){
  if(combatWorldMode)return;if(partnerFigure){scene.remove(partnerFigure);partnerFigure=null;partnerWelcomeActive=false;partnerHeart=null;partnerGreetingSprite=null}activeCombatWorld=id;combatWorldMode=true;if(id==='homebase_boss'){bossRoomCountdownUntil=performance.now()+60000;bossRoomBreached=false;if(bossRoomTimerEl){bossRoomTimerEl.style.display='block';bossRoomTimerEl.classList.remove('breach');bossRoomTimerEl.innerHTML='WALL BREACH IN <strong>01:00</strong>'}}else{bossRoomCountdownUntil=0;if(bossRoomTimerEl)bossRoomTimerEl.style.display='none'}cityWorldMode=false;outside=true;skyBaseMode=false;missionActive=true;seated=false;layingDown=false;restingFurniture=null;attackHeld=false;gameTime=0;health=maxHealth;ammo=maxAmmo;
  homeBaseObjects.forEach(o=>o.visible=false);if(houseDog)houseDog.visible=false;const walletHud=document.querySelector('.hudRight');if(walletHud&&phoneButton){phoneButton.querySelector('span:last-child').textContent='PHONE';phoneButton.setAttribute('aria-label','Open player phone');phoneButton.classList.add('combat-settings');walletHud.appendChild(phoneButton)}controls.classList.remove('sky-mode');controls.classList.add('outside-mode');gameRoot.classList.add('mission-hud');
- buildCombatWorld(id);equippedCombatWeapon='assaultRifle';attackBtn.textContent='SHOOT';maxAmmo=combatWeaponStats.assaultRifle.ammo;ammo=maxAmmo;player.position.set(0,.12,4.5);yaw=0;player.rotation.y=0;applyCombatWeaponPose();actionBtn.style.display='inline-block';actionBtn.textContent='EXPLORE';getUpBtn.style.display='none';
+ buildCombatWorld(id);runtimeSystems.worldStreaming.enter(id,combatWorldRoot);equippedCombatWeapon='assaultRifle';attackBtn.textContent='SHOOT';maxAmmo=combatWeaponStats.assaultRifle.ammo;ammo=maxAmmo;player.position.set(0,.12,4.5);yaw=0;player.rotation.y=0;applyCombatWeaponPose();actionBtn.style.display='inline-block';actionBtn.textContent='EXPLORE';getUpBtn.style.display='none';
  const name=id==='mars'?'MARS · RED DUNES':id==='neptune'?'NEPTUNE · FROZEN FRONTIER':id==='homebase_boss'?'BOSS 1 ROOM':'ABANDONED WAREHOUSE';objective.textContent=name+' | Clear enemy waves, collect rewards and find the glowing return pad.';toastMsg('DEPLOYED TO '+name);playSfx('travel');
 }
 function returnFromCombatWorld(){
- if(!combatWorldMode)return;bossRoomCountdownUntil=0;if(bossRoomTimerEl){bossRoomTimerEl.style.display='none';bossRoomTimerEl.classList.remove('breach')}if(combatWorldRoot){scene.remove(combatWorldRoot);if(activeCombatWorld==='homebase_boss'){const protectedMaterials=new Set(sharedSceneMaterials),protectedGeometries=new Set();homeBaseObjects.forEach(source=>source.traverse(object=>{if(object.geometry)protectedGeometries.add(object.geometry);if(object.material)for(const material of (Array.isArray(object.material)?object.material:[object.material]))protectedMaterials.add(material)}));disposeObject3D(combatWorldRoot,protectedMaterials,protectedGeometries)}else disposeObject3D(combatWorldRoot,new Set())}combatWorldRoot=null;combatWorldMode=false;activeCombatWorld='';missionActive=false;outside=false;skyBaseMode=false;attackHeld=false;
+ if(!combatWorldMode)return;bossRoomCountdownUntil=0;if(bossRoomTimerEl){bossRoomTimerEl.style.display='none';bossRoomTimerEl.classList.remove('breach')}if(combatWorldRoot){scene.remove(combatWorldRoot);if(activeCombatWorld==='homebase_boss'){const protectedMaterials=new Set(sharedSceneMaterials),protectedGeometries=new Set();homeBaseObjects.forEach(source=>source.traverse(object=>{if(object.geometry)protectedGeometries.add(object.geometry);if(object.material)for(const material of (Array.isArray(object.material)?object.material:[object.material]))protectedMaterials.add(material)}));disposeObject3D(combatWorldRoot,protectedMaterials,protectedGeometries)}else disposeObject3D(combatWorldRoot,new Set())}combatWorldRoot=null;runtimeSystems.worldStreaming.leave(activeCombatWorld);combatWorldMode=false;activeCombatWorld='';missionActive=false;outside=false;skyBaseMode=false;attackHeld=false;
  for(const e of enemies){scene.remove(e);disposeObject3D(e)}enemies.length=0;for(const p of projectiles){scene.remove(p.mesh);disposeObject3D(p.mesh,new Set())}projectiles.length=0;homeBaseObjects.forEach(o=>o.visible=true);refreshHomeLevelUnlocks();
  controls.classList.remove('outside-mode','sky-mode');gameRoot.classList.remove('mission-hud');if(phoneButton){phoneButton.classList.remove('combat-settings');phoneButton.querySelector('span:last-child').textContent='PHONE';phoneButton.setAttribute('aria-label','Open player phone');gameRoot.appendChild(phoneButton)}scene.background=new THREE.Color(0x83bfe4);scene.fog=new THREE.Fog(0x83bfe4,38,125);player.position.set(0,.12,-14.8);yaw=0;player.rotation.y=0;applyCombatWeaponPose();ammo=maxAmmo;actionBtn.style.display='inline-block';actionBtn.textContent='USE SECTOR TRANSPORTER';updateHud();updateRoomActionPrompt();objective.textContent='HOME BASE · Your combat destinations are ready at the transporter.';toastMsg('RETURNED TO HOME BASE');playSfx('travel');if(partnerType&&playerLevel>=80)beginPartnerWelcome();else if(partnerType)toastMsg('PARTNER IS RESTING · LEVEL 80 UNLOCKS GREETINGS');
 }
@@ -1986,7 +1987,7 @@ document.getElementById('phoneRecover').addEventListener('click',recoverToSafeCh
 
 let previous=performance.now(),lastPreviewUpdate=0;
 const cameraOffsetScratch=new THREE.Vector3(),desiredCameraScratch=new THREE.Vector3(),cameraLookScratch=new THREE.Vector3();
-function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-previous)/1000,.04);previous=now;
+function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-previous)/1000,.04);previous=now;runtimeSystems.tick(now,()=>{if(combatWorldMode||missionActive||outside||skyBaseMode)return null;return {playerLevel,playerXp,coins,ram,health,ammo,kills,yaw,position:{x:player.position.x,y:player.position.y,z:player.position.z},homeLevel,relationshipPoints,partnerType}});
   // One complete in-game day lasts 24 real minutes: one game hour per real minute.
   dayClockHours=(dayClockHours+dt/60)%24;const hour=dayClockHours;const daylight=THREE.MathUtils.clamp((Math.sin((hour-6)*Math.PI/12)+.12)/1.12,0,1);moon.intensity=.22+daylight*1.8;hemisphereLight.intensity=.35+daylight*1.35;
   const hh=Math.floor(hour),mm=Math.floor((hour-hh)*60),minuteKey=hh*60+mm,clockText=(hh%12||12).toString().padStart(2,'0')+':'+mm.toString().padStart(2,'0')+(hh<12?' AM':' PM');
@@ -2074,6 +2075,7 @@ if(weaponSwitchBtn)weaponSwitchBtn.addEventListener('click',e=>{
  selectCombatWeapon(combatWeaponOrder[(current+1)%combatWeaponOrder.length]);
 });
 
+const runtimeSystems=createRuntimeSystems({renderer});
 let stickPointer=null;function setStick(e){const r=stickArea.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=39,len=Math.hypot(dx,dy)||1;if(len>max){dx=dx/len*max;dy=dy/len*max}stick.style.transform='translate('+dx+'px,'+dy+'px)';moveX=dx/max;moveY=dy/max}
 stickArea.addEventListener('pointerdown',e=>{if(stickPointer!==null)return;e.preventDefault();e.stopPropagation();stickPointer=e.pointerId;try{stickArea.setPointerCapture(e.pointerId)}catch(_){}setStick(e)});stickArea.addEventListener('pointermove',e=>{if(e.pointerId===stickPointer){e.preventDefault();setStick(e)}});function resetStick(e){if(e&&e.pointerId!==undefined&&e.pointerId!==stickPointer)return;stickPointer=null;moveX=0;moveY=0;stick.style.transform='translate(0,0)'}['pointerup','pointercancel','lostpointercapture'].forEach(ev=>stickArea.addEventListener(ev,resetStick));
 let cameraStickPointer=null;
@@ -2133,5 +2135,21 @@ window.addEventListener('blur',()=>{
 document.getElementById('gameRoot').addEventListener('touchmove',e=>{e.preventDefault()},{passive:false});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){endCameraDrag({});attackHeld=false;resetStick();resetCameraStick()}});
 window.addEventListener('keydown',e=>{if(e.key==='w'||e.key==='ArrowUp')moveY=-1;if(e.key==='s'||e.key==='ArrowDown')moveY=1;if(e.key==='a'||e.key==='ArrowLeft')moveX=-1;if(e.key==='d'||e.key==='ArrowRight')moveX=1;if(e.key===' ')attackHeld=true});window.addEventListener('keyup',e=>{if(['w','s','ArrowUp','ArrowDown'].includes(e.key))moveY=0;if(['a','d','ArrowLeft','ArrowRight'].includes(e.key))moveX=0;if(e.key===' ')attackHeld=false});
-window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+window.addEventListener('resize',()=>runtimeSystems.graphicsManager.resize(camera));
+const restoredState=runtimeSystems.saveSystem.restore();
+if(restoredState){
+  if(Number.isFinite(restoredState.playerLevel))playerLevel=THREE.MathUtils.clamp(restoredState.playerLevel,1,playerLevelCeiling);
+  if(Number.isFinite(restoredState.playerXp))playerXp=Math.max(0,restoredState.playerXp);
+  if(Number.isFinite(restoredState.coins))coins=Math.max(0,restoredState.coins);
+  if(Number.isFinite(restoredState.ram))ram=Math.max(0,restoredState.ram);
+  if(Number.isFinite(restoredState.health))health=THREE.MathUtils.clamp(restoredState.health,1,maxHealth);
+  if(Number.isFinite(restoredState.ammo))ammo=Math.max(0,restoredState.ammo);
+  if(Number.isFinite(restoredState.kills))kills=Math.max(0,restoredState.kills);
+  if(Number.isFinite(restoredState.yaw))yaw=restoredState.yaw;
+  if(restoredState.position&&[restoredState.position.x,restoredState.position.y,restoredState.position.z].every(Number.isFinite))player.position.set(THREE.MathUtils.clamp(restoredState.position.x,-13,13),0,THREE.MathUtils.clamp(restoredState.position.z,-16,16));
+  if(Number.isFinite(restoredState.homeLevel))homeLevel=Math.max(1,restoredState.homeLevel);
+  if(Number.isFinite(restoredState.relationshipPoints))relationshipPoints=THREE.MathUtils.clamp(restoredState.relationshipPoints,0,120);
+  if(restoredState.partnerType==='girlfriend'||restoredState.partnerType==='boyfriend')partnerType=restoredState.partnerType;
+  refreshHomeLevelUnlocks();
+}
 updateHud();requestAnimationFrame(animate);
