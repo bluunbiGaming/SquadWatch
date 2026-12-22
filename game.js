@@ -484,7 +484,7 @@ function buildHouse(){
   const stationGlow=[0x57d9f5,0x80e2ad,0xc49cff,0xffc36b];
   const stationDefs=[
     {name:'WEAPON FORGE',x:-11,z:-8.5,kind:'weapon',message:'Weapon Forge ready. Upgrade your weapon here.'},
-    {name:'GEAR ARMOR',x:-15.2,y:1.15,z:-5.2,kind:'gear',wallMounted:true,interactX:-13.55,message:'Gear station ready. Improve your armor here.'},
+    {name:'GEAR ARMOR',x:-15.35,y:1.15,z:-5.2,kind:'gear',wallMounted:true,interactX:-13.55,message:'Gear station ready. Improve your armor here.'},
     {name:'FABRICATOR',x:-15.2,y:1.15,z:7.0,kind:'craft',wallMounted:true,interactX:-13.55,message:'Fabricator ready. Craft useful equipment here.'}
   ];
   for(let i=0;i<stationDefs.length;i++){
@@ -542,7 +542,8 @@ function buildHouse(){
     labelCtx.strokeStyle='#'+stationGlow[i].toString(16).padStart(6,'0');labelCtx.lineWidth=12;labelCtx.strokeRect(10,10,1180,220);
     labelCtx.fillStyle='#ffffff';labelCtx.font='bold 92px Arial';labelCtx.textAlign='center';labelCtx.textBaseline='middle';labelCtx.shadowColor='#'+stationGlow[i].toString(16).padStart(6,'0');labelCtx.shadowBlur=20;labelCtx.fillText(def.name,600,122);
     const labelTex=new THREE.CanvasTexture(labelCanvas);labelTex.colorSpace=THREE.SRGBColorSpace;
-    const label=new THREE.Mesh(new THREE.PlaneGeometry(def.wallMounted?4.25:3.7,def.wallMounted?.86:.7),new THREE.MeshBasicMaterial({map:labelTex,toneMapped:false,side:THREE.DoubleSide}));label.position.set(0,def.wallMounted?4.1:5.25,.05);rig.add(label);
+    const gearLabel=def.kind==='gear';
+    const label=new THREE.Mesh(new THREE.PlaneGeometry(gearLabel?3.1:(def.wallMounted?4.25:3.7),gearLabel?.62:(def.wallMounted?.86:.7)),new THREE.MeshBasicMaterial({map:labelTex,toneMapped:false,side:THREE.DoubleSide}));label.position.set(0,gearLabel?3.87:(def.wallMounted?4.1:5.25),.05);rig.add(label);
     addRoomInteractable(def.name,def.interactX??def.x,def.z,def.message,2.4,def.kind);
   }
   // Wall-mounted COMPANION POD: fixed to the left wall and facing into the room.
