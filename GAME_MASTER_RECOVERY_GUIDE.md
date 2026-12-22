@@ -250,3 +250,12 @@ This section is the design direction, not a claim that every listed feature is a
 ## 11. Current verification note
 
 The recent three-world update was checked for JavaScript syntax and for the presence/wiring of the four transporter destination buttons. Those checks passed. A complete live browser playtest of every destination was not performed as part of that update. Perform the browser test before treating every world interaction as fully verified.
+
+
+## 12. Drone Builder machine update
+
+- The home-base Drone Builder is mounted on the left wall between the Companion Pod and Gear Armor station.
+- Its walk-up interaction is registered as `droneBuilder` and opens the Drone Builder desktop panel.
+- The machine currently provides a visual fabrication bay and blueprint preview for Scout, Support, and Combat drones.
+- Drone crafting, RAM costs, deployment, and active drone behavior are not implemented yet; the panel clearly identifies these as future gameplay systems.
+- The machine is built in `buildHouse()` in `game.js`. The module cache version is updated in `index.html`.
