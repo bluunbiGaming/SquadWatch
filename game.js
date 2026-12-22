@@ -13,7 +13,7 @@ const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-per
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.16;host.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xeaf5ff,0x4a5260,1.25));
 const moon=new THREE.DirectionalLight(0xffe0bd,2.45);moon.position.set(-8,16,-5);moon.castShadow=true;moon.shadow.mapSize.set(2048,2048);moon.shadow.camera.left=-34;moon.shadow.camera.right=34;moon.shadow.camera.top=28;moon.shadow.camera.bottom=-28;moon.shadow.camera.near=.5;moon.shadow.camera.far=75;moon.shadow.bias=-.00018;moon.shadow.normalBias=.025;scene.add(moon);
-const roomFillLight=new THREE.PointLight(0xb9eaff,1.35,34,1.8);roomFillLight.position.set(0,7.1,1);scene.add(roomFillLight);
+const roomFillLight=new THREE.PointLight(0xe8f7ff,1.85,42,1.55);roomFillLight.position.set(0,7.1,1);scene.add(roomFillLight);
 const warmRoomLight=new THREE.PointLight(0xffd1a1,.8,22,1.8);warmRoomLight.position.set(-9,5.4,9);scene.add(warmRoomLight);
 const coolRoomLight=new THREE.PointLight(0x86dfff,1.05,24,1.8);coolRoomLight.position.set(9,5.8,9);scene.add(coolRoomLight);
 const fireLight=new THREE.PointLight(0xff9a55,2.4,10);fireLight.position.set(-4,1.5,-3);scene.add(fireLight);
@@ -185,7 +185,7 @@ function clearWorld(){while(scene.children.length){const o=scene.children[scene.
 function buildHouse(){
   const homeStart=scene.children.length;
   // Bright white, high-gloss automotive-showroom finish for the home base.
-  const garageWall=new THREE.MeshStandardMaterial({color:0xf1f3f5,metalness:.12,roughness:.42});
+  const garageWall=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0x151b20,emissiveIntensity:.12,metalness:.04,roughness:.3});
   const garageCeiling=new THREE.MeshStandardMaterial({color:0xffffff,metalness:.08,roughness:.34});
   const garageFloor=new THREE.MeshStandardMaterial({color:0xdfe4e8,metalness:.2,roughness:.28});
   // Floating cloud foundation beneath the entire home, visible from the sky terrace.
@@ -200,6 +200,20 @@ function buildHouse(){
   box(.5,9,4,garageWall,16,4.25,-16);
   box(.5,9,10,garageWall,16,4.25,1);
   box(.5,9,4,garageWall,16,4.25,16);
+  // Suspended futuristic ceiling fixtures brighten the full home-base room.
+  const fixtureFrame=new THREE.MeshStandardMaterial({color:0x9eabb6,metalness:.82,roughness:.22});
+  const fixtureGlow=new THREE.MeshStandardMaterial({color:0xf5fdff,emissive:0x8beaff,emissiveIntensity:2.1,metalness:.12,roughness:.18});
+  const fixtureAccent=new THREE.MeshStandardMaterial({color:0x3b6375,metalness:.8,roughness:.25});
+  for(const z of [-11,0,11]){
+    const fixture=new THREE.Group();fixture.position.set(0,8.05,z);
+    const stem=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.48,10),fixtureFrame);stem.position.y=.28;fixture.add(stem);
+    const canopy=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.07,20),fixtureAccent);canopy.position.y=.53;fixture.add(canopy);
+    const housing=new THREE.Mesh(new THREE.BoxGeometry(5.2,.16,.72),fixtureFrame);fixture.add(housing);
+    const diffuser=new THREE.Mesh(new THREE.BoxGeometry(4.85,.055,.48),fixtureGlow);diffuser.position.y=-.105;fixture.add(diffuser);
+    const edge=new THREE.Mesh(new THREE.BoxGeometry(5.05,.035,.06),fixtureGlow);edge.position.set(0,.095,.34);fixture.add(edge);
+    fixture.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(fixture);
+    const lamp=new THREE.PointLight(0xe6faff,1.45,15,1.45);lamp.position.set(0,7.55,z);scene.add(lamp);
+  }
   // Kitchen wing: an open, walk-through side hall modeled after the shooting-range corridor.
   // It connects through the right wall; the front entrance and TV wall remain untouched.
   const cafeWingWood=new THREE.MeshStandardMaterial({color:0x795033,roughness:.82,metalness:.03});
@@ -1292,14 +1306,14 @@ function buildCombatWorld(id){
 }
 function enterCombatWorld(id){
  if(combatWorldMode)return;if(partnerFigure){scene.remove(partnerFigure);partnerFigure=null;partnerWelcomeActive=false;partnerHeart=null;partnerGreetingSprite=null}activeCombatWorld=id;combatWorldMode=true;if(id==='homebase_boss'){bossRoomCountdownUntil=performance.now()+60000;bossRoomBreached=false;if(bossRoomTimerEl){bossRoomTimerEl.style.display='block';bossRoomTimerEl.classList.remove('breach');bossRoomTimerEl.innerHTML='WALL BREACH IN <strong>01:00</strong>'}}else{bossRoomCountdownUntil=0;if(bossRoomTimerEl)bossRoomTimerEl.style.display='none'}cityWorldMode=false;outside=true;skyBaseMode=false;missionActive=true;seated=false;layingDown=false;restingFurniture=null;attackHeld=false;gameTime=0;health=maxHealth;ammo=maxAmmo;
- homeBaseObjects.forEach(o=>o.visible=false);if(houseDog)houseDog.visible=false;controls.classList.remove('sky-mode');controls.classList.add('outside-mode');gameRoot.classList.add('mission-hud');
+ homeBaseObjects.forEach(o=>o.visible=false);if(houseDog)houseDog.visible=false;const walletHud=document.querySelector('.hudRight');if(walletHud&&phoneButton){phoneButton.querySelector('span:last-child').textContent='SETTINGS';phoneButton.setAttribute('aria-label','Open combat settings');phoneButton.classList.add('combat-settings');walletHud.appendChild(phoneButton)}controls.classList.remove('sky-mode');controls.classList.add('outside-mode');gameRoot.classList.add('mission-hud');
  buildCombatWorld(id);equippedCombatWeapon='assaultRifle';attackBtn.textContent='SHOOT';maxAmmo=combatWeaponStats.assaultRifle.ammo;ammo=maxAmmo;player.position.set(0,.12,4.5);yaw=0;player.rotation.y=0;applyCombatWeaponPose();actionBtn.style.display='inline-block';actionBtn.textContent='EXPLORE';getUpBtn.style.display='none';
  const name=id==='mars'?'MARS · RED DUNES':id==='neptune'?'NEPTUNE · FROZEN FRONTIER':id==='homebase_boss'?'BOSS 1 ROOM':'ABANDONED WAREHOUSE';objective.textContent=name+' | Clear enemy waves, collect rewards and find the glowing return pad.';toastMsg('DEPLOYED TO '+name);playSfx('travel');
 }
 function returnFromCombatWorld(){
  if(!combatWorldMode)return;bossRoomCountdownUntil=0;if(bossRoomTimerEl){bossRoomTimerEl.style.display='none';bossRoomTimerEl.classList.remove('breach')}if(combatWorldRoot)scene.remove(combatWorldRoot);combatWorldRoot=null;combatWorldMode=false;activeCombatWorld='';missionActive=false;outside=false;skyBaseMode=false;attackHeld=false;
  for(const e of enemies)scene.remove(e);enemies.length=0;for(const p of projectiles)scene.remove(p.mesh);projectiles.length=0;homeBaseObjects.forEach(o=>o.visible=true);refreshHomeLevelUnlocks();
- controls.classList.remove('outside-mode','sky-mode');gameRoot.classList.remove('mission-hud');scene.background=new THREE.Color(0x83bfe4);scene.fog=new THREE.Fog(0x83bfe4,38,125);player.position.set(0,.12,-14.8);yaw=0;player.rotation.y=0;applyCombatWeaponPose();ammo=maxAmmo;actionBtn.style.display='inline-block';actionBtn.textContent='USE SECTOR TRANSPORTER';updateHud();updateRoomActionPrompt();objective.textContent='HOME BASE · Your combat destinations are ready at the transporter.';toastMsg('RETURNED TO HOME BASE');playSfx('travel');if(partnerType&&playerLevel>=80)beginPartnerWelcome();else if(partnerType)toastMsg('PARTNER IS RESTING · LEVEL 80 UNLOCKS GREETINGS');
+ controls.classList.remove('outside-mode','sky-mode');gameRoot.classList.remove('mission-hud');if(phoneButton){phoneButton.classList.remove('combat-settings');phoneButton.querySelector('span:last-child').textContent='PHONE';phoneButton.setAttribute('aria-label','Open player phone');gameRoot.appendChild(phoneButton)}scene.background=new THREE.Color(0x83bfe4);scene.fog=new THREE.Fog(0x83bfe4,38,125);player.position.set(0,.12,-14.8);yaw=0;player.rotation.y=0;applyCombatWeaponPose();ammo=maxAmmo;actionBtn.style.display='inline-block';actionBtn.textContent='USE SECTOR TRANSPORTER';updateHud();updateRoomActionPrompt();objective.textContent='HOME BASE · Your combat destinations are ready at the transporter.';toastMsg('RETURNED TO HOME BASE');playSfx('travel');if(partnerType&&playerLevel>=80)beginPartnerWelcome();else if(partnerType)toastMsg('PARTNER IS RESTING · LEVEL 80 UNLOCKS GREETINGS');
 }
 function updateCombatActionPrompt(){if(!combatWorldMode)return;const near=player.position.distanceTo(combatReturnPoint)<3.2;actionBtn.textContent=near?'RETURN TO HOME BASE':'EXPLORE / FIGHT';objective.textContent=near?'HOME BASE TRANSPORTER · Step onto the glowing pad and return.':(activeCombatWorld==='mars'?'MARS · RED DUNES':activeCombatWorld==='neptune'?'NEPTUNE · FROZEN FRONTIER':activeCombatWorld==='homebase_boss'?'BOSS 1 ROOM':'ABANDONED WAREHOUSE')+' | Defeat enemies to earn RAM, money and XP. Return pad is near the entrance.';}
 
