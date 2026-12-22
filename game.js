@@ -140,7 +140,7 @@ function selectCombatWeapon(name){
  document.querySelectorAll('[data-combat-weapon]').forEach(button=>button.classList.toggle('selected',button.dataset.combatWeapon===name));
  toastMsg(combatWeaponStats[name].label+' EQUIPPED');playUiTone(720);
 }
-let yaw=0,moveX=0,moveY=0,cameraMoveX=0,cameraMoveY=0,cameraPitch=0,started=false,outside=false,attackHeld=false,dodgeVelocity=new THREE.Vector3(),dodgeCooldownUntil=0,coins=0,ram=0,kills=0,health=120,energy=100,ammo=30,maxAmmo=30,reloadUntil=0,lastShot=0,fireTime=0,gameTime=0;
+const unlimitedCurrency=999999999;let yaw=0,moveX=0,moveY=0,cameraMoveX=0,cameraMoveY=0,cameraPitch=0,started=false,outside=false,attackHeld=false,dodgeVelocity=new THREE.Vector3(),dodgeCooldownUntil=0,coins=unlimitedCurrency,ram=unlimitedCurrency,kills=0,health=120,energy=100,ammo=30,maxAmmo=30,reloadUntil=0,lastShot=0,fireTime=0,gameTime=0;
 let worldBuilt=false;
 // TEMPORARY DEVELOPER TEST PROFILE: max level stays enabled until official launch.
 let homeLevel=1,playerLevel=165,playerXp=0,relationshipPoints=0,relationshipLevel=0,partnerType='',partnerFigure=null,partnerWelcomeActive=false,partnerHeart=null,partnerGreetingSprite=null,partnerWelcomeDone=false;
@@ -1300,6 +1300,8 @@ function gainPlayerXp(amount){
   if(leveled&&playerLevel===80)toastMsg('LEVEL 80 · PARTNER HOME GREETINGS UNLOCKED');
 }
 function updateHud(){
+  // Developer test profile: RAM and cash remain unlimited, including after purchases/upgrades.
+  coins=unlimitedCurrency;ram=unlimitedCurrency;
   const set=(id,value)=>{const el=document.getElementById(id);if(el)el.style.width=Math.max(0,Math.min(100,value))+'%'};
   set('healthFill',health/maxHealth*100);set('ammoFill',ammo/maxAmmo*100);
   const hp=document.getElementById('healthValue'),ap=document.getElementById('ammoValue');
@@ -1499,7 +1501,7 @@ desktop.innerHTML=`
 #desktopTabs{display:flex;gap:7px;margin:14px 0;flex-wrap:wrap}
 #desktopTabs button,.desktopAction{background:#243943;border:1px solid #52707b;color:#e6f2f4;border-radius:8px;padding:10px 12px;font-weight:bold}
 #desktopTabs button.active{background:#416a72;border-color:#9bc4c9}
-#desktopContent{font-size:14px;line-height:1.5;color:#d1dcdf}
+#desktopContent{font-size:14px;line-height:1.5;color:#d1dcdf;max-height:calc(84vh - 132px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding-right:5px}
 .desktopCard{background:#ffffff0b;border:1px solid #ffffff20;border-radius:10px;padding:13px;margin:10px 0}
 .desktopRow{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
 .desktopRow strong{color:#fff}
@@ -1699,7 +1701,7 @@ function showStation(kind){
       };
       return '<svg viewBox="0 0 88 64" role="img" aria-label="'+weapon.family+' hologram" style="width:76px;height:54px;flex:0 0 76px;filter:drop-shadow(0 0 5px #45dcff)"><g fill="rgba(61,220,255,.13)" stroke="#72edff" stroke-width="2.2" stroke-linejoin="round">'+shapes[weapon.family]+'</g><path d="M5 57h78" stroke="#42dfff" stroke-opacity=".5" stroke-width="1"/></svg>';
     };
-    desktopContent.innerHTML='<div class="desktopCard"><strong>WEAPON BLUEPRINT ARCHIVE</strong><p>Twenty holographic weapon designs are on display. Every blueprint is currently locked. Character level and RAM requirements are previews only; weapon unlocking and equipping are not active yet.</p><div class="desktopRow"><span>PLAYER LEVEL</span><strong>'+playerLevel+'</strong></div><div class="desktopRow"><span>AVAILABLE RAM</span><strong>'+ram+'</strong></div></div>'+groups.map(group=>'<div class="desktopCard"><strong>'+group+' SERIES</strong><div class="desktopHint">Five designs · all currently locked</div>'+weaponBlueprints.filter(w=>w.family===group).map(w=>'<div class="desktopRow" style="align-items:center;gap:12px"><span style="display:flex;align-items:center;gap:10px;min-width:0">'+weaponHologram(w)+'<span>'+w.name+' · LEVEL '+w.level+'</span></span><strong>'+w.ram+' RAM · LOCKED</strong></div>').join('')+'</div>').join('')+'<div class="desktopHint">The archive previews the long-term weapon path. No weapon can be claimed or equipped from this screen yet.</div>';
+    desktopContent.innerHTML='<div class="desktopCard"><strong>WEAPON BLUEPRINT ARCHIVE</strong><p>Scroll through all twenty holographic weapon designs below. These are currently visual blueprints; unlocking and equipping them will be connected in a later weapon-system update.</p><div class="desktopRow"><span>PLAYER LEVEL</span><strong>'+playerLevel+'</strong></div><div class="desktopRow"><span>AVAILABLE RAM</span><strong>'+ram+'</strong></div></div>'+groups.map(group=>'<div class="desktopCard"><strong>'+group+' SERIES</strong><div class="desktopHint">Five designs · swipe or scroll to browse</div>'+weaponBlueprints.filter(w=>w.family===group).map(w=>'<div class="desktopRow" style="align-items:center;gap:12px;min-height:76px;border-top:1px solid #ffffff18;padding:9px 0"><span style="display:flex;align-items:center;gap:10px;min-width:0;flex:1">'+weaponHologram(w)+'<span style="min-width:0;overflow-wrap:anywhere">'+w.name+' · LEVEL '+w.level+'</span></span><strong style="flex:0 0 auto;text-align:right">'+w.ram+' RAM · LOCKED</strong></div>').join('')+'</div>').join('')+'<div class="desktopHint">The archive previews the long-term weapon path. No weapon can be claimed or equipped from this screen yet.</div>';
     return;
   }
   if(kind==='customizeGuns'){
