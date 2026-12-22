@@ -498,16 +498,20 @@ function buildHouse(){
     const supportLight=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,1.72,10),transporterGlow);supportLight.position.set(side*.82,1.34,0);transporterRig.add(supportLight);
   }
   const podTop=new THREE.Mesh(new THREE.SphereGeometry(.24,20,12),transporterGlow);podTop.position.set(0,2.72,0);transporterRig.add(podTop);
+  // Double the full transporter pod footprint and height while keeping its floor position fixed.
+  transporterRig.scale.setScalar(2);
   // Suspended cyan halo and focused downlight illuminate the transporter pad.
   const overheadRig=new THREE.Group();overheadRig.position.set(0,6.65,7.8);scene.add(overheadRig);
   const overheadMetal=new THREE.MeshStandardMaterial({color:0x17232d,metalness:.9,roughness:.2}),overheadGlow=new THREE.MeshStandardMaterial({color:0x62eaff,emissive:0x16b9df,emissiveIntensity:2.1,metalness:.35,roughness:.18});
   const overheadHaloOuter=new THREE.Mesh(new THREE.TorusGeometry(1.72,.075,12,72),overheadMetal);overheadHaloOuter.rotation.x=Math.PI/2;overheadRig.add(overheadHaloOuter);
   const overheadHaloInner=new THREE.Mesh(new THREE.TorusGeometry(1.48,.035,8,72),overheadGlow);overheadHaloInner.rotation.x=Math.PI/2;overheadRig.add(overheadHaloInner);
   for(let i=0;i<8;i++){const a=i*Math.PI/4,emitter=new THREE.Mesh(new THREE.BoxGeometry(.34,.055,.12),overheadGlow);emitter.position.set(Math.cos(a)*1.58,0,Math.sin(a)*1.58);emitter.rotation.y=-a;overheadRig.add(emitter)}
+  // Match the overhead halo to the doubled pod below it.
+  overheadRig.scale.setScalar(2);
   const downBeam=new THREE.Mesh(new THREE.CylinderGeometry(.42,1.42,4.9,32,1,true),new THREE.MeshBasicMaterial({color:0x42dfff,transparent:true,opacity:.075,side:THREE.DoubleSide,depthWrite:false}));downBeam.position.y=-2.5;overheadRig.add(downBeam);
-  transporterPulseLight=new THREE.SpotLight(0x63eaff,5.2,11,Math.PI/5,.55,1.25);transporterPulseLight.position.set(0,6.25,7.8);transporterPulseLight.target.position.set(0,.1,7.8);scene.add(transporterPulseLight,transporterPulseLight.target);
-  const transporterFloorGlow=new THREE.PointLight(0x35dfff,1.8,5.5);transporterFloorGlow.position.set(0,.55,7.8);scene.add(transporterFloorGlow);transporterPulseMaterials=[overheadGlow,transporterGlow];
-  addRoomInteractable('SECTOR TRANSPORTER',0,-3.5,'Step up to travel to other worlds.',2.8,'transporter');
+  transporterPulseLight=new THREE.SpotLight(0x63eaff,6.5,18,Math.PI/5,.55,1.25);transporterPulseLight.position.set(0,6.25,7.8);transporterPulseLight.target.position.set(0,.1,7.8);scene.add(transporterPulseLight,transporterPulseLight.target);
+  const transporterFloorGlow=new THREE.PointLight(0x35dfff,2.2,11);transporterFloorGlow.position.set(0,.55,7.8);scene.add(transporterFloorGlow);transporterPulseMaterials=[overheadGlow,transporterGlow];
+  addRoomInteractable('SECTOR TRANSPORTER',0,-3.5,'Step up to travel to other worlds.',5.6,'transporter');
 
   // Rotate the entire workstation assembly as one unit so the monitor faces point toward the doorway.
   const workstationParts=scene.children.splice(workstationStart);
