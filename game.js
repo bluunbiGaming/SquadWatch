@@ -1251,52 +1251,80 @@ function updatePlayerHomeActionPrompt(){
 }
 function buildEarthCity(){
   cityWorldRoot=new THREE.Group();scene.add(cityWorldRoot);cityCars=[];cityPedestrians=[];cityStreetLights=[];cityLightsNightState=null;
-  const mat=(color,roughness=.85,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
-  const asphalt=mat(0x303943,.96),sidewalk=mat(0x9ca6ad,.92),curb=mat(0xd5d9dc,.85),buildingA=mat(0x8a929b),buildingB=mat(0xc1b5a4),buildingC=mat(0x667985),glass=mat(0x31556a,.22,.25),line=mat(0xe8e5d9),grass=mat(0x52734c),lampMetal=mat(0x29343b,.45,.7);
+  const mat=(color,roughness=.85,metalness=0,extra={})=>new THREE.MeshStandardMaterial({color,roughness,metalness,...extra});
+  const asphalt=mat(0x252d35,.98),sidewalk=mat(0x858d91,.94),curb=mat(0xb9bfc0,.88),buildingA=mat(0x777f87,.9),buildingB=mat(0xb4a99b,.86),buildingC=mat(0x536875,.8),glass=mat(0x17394d,.16,.55,{envMapIntensity:1.1}),windowLit=mat(0xffdca0,.3,0,{emissive:0xffbd68,emissiveIntensity:.42}),line=mat(0xd8d9d4,.8),grass=mat(0x405b42,.96),lampMetal=mat(0x202a31,.36,.78),concrete=mat(0x555d63,.92),signMat=mat(0x18252d,.45,.25);
   const addBox=(w,h,d,material,x,y,z,parent=cityWorldRoot)=>{const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh};
-  addBox(42,.45,150,grass,0,-.45,-55);
-  addBox(13,.12,150,asphalt,0,-.12,-55);
+  addBox(48,.5,155,grass,0,-.48,-55);
+  addBox(13.2,.16,155,asphalt,0,-.12,-55);
+  // Slightly varied asphalt panels, patched seams and reflective lane paint.
+  for(let z=8;z>-132;z-=16)addBox(12.9,.012,.045,mat(0x39434a,.98),0,-.035,z);
   for(const side of [-1,1]){
-    addBox(4,.22,150,sidewalk,side*8.5,-.02,-55);
-    addBox(.28,.3,150,curb,side*6.55,.02,-55);
-    addBox(.13,.018,150,line,side*6.42,.045,-55);
+    addBox(4.2,.24,155,sidewalk,side*8.55,-.015,-55);
+    addBox(.3,.32,155,curb,side*6.48,.015,-55);
+    addBox(.13,.02,155,line,side*6.3,.055,-55);
     for(let i=0;i<14;i++){
-      const z=8-i*9.5,h=9+(i%4)*2.4,w=5.5+(i%3)*1.1;
-      const b=addBox(w,h,7,[buildingA,buildingB,buildingC][i%3],side*(14.5+(i%2)*1.4),h/2-.2,z);
-      const windowMat=glass;
-      for(let row=0;row<Math.floor(h/2.4);row++)for(let col=0;col<3;col++)addBox(.78,1.05,.035,windowMat,side*(14.5+(i%2)*1.4)+(col-1)*1.45,1.5+row*2.2,z+3.53);
-      if(i%3===0){addBox(1.1,2.1,.18,mat(0x26343b),side*(14.5+(i%2)*1.4),1,z+3.6)}
+      const z=8-i*9.5,h=10+(i%4)*2.2,w=5.6+(i%3)*1.0,x=side*(14.7+(i%2)*1.5);
+      const facade=[buildingA,buildingB,buildingC][i%3];
+      const b=addBox(w,h,7.6,facade,x,h/2-.2,z);
+      // Recessed dark window bays, individual glass panes, mullions and subtle lit interiors.
+      const floors=Math.floor((h-1.4)/2.35),frontZ=z+3.84;
+      for(let row=0;row<floors;row++)for(let col=0;col<3;col++){
+        const wx=x+(col-1)*1.58,wy=1.55+row*2.35;
+        addBox(1.22,1.62,.075,concrete,wx,wy,frontZ-.025);
+        const pane=(i+row+col)%5===0?windowLit:glass;
+        addBox(1.04,1.42,.045,pane,wx,wy,frontZ+.025);
+        addBox(.055,1.48,.07,lampMetal,wx,wy,frontZ+.06);
+        addBox(1.08,.055,.07,lampMetal,wx,wy,frontZ+.06);
+      }
+      // Ground-floor storefronts with canopy, glazing and a clean sign band.
+      const shopY=1.35;
+      addBox(w-.5,2.45,.12,glass,x,shopY,z+3.91);
+      addBox(w-.25,.28,.28,signMat,x,2.92,z+4.05);
+      addBox(w-.1,.12,.35,mat(0x303b42,.55,.4),x,3.12,z+4.05);
+      addBox(.09,2.6,.16,curb,x-w/2+.18,1.35,z+4.02);
+      addBox(.09,2.6,.16,curb,x+w/2-.18,1.35,z+4.02);
+      // Roof parapet, HVAC units and vertical architectural fins.
+      addBox(w+.12,.38,7.8,concrete,x,h+.0,z);
+      for(let unit=0;unit<2;unit++)addBox(1.05,.62,.85,lampMetal,x+(unit?1.35:-1.35),h+.42,z-.8);
+      for(let fin=-1;fin<=1;fin++)addBox(.12,h-.5,.16,mat(0x424b52,.65,.35),x+fin*(w/2-.22),h/2,z+3.94);
+      if(i%3===0){
+        const awning=addBox(w-.3,.16,1.05,mat(i%2?0x9b4e3e:0x335b6c,.65),x,3.25,z+4.35);
+        awning.rotation.x=-.08;
+      }
       if(i%2===0){
-        const trunk=addBox(.32,2.1,.32,mat(0x61452f),side*10.9,1,-5-i*9.5);
-        const crown=new THREE.Mesh(new THREE.SphereGeometry(1.35,12,9),grass);crown.position.set(side*10.9,3.0,-5-i*9.5);cityWorldRoot.add(crown);
+        const trunk=addBox(.28,2.15,.28,mat(0x59412f),side*10.9,1.05,-5-i*9.5);
+        const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.55,2),mat(0x355a3b,.98));crown.position.set(side*10.9,3.05,-5-i*9.5);crown.scale.set(1,1.12,.92);crown.castShadow=true;cityWorldRoot.add(crown);
+        const planter=addBox(1.35,.38,1.35,concrete,side*10.9,.19,-5-i*9.5);
       }
       if(i%4===0){
-        const pole=addBox(.12,5,.12,lampMetal,side*6.1,2.5,z-3);
-        addBox(.95,.12,.14,lampMetal,side*6.48,4.9,z-3);
-        const bulb=new THREE.PointLight(0xffe4ad,.55,9);bulb.position.set(side*6.8,4.6,z-3);cityWorldRoot.add(bulb);cityStreetLights.push(bulb);
+        addBox(.14,5.4,.14,lampMetal,side*6.12,2.7,z-3);
+        addBox(1.12,.13,.16,lampMetal,side*6.55,5.22,z-3);
+        const bulb=new THREE.PointLight(0xffdba0,.65,10);bulb.position.set(side*6.95,4.98,z-3);cityWorldRoot.add(bulb);cityStreetLights.push(bulb);
       }
+      // Utility cabinets and street-side bollards add scale to the sidewalk.
+      if(i%3===1){addBox(.75,1.05,.55,mat(0x46545b,.6,.45),side*6.95,.55,z-2);for(let k=0;k<3;k++)addBox(.11,.85,.11,lampMetal,side*7.65,.42,z-3+k*.65)}
     }
   }
-  // Dashed lane dividers and pedestrian crossing at the arrival end of the street.
+  // Road markings, crosswalk, stop line and raised central reflectors.
   for(let z=10;z>-130;z-=8)addBox(.12,.025,3.8,line,0,.12,z);
   for(let i=0;i<7;i++)addBox(1.45,.035,4.2,line,-4.4+i*1.47,.14,5);
-  // Street vehicles: simple low-poly traffic cars that continuously cruise in both directions.
-  const carColors=[0xc43e3e,0x2e75a7,0xd6d9dc,0x252b32,0xc49b43,0x477b58];
+  addBox(12.8,.035,.18,mat(0xe9e4d4),0,.14,7.7);
+  // Detailed low-profile traffic cars with glass cabins, bumpers and wheel hubs.
+  const carColors=[0x9f3434,0x2b6386,0xbfc4c5,0x20272d,0x9b783d,0x426b50];
   for(let i=0;i<6;i++){
-    const car=new THREE.Group();const bodyMat=mat(carColors[i],.34,.38),wheelMat=mat(0x14191e,.85);
+    const car=new THREE.Group(),bodyMat=mat(carColors[i],.28,.62),wheelMat=mat(0x11171c,.88),trim=mat(0x30383e,.4,.72);
     addBox(2.05,.68,4.05,bodyMat,0,.65,0,car);
-    addBox(1.65,.72,1.85,glass,0,1.28,-.12,car);
+    addBox(1.7,.72,1.95,glass,0,1.28,-.12,car);
+    addBox(2.08,.16,.12,trim,0,.38,-1.98,car);addBox(2.08,.16,.12,trim,0,.38,1.98,car);
     for(const x of [-.82,.82])for(const z of [-1.35,1.35]){
-      const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.2,14),wheelMat);wheel.rotation.z=Math.PI/2;wheel.position.set(x,.38,z);car.add(wheel);
+      const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.2,16),wheelMat);wheel.rotation.z=Math.PI/2;wheel.position.set(x,.38,z);car.add(wheel);
+      const hub=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.215,12),mat(0x9ba5aa,.28,.85));hub.rotation.z=Math.PI/2;hub.position.set(x*1.015,.38,z);car.add(hub);
     }
-    for(const x of [-.72,.72]){addBox(.32,.16,.06,mat(0xffe6a6),x,.72,-2.04,car);addBox(.32,.16,.06,mat(0xd33b32),x,.72,2.04,car)}
+    for(const x of [-.72,.72]){addBox(.32,.16,.06,mat(0xffe6a6,.28,0,{emissive:0xffd477,emissiveIntensity:.5}),x,.72,-2.04,car);addBox(.32,.16,.06,mat(0xd33b32,.3,0,{emissive:0x7b1714,emissiveIntensity:.35}),x,.72,2.04,car)}
     car.position.set(i%2===0?-2.35:2.35,.0,-8-Math.floor(i/2)*34-(i%2)*15);car.userData.speed=i%2===0?-7.2:6.4;car.rotation.y=i%2===0?Math.PI:0;cityWorldRoot.add(car);cityCars.push(car);
   }
-  // Pedestrians use the game's character model and walk up and down both sidewalks.
-  const residents=[
-    ['Maya','curious'],['Jordan','cautious'],['Alex','upbeat'],['Sam','observant'],['Riley','neighborly'],
-    ['Casey','energetic'],['Taylor','thoughtful'],['Morgan','bold'],['Avery','curious'],['Drew','relaxed']
-  ];
+  // Pedestrians use the game's character model and retain their existing schedules and interactions.
+  const residents=[['Maya','curious'],['Jordan','cautious'],['Alex','upbeat'],['Sam','observant'],['Riley','neighborly'],['Casey','energetic'],['Taylor','thoughtful'],['Morgan','bold'],['Avery','curious'],['Drew','relaxed']];
   for(let i=0;i<10;i++){
     const npc=makePerson([0x34495e,0x8b4b3d,0x42634b,0x6a6388,0x9a7a45][i%5]);
     scene.remove(npc);cityWorldRoot.add(npc);npc.scale.setScalar(.82);
@@ -1304,7 +1332,6 @@ function buildEarthCity(){
     npc.userData.npcId='earth-city-resident-'+(i+1);npc.userData.npcName=residents[i][0];npc.userData.personality=residents[i][1];npc.userData.scheduleOffset=i%3;
     npc.userData.cityDirection=i%3===0?-1:1;npc.userData.citySpeed=.65+(i%4)*.12;cityPedestrians.push(npc);
   }
-  // A clearly marked return transporter keeps the city connected to the home base.
   const returnPad=new THREE.Mesh(new THREE.CylinderGeometry(1.45,1.55,.22,36),mat(0x17232d,.25,.8));returnPad.position.copy(cityReturnPoint);returnPad.position.y=.12;cityWorldRoot.add(returnPad);
   const returnRing=new THREE.Mesh(new THREE.TorusGeometry(1.28,.065,10,48),mat(0x55e9ff,.2,.5));returnRing.rotation.x=Math.PI/2;returnRing.position.set(cityReturnPoint.x,.27,cityReturnPoint.z);cityWorldRoot.add(returnRing);
   const returnTextCanvas=document.createElement('canvas');returnTextCanvas.width=512;returnTextCanvas.height=96;const returnCtx=returnTextCanvas.getContext('2d');returnCtx.fillStyle='#07131e';returnCtx.fillRect(0,0,512,96);returnCtx.fillStyle='#ffffff';returnCtx.font='bold 38px Arial';returnCtx.textAlign='center';returnCtx.textBaseline='middle';returnCtx.fillText('HOME BASE',256,48);
