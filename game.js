@@ -870,14 +870,14 @@ function buildHouse(){
   registerRestFurniture('Home Base Bed','bed',bedroomBed.position,bedroomBed.rotation.y);
   addRoomInteractable('HOME BASE BED',-2.2,14.35,'Rest on your bed.',2.35,'bed');
 
-  // Partner's futuristic kitchen suite: installed in the top-right corner and gated at level 60.
-  partnerKitchenGroup=new THREE.Group();partnerKitchenGroup.name='Partner Futuristic Kitchen';partnerKitchenGroup.position.set(-.65,.22,-17.05);scene.add(partnerKitchenGroup);
+  // BLUUNBI cafe kitchen: moved to the right-side wall, clear of the front-wall doorway and beside the TV.
+  partnerKitchenGroup=new THREE.Group();partnerKitchenGroup.name='Partner Cafe Kitchen';partnerKitchenGroup.position.set(15.15,.22,-8.5);partnerKitchenGroup.rotation.y=Math.PI/2;scene.add(partnerKitchenGroup);
   const kitchenDark=new THREE.MeshStandardMaterial({color:0x172633,metalness:.88,roughness:.2});
   const kitchenSilver=new THREE.MeshStandardMaterial({color:0x9fb6c3,metalness:.9,roughness:.18});
   const kitchenGlow=new THREE.MeshStandardMaterial({color:0x57eaff,emissive:0x16a9c9,emissiveIntensity:1.65,metalness:.45,roughness:.2});
   const kitchenBlack=new THREE.MeshStandardMaterial({color:0x080e16,metalness:.72,roughness:.16});
   const kitchenPart=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;partnerKitchenGroup.add(m);return m};
-  // Matching wood-floored station platform; kitchen sits flush beside the living-world TV on the same back wall.
+  // Raised wood-floored cafe platform; the serving counter faces into the room from the right wall.
   const kitchenWood=new THREE.MeshStandardMaterial({color:0x795033,roughness:.82,metalness:.03});
   const kitchenWoodEdge=new THREE.MeshStandardMaterial({color:0x3e281b,roughness:.78,metalness:.08});
   kitchenPart(new THREE.BoxGeometry(6.75,.22,2.65),kitchenWood,0,.11,0);
@@ -887,8 +887,15 @@ function buildHouse(){
   kitchenPart(new THREE.BoxGeometry(5.18,.12,1.18),kitchenSilver,0,1.05,0);
   kitchenPart(new THREE.BoxGeometry(4.98,.07,.045),kitchenGlow,0,.18,-.58);
   for(const x of [-1.95,-.65,.65,1.95]){kitchenPart(new THREE.BoxGeometry(1.2,.72,.045),kitchenSilver,x,.55,-.57);kitchenPart(new THREE.BoxGeometry(.045,.62,.045),kitchenGlow,x+.48,.55,-.535)}
-  kitchenPart(new THREE.BoxGeometry(4.95,.82,.48),kitchenDark,0,2.05,.42);
-  for(const x of [-1.72,-.58,.58,1.72]){kitchenPart(new THREE.BoxGeometry(1.02,.72,.08),kitchenSilver,x,2.05,.15);kitchenPart(new THREE.BoxGeometry(.045,.5,.035),kitchenGlow,x+.38,2.05,.095)}
+  // Open Starbucks-style service hatch: side posts and a top beam frame the pass-through without a solid wall.
+  kitchenPart(new THREE.BoxGeometry(.18,1.35,.2),kitchenSilver,-2.35,2.05,.42);
+  kitchenPart(new THREE.BoxGeometry(.18,1.35,.2),kitchenSilver,2.35,2.05,.42);
+  kitchenPart(new THREE.BoxGeometry(4.88,.18,.2),kitchenSilver,0,2.72,.42);
+  kitchenPart(new THREE.BoxGeometry(4.55,.055,.16),kitchenGlow,0,2.58,.32);
+  // Warm cafe awning above the open service window.
+  const cafeAwning=new THREE.MeshStandardMaterial({color:0x8d2634,roughness:.72});
+  kitchenPart(new THREE.BoxGeometry(5.15,.16,.92),cafeAwning,0,3.02,.78);
+  for(let x=-2.4;x<=2.41;x+=.8)kitchenPart(new THREE.BoxGeometry(.38,.025,.94),kitchenSilver,x,3.11,.78);
   // Smart induction hob and illuminated controls.
   kitchenPart(new THREE.BoxGeometry(1.28,.045,.72),kitchenBlack,-1.52,1.13,-.02);
   for(const x of [-1.83,-1.21])for(const z of [-.2,.15]){const ring=new THREE.Mesh(new THREE.TorusGeometry(.19,.018,8,24),kitchenGlow);ring.rotation.x=Math.PI/2;ring.position.set(x,1.16,z);partnerKitchenGroup.add(ring)}
@@ -904,10 +911,10 @@ function buildHouse(){
   kitchenPart(new THREE.BoxGeometry(.52,.32,.04),kitchenGlow,2.72,2.08,-.49);
   // Floating cyan under-cabinet lighting and a wall display.
   kitchenPart(new THREE.BoxGeometry(4.55,.045,.045),kitchenGlow,0,1.58,.13);
-  const kitchenPanelCanvas=document.createElement('canvas');kitchenPanelCanvas.width=512;kitchenPanelCanvas.height=160;const kp=kitchenPanelCanvas.getContext('2d');kp.fillStyle='#081522';kp.fillRect(0,0,512,160);kp.fillStyle='#8ff4ff';kp.font='bold 42px Arial';kp.textAlign='center';kp.fillText('BLUUNBI · SMART KITCHEN',256,98);
+  const kitchenPanelCanvas=document.createElement('canvas');kitchenPanelCanvas.width=512;kitchenPanelCanvas.height=160;const kp=kitchenPanelCanvas.getContext('2d');kp.fillStyle='#081522';kp.fillRect(0,0,512,160);kp.fillStyle='#8ff4ff';kp.font='bold 42px Arial';kp.textAlign='center';kp.fillText('BLUUNBI CAFE · ORDER HERE',256,98);
   const kitchenPanel=new THREE.Mesh(new THREE.PlaneGeometry(2.5,.78),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(kitchenPanelCanvas),toneMapped:false}));kitchenPanel.position.set(0,2.85,.12);partnerKitchenGroup.add(kitchenPanel);
   const kitchenLight=new THREE.PointLight(0x52dff5,1.2,7);kitchenLight.position.set(0,2.3,-.25);partnerKitchenGroup.add(kitchenLight);
-  kitchenLockPlaque=makeLevelLockPlaque('Kitchen Level Lock Plaque','PARTNER KITCHEN',{x:-.65,y:2.65,z:-17.08});
+  kitchenLockPlaque=makeLevelLockPlaque('Kitchen Level Lock Plaque','BLUUNBI CAFE',{x:15.0,y:2.65,z:-8.5});
   // Walk-in gear closet with illuminated hanging rails and a full-length mirror.
   const wardrobe=new THREE.Group();wardrobe.position.set(2.65,0,15.75);wardrobe.rotation.y=Math.PI;scene.add(wardrobe);
   const wardrobeBack=new THREE.Mesh(new THREE.BoxGeometry(3.25,3.35,.24),suiteMetal);wardrobeBack.position.set(0,1.68,0);wardrobe.add(wardrobeBack);
