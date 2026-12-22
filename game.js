@@ -987,6 +987,7 @@ function buildSkyBalcony(){
 }
 let cityWorldMode=false,cityWorldRoot=null,cityCars=[],cityPedestrians=[],cityStreetLights=[],cityReturnPoint=new THREE.Vector3(9.2,0,3.5);
 let combatWorldMode=false,activeCombatWorld='',combatWorldRoot=null,combatReturnPoint=new THREE.Vector3(0,0,3.5);
+let bossRoomCountdownUntil=0,bossRoomBreached=false,bossRoomTimerEl=document.getElementById('bossRoomTimer');
 let shootingRangeGate=null,shootingRangeUnlocked=false;
 let houseDog=null,houseDogWaypoints=[],houseDogWaypoint=0,houseDogClock=0;
 function buildEarthCity(){
@@ -1147,6 +1148,8 @@ function buildCombatWorld(id){
   scene.background=new THREE.Color(0x83bfe4);scene.fog=new THREE.Fog(0x83bfe4,38,125);
   homeBaseObjects.forEach(source=>{const copy=source.clone(true);copy.visible=true;r.add(copy)});
   combatReturnPoint.set(0,0,3.5);
+  bossRoomBreached=false;
+  // Countdown blast is deliberately confined to the centered entrance wall.
   const padMat=new THREE.MeshStandardMaterial({color:0x142631,metalness:.8,roughness:.3});
   const ringMat=new THREE.MeshStandardMaterial({color:0x57eaff,emissive:0x087f9d,emissiveIntensity:1.2,metalness:.55,roughness:.2});
   const pad=new THREE.Mesh(new THREE.CylinderGeometry(1.55,1.75,.24,36),padMat);pad.position.set(0,.05,3.5);r.add(pad);
@@ -1184,17 +1187,17 @@ function buildCombatWorld(id){
  const label=new THREE.Mesh(new THREE.PlaneGeometry(3.5,.85),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true}));label.position.set(0,2.7,5.7);r.add(label);
 }
 function enterCombatWorld(id){
- if(combatWorldMode)return;activeCombatWorld=id;combatWorldMode=true;cityWorldMode=false;outside=true;skyBaseMode=false;missionActive=true;seated=false;layingDown=false;restingFurniture=null;attackHeld=false;gameTime=0;health=100;ammo=maxAmmo;
+ if(combatWorldMode)return;activeCombatWorld=id;combatWorldMode=true;if(id==='homebase_boss'){bossRoomCountdownUntil=performance.now()+60000;bossRoomBreached=false;if(bossRoomTimerEl){bossRoomTimerEl.classList.remove('breach');bossRoomTimerEl.innerHTML='WALL BREACH IN <strong>01:00</strong>'}}else{bossRoomCountdownUntil=0;if(bossRoomTimerEl)bossRoomTimerEl.style.display='none'}cityWorldMode=false;outside=true;skyBaseMode=false;missionActive=true;seated=false;layingDown=false;restingFurniture=null;attackHeld=false;gameTime=0;health=100;ammo=maxAmmo;
  homeBaseObjects.forEach(o=>o.visible=false);if(houseDog)houseDog.visible=false;controls.classList.remove('sky-mode');controls.classList.add('outside-mode');gameRoot.classList.add('mission-hud');
  buildCombatWorld(id);equippedCombatWeapon='assaultRifle';attackBtn.textContent='SHOOT';maxAmmo=combatWeaponStats.assaultRifle.ammo;ammo=maxAmmo;player.position.set(0,.12,4.5);yaw=0;player.rotation.y=0;applyCombatWeaponPose();actionBtn.style.display='inline-block';actionBtn.textContent='EXPLORE';getUpBtn.style.display='none';
- const name=id==='mars'?'MARS · RED DUNES':id==='neptune'?'NEPTUNE · FROZEN FRONTIER':id==='homebase_boss'?'HOME BASE ARENA · FIRST BOSS':'ABANDONED WAREHOUSE';objective.textContent=name+' | Clear enemy waves, collect rewards and find the glowing return pad.';toastMsg('DEPLOYED TO '+name);playSfx('travel');
+ const name=id==='mars'?'MARS · RED DUNES':id==='neptune'?'NEPTUNE · FROZEN FRONTIER':id==='homebase_boss'?'BOSS 1 ROOM':'ABANDONED WAREHOUSE';objective.textContent=name+' | Clear enemy waves, collect rewards and find the glowing return pad.';toastMsg('DEPLOYED TO '+name);playSfx('travel');
 }
 function returnFromCombatWorld(){
- if(!combatWorldMode)return;if(combatWorldRoot)scene.remove(combatWorldRoot);combatWorldRoot=null;combatWorldMode=false;activeCombatWorld='';missionActive=false;outside=false;skyBaseMode=false;attackHeld=false;
+ if(!combatWorldMode)return;bossRoomCountdownUntil=0;if(bossRoomTimerEl){bossRoomTimerEl.style.display='none';bossRoomTimerEl.classList.remove('breach')}if(combatWorldRoot)scene.remove(combatWorldRoot);combatWorldRoot=null;combatWorldMode=false;activeCombatWorld='';missionActive=false;outside=false;skyBaseMode=false;attackHeld=false;
  for(const e of enemies)scene.remove(e);enemies.length=0;for(const p of projectiles)scene.remove(p.mesh);projectiles.length=0;homeBaseObjects.forEach(o=>o.visible=true);
  controls.classList.remove('outside-mode','sky-mode');gameRoot.classList.remove('mission-hud');scene.background=new THREE.Color(0x83bfe4);scene.fog=new THREE.Fog(0x83bfe4,38,125);player.position.set(0,.12,-14.8);yaw=0;player.rotation.y=0;applyCombatWeaponPose();health=100;ammo=maxAmmo;actionBtn.style.display='inline-block';actionBtn.textContent='USE SECTOR TRANSPORTER';updateHud();updateRoomActionPrompt();objective.textContent='HOME BASE · Your combat destinations are ready at the transporter.';toastMsg('RETURNED TO HOME BASE');playSfx('travel');
 }
-function updateCombatActionPrompt(){if(!combatWorldMode)return;const near=player.position.distanceTo(combatReturnPoint)<3.2;actionBtn.textContent=near?'RETURN TO HOME BASE':'EXPLORE / FIGHT';objective.textContent=near?'HOME BASE TRANSPORTER · Step onto the glowing pad and return.':(activeCombatWorld==='mars'?'MARS · RED DUNES':activeCombatWorld==='neptune'?'NEPTUNE · FROZEN FRONTIER':activeCombatWorld==='homebase_boss'?'HOME BASE ARENA · FIRST BOSS':'ABANDONED WAREHOUSE')+' | Defeat enemies to earn RAM, money and XP. Return pad is near the entrance.';}
+function updateCombatActionPrompt(){if(!combatWorldMode)return;const near=player.position.distanceTo(combatReturnPoint)<3.2;actionBtn.textContent=near?'RETURN TO HOME BASE':'EXPLORE / FIGHT';objective.textContent=near?'HOME BASE TRANSPORTER · Step onto the glowing pad and return.':(activeCombatWorld==='mars'?'MARS · RED DUNES':activeCombatWorld==='neptune'?'NEPTUNE · FROZEN FRONTIER':activeCombatWorld==='homebase_boss'?'BOSS 1 ROOM':'ABANDONED WAREHOUSE')+' | Defeat enemies to earn RAM, money and XP. Return pad is near the entrance.';}
 
 function spawnEnemy(big=false){const g=new THREE.Group();const material=new THREE.MeshStandardMaterial({color:big?0x512b2b:0x493b32,roughness:1});const body=new THREE.Mesh(new THREE.CapsuleGeometry(big? .52:.32,big? .8:.45,4,8),material);body.position.y=big?1.25:1;body.castShadow=true;g.add(body);const head=sphere(big? .3:.2,mats.skin,0,big?2.1:1.75,0);g.add(head);const eye=sphere(.055,new THREE.MeshBasicMaterial({color:0xe14b2e}),-.09,big?2.15:1.8,-.18);g.add(eye);const eye2=eye.clone();eye2.position.x=.09;g.add(eye2);scene.add(g);g.position.set((Math.random()-.5)*12,0,-28-Math.random()*12);g.userData={hp:big?5:2,big,speed:big?1.15:1.8};enemies.push(g)}
 function shoot(){if(equippedCombatWeapon==='knife'){knifeStrike();return}if(ammo<=0){if(!reloadUntil)reloadUntil=performance.now()+1800;return}ammo--;updateHud();const origin=player.position.clone().add(new THREE.Vector3(0,1.4,0));const direction=new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw));const spread=equippedCombatWeapon==='machineGun'?.055:equippedCombatWeapon==='pistol'?.012:.025;direction.x+=(Math.random()-.5)*spread;direction.z+=(Math.random()-.5)*spread;direction.normalize();const mesh=sphere(equippedCombatWeapon==='machineGun'?.07:.09,new THREE.MeshBasicMaterial({color:equippedCombatWeapon==='pistol'?0xffe3a0:0xffd47b}),origin.x,origin.y,origin.z);scene.add(mesh);projectiles.push({mesh,velocity:direction.multiplyScalar(equippedCombatWeapon==='pistol'?24:equippedCombatWeapon==='machineGun'?29:27),life:2});if(equippedCombatWeapon==='machineGun')cameraPitch=THREE.MathUtils.clamp(cameraPitch+(Math.random()-.5)*.008,-.55,.55)}
@@ -1672,6 +1675,43 @@ function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-prev
   dayClockHours=(dayClockHours+dt/60)%24;const hour=dayClockHours;const daylight=THREE.MathUtils.clamp((Math.sin((hour-6)*Math.PI/12)+.12)/1.12,0,1);moon.intensity=.22+daylight*1.8;scene.children.forEach(o=>{if(o.isHemisphereLight)o.intensity=.35+daylight*1.35});
   const hh=Math.floor(hour),mm=Math.floor((hour-hh)*60),minuteKey=hh*60+mm,clockText=(hh%12||12).toString().padStart(2,'0')+':'+mm.toString().padStart(2,'0')+(hh<12?' AM':' PM');
   for(const w of dayCycleWindows){if(minuteKey!==lastDisplayedMinute){w.clockCtx.clearRect(0,0,512,128);w.clockCtx.fillStyle='#07131e';w.clockCtx.fillRect(0,0,512,128);w.clockCtx.fillStyle='#f4f8ff';w.clockCtx.font='bold 58px Arial';w.clockCtx.textAlign='center';w.clockCtx.textBaseline='middle';w.clockCtx.fillText(clockText,256,64);w.clockTexture.needsUpdate=true}}lastDisplayedMinute=minuteKey;
+  if(combatWorldMode&&activeCombatWorld==='homebase_boss'&&!bossRoomBreached&&bossRoomCountdownUntil){
+    const remaining=Math.max(0,Math.ceil((bossRoomCountdownUntil-now)/1000));
+    if(bossRoomTimerEl)bossRoomTimerEl.innerHTML='WALL BREACH IN <strong>00:'+String(remaining).padStart(2,'0')+'</strong>';
+    if(remaining===0){
+      bossRoomBreached=true;bossRoomCountdownUntil=0;
+      if(bossRoomTimerEl){bossRoomTimerEl.classList.add('breach');bossRoomTimerEl.innerHTML='WALL BREACHED <strong>!!</strong>'}
+      const wallZ=-18;
+      // Remove the original full-width front-wall slab and rebuild its two side sections.
+      const wallMat=new THREE.MeshStandardMaterial({color:0xf1f3f5,metalness:.12,roughness:.42});
+      combatWorldRoot.updateMatrixWorld(true);
+      combatWorldRoot.traverse(o=>{
+        if(!o.isMesh||!o.geometry)return;
+        const p=o.position;
+        const isMainFrontSlab=o.geometry.type==='BoxGeometry'&&Math.abs(p.x)<.01&&Math.abs(p.y-4.25)<.05&&Math.abs(p.z-wallZ)<.05&&Math.abs(o.geometry.parameters.width-32)<.1&&Math.abs(o.geometry.parameters.height-9)<.1;
+        if(isMainFrontSlab)o.visible=false;
+        // Clear the centered doorway and its surround to create a wide, walk-through breach.
+        const isNearFront=Math.abs(p.z-wallZ)<1.05;
+        const inOpening=Math.abs(p.x)<5.15&&p.y<7.25&&p.y>-.2;
+        if(isNearFront&&inOpening)o.visible=false;
+      });
+      const makeWall=(w,x)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,9,.5),wallMat);m.position.set(x,4.25,wallZ);m.castShadow=true;m.receiveShadow=true;combatWorldRoot.add(m)};
+      makeWall(10.5,-10.75);makeWall(10.5,10.75);
+      const lintel=new THREE.Mesh(new THREE.BoxGeometry(32,1.7,.5),wallMat);lintel.position.set(0,8.15,wallZ);combatWorldRoot.add(lintel);
+      // Burst of glowing fragments and smoke at the opening; decorative only.
+      const debrisMat=new THREE.MeshStandardMaterial({color:0xff8a55,emissive:0x7a210c,emissiveIntensity:1.1,roughness:.65});
+      const smokeMat=new THREE.MeshBasicMaterial({color:0x343b42,transparent:true,opacity:.55});
+      const smoke=new THREE.Mesh(new THREE.SphereGeometry(2.3,12,10),smokeMat);smoke.position.set(0,3.1,wallZ-.8);smoke.scale.set(2.1,1.3,.35);combatWorldRoot.add(smoke);
+      for(let n=0;n<34;n++){const shard=new THREE.Mesh(new THREE.BoxGeometry(.12+Math.random()*.28,.12+Math.random()*.25,.12+Math.random()*.2),debrisMat);shard.position.set((Math.random()-.5)*7,1+Math.random()*5,wallZ+(Math.random()-.5)*1.3);shard.userData.blastVelocity=new THREE.Vector3((Math.random()-.5)*8,2+Math.random()*7,(Math.random()-.5)*7);combatWorldRoot.add(shard)}
+      toastMsg('BREACH! THE FRONT WALL HAS EXPLODED');
+      playSfx('travel');
+    }
+  }
+  if(bossRoomBreached&&activeCombatWorld==='homebase_boss'&&combatWorldRoot){
+    const smoke=combatWorldRoot.children.find(o=>o.isMesh&&o.geometry&&o.geometry.type==='SphereGeometry'&&o.material&&o.material.transparent);
+    if(smoke){smoke.material.opacity=Math.max(0,smoke.material.opacity-dt*.12);smoke.scale.multiplyScalar(1+dt*.08)}
+    combatWorldRoot.children.forEach(o=>{if(o.userData&&o.userData.blastVelocity){o.position.addScaledVector(o.userData.blastVelocity,dt);o.userData.blastVelocity.y-=18*dt;o.rotation.x+=dt*3;o.rotation.z+=dt*2}});
+  }
   if(reloadUntil&&now>=reloadUntil){ammo=maxAmmo;reloadUntil=0;toastMsg('AMMO RELOADED');updateHud()}if(transporterPulseLight){const pulse=1+Math.sin(now*.0024)*.16;transporterPulseLight.intensity=5.2*pulse;transporterPulseMaterials.forEach(mat=>mat.emissiveIntensity=1.75+Math.sin(now*.0024)*.42)}if(started){updateLivingWorldPreview(now);updateWorkshopVent(dt,now);if(!outside){yaw=THREE.MathUtils.euclideanModulo(yaw-cameraMoveX*dt*2.35*cameraSensitivity+Math.PI,Math.PI*2)-Math.PI;cameraPitch=THREE.MathUtils.clamp(cameraPitch-cameraMoveY*dt*1.25,-.55,.55)}gameTime+=dt;updateHouseDog(dt);if(cityWorldMode)updateEarthCity(dt);if(jumpingToMission){const t=Math.min(1,(now-jumpStartedAt)/1550);player.position.x=jumpOrigin.x;player.position.z=jumpOrigin.z-5.2*t;player.position.y=Math.sin(Math.PI*t)*5.8;if(t>=1)launchMissionWorld()}else{movePerson(player,dt);applyCombatWeaponPose();if(!outside&&!seated&&!layingDown&&player.position.z<=-17.15)enterOutside();else if(skyBaseMode&&!jumpingToMission&&player.position.z>-16.85)returnToHomeBase()}updateEnemies(dt);updateShots(dt);if(cityWorldMode)updateCityActionPrompt();else if(combatWorldMode)updateCombatActionPrompt();else if(!outside)updateRoomActionPrompt();else if(skyBaseMode)updateSkyActionPrompt();if(missionActive&&attackHeld&&now-lastShot>(combatWorldMode?combatWeaponStats[equippedCombatWeapon].rate:650)){shoot();lastShot=now}if(Math.floor(now/250)!==Math.floor((now-dt*1000)/250))updateHud();fireTime+=dt;fireLight.intensity=3.5+Math.sin(now*.012)*.45}
   const camOffset=new THREE.Vector3(Math.sin(yaw)*5,3.2+cameraPitch*2.0,Math.cos(yaw)*5.5);const desired=player.position.clone().add(camOffset);
   // Keep the indoor follow camera inside the room instead of letting it pass through walls.
