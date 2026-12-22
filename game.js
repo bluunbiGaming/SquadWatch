@@ -1657,8 +1657,9 @@ function playSfx(kind='interact'){
     const [frequency,duration,wave,volume]=presets[kind]||presets.interact;const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.type=wave;osc.frequency.setValueAtTime(frequency,now);if(kind==='travel')osc.frequency.exponentialRampToValueAtTime(920,now+duration);if(kind==='reward')osc.frequency.exponentialRampToValueAtTime(1320,now+duration);gain.gain.setValueAtTime(volume*audioVolume,now);gain.gain.exponentialRampToValueAtTime(.001,now+duration);osc.connect(gain);gain.connect(audioContext.destination);osc.start(now);osc.stop(now+duration+.015);
   }catch(_){}
 }
-function openWorldSelector(){if(worldSelector){worldSelector.classList.add('open');playSfx('menu')}}
-function closeWorldSelector(){if(worldSelector)worldSelector.classList.remove('open');playSfx('menu')}
+function syncMenuScrollState(){const open=!!(phonePanel?.classList.contains('open')||worldSelector?.classList.contains('open')||desktop?.classList.contains('open'));gameRoot.classList.toggle('menu-scroll-open',open)}
+function openWorldSelector(){if(worldSelector){worldSelector.classList.add('open');syncMenuScrollState();playSfx('menu')}}
+function closeWorldSelector(){if(worldSelector)worldSelector.classList.remove('open');syncMenuScrollState();playSfx('menu')}
 function rememberNpcInteraction(npc){const id=npc.userData.npcId||'city-resident',memory=npcMemories[id]||{visits:0,topics:[]};memory.visits=(memory.visits||0)+1;memory.lastSeenHour=Number(dayClockHours.toFixed(2));memory.topics=Array.from(new Set([...(memory.topics||[]),'greeted'])).slice(-8);npcMemories[id]=memory;try{localStorage.setItem('bluunbi_npc_memories',JSON.stringify(npcMemories))}catch(_){}return memory}
 function interactWithCityNpc(npc){
   const memory=rememberNpcInteraction(npc),name=npc.userData.npcName||'Resident';
@@ -1694,7 +1695,7 @@ function makePartnerGreeting(){if(!partnerFigure)return;const canvas=document.cr
 function makePartnerHeart(){if(!partnerFigure)return;const shape=new THREE.Shape();shape.moveTo(0,-.18);shape.bezierCurveTo(-.55,.22,-.55,.68,0,.58);shape.bezierCurveTo(.55,.68,.55,.22,0,-.18);const mesh=new THREE.Mesh(new THREE.ShapeGeometry(shape),new THREE.MeshBasicMaterial({color:0xff4f91,side:THREE.DoubleSide,transparent:true,opacity:1,depthWrite:false}));mesh.position.set(0,2.2,-.25);mesh.scale.set(.62,.62,.62);partnerFigure.add(mesh);partnerHeart=mesh;partnerHeart.userData.life=1.7;}
 function updatePartnerWelcome(dt){if(!partnerWelcomeActive||!partnerFigure)return;if(!partnerWelcomeDone){const target=player.position.clone();target.y=0;const delta=target.sub(partnerFigure.position);delta.y=0;const distance=delta.length();if(distance>.58){delta.normalize();partnerFigure.position.addScaledVector(delta,Math.min(distance-.5,2.2*dt));partnerFigure.rotation.y=Math.atan2(delta.x,delta.z);partnerFigure.userData.walkPhase=(partnerFigure.userData.walkPhase||0)+dt*10;partnerFigure.position.y=Math.abs(Math.sin(partnerFigure.userData.walkPhase))*.055;}else{partnerWelcomeDone=true;partnerFigure.position.y=0;partnerFigure.lookAt(player.position.x,0,player.position.z);makePartnerGreeting();makePartnerHeart();relationshipPoints=Math.min(120,relationshipPoints+1);relationshipLevel=relationshipPoints;health=Math.min(maxHealth,health+20);saveRelationship();updateHud();toastMsg('WELCOME HOME · +20 HEALTH · LOVE LEVEL '+relationshipLevel+'/120');playSfx('reward');}}if(partnerHeart){partnerHeart.userData.life-=dt;partnerHeart.position.y+=dt*.55;partnerHeart.material.opacity=Math.max(0,partnerHeart.userData.life/1.7);partnerHeart.scale.multiplyScalar(1+dt*.22);if(partnerHeart.userData.life<=0){partnerFigure.remove(partnerHeart);partnerHeart.geometry.dispose();partnerHeart.material.dispose();partnerHeart=null;}}}
 function showDesktop(tab){
-  desktopTab=tab;desktop.classList.add('open');desktop.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',Number(b.dataset.tab)===tab));
+  desktopTab=tab;desktop.classList.add('open');syncMenuScrollState();desktop.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',Number(b.dataset.tab)===tab));
   const names=['SHOP','MY UNIVERSE','SETTINGS'];desktop.querySelector('#desktopTitle').textContent='BLUUNBI ROOM / '+names[tab];
   if(tab===0){
     const categories=['All','Chairs','Furniture','Pets','Gear'];
@@ -1796,7 +1797,7 @@ function showStation(kind){
   desktopContent.querySelector('#stationUpgrade').addEventListener('click',()=>{if(coins<cost){toastMsg('NOT ENOUGH MONEY');playUiTone(180);return}coins-=cost;stationLevels[info.levelKey]++;updateHud();playUiTone(760);showStation(kind);toastMsg(info.title+' UPGRADED')});
 }
 desktop.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{playUiTone();showDesktop(Number(b.dataset.tab))}));
-desktop.querySelector('#desktopClose').addEventListener('click',()=>{desktop.classList.remove('open');desktop.querySelector('#desktopTabs').style.display='flex';playUiTone(420)});
+desktop.querySelector('#desktopClose').addEventListener('click',()=>{desktop.classList.remove('open');syncMenuScrollState();desktop.querySelector('#desktopTabs').style.display='flex';playUiTone(420)});
 document.getElementById('travelEarthCity').addEventListener('click',()=>{closeWorldSelector();enterEarthCity()});
 document.getElementById('travelMars').addEventListener('click',()=>{closeWorldSelector();enterCombatWorld('mars')});
 document.getElementById('travelNeptune').addEventListener('click',()=>{closeWorldSelector();enterCombatWorld('neptune')});
@@ -1977,11 +1978,11 @@ document.getElementById('manualBack').addEventListener('click',()=>{
  playUiTone(500);
 });
 
-phoneButton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();phonePanel.classList.add('open');playUiTone(520)});
-document.getElementById('phoneClose').addEventListener('click',()=>{phonePanel.classList.remove('open');playUiTone(420)});
-phonePanel.addEventListener('click',e=>{if(e.target===phonePanel)phonePanel.classList.remove('open')});
-document.getElementById('phoneSettings').addEventListener('click',()=>{phonePanel.classList.remove('open');showDesktop(2);playUiTone(620)});
-document.getElementById('phoneDevelopment').addEventListener('click',()=>{phonePanel.classList.remove('open');showDesktop(1);playUiTone(620)});
+phoneButton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();phonePanel.classList.add('open');syncMenuScrollState();playUiTone(520)});
+document.getElementById('phoneClose').addEventListener('click',()=>{phonePanel.classList.remove('open');syncMenuScrollState();playUiTone(420)});
+phonePanel.addEventListener('click',e=>{if(e.target===phonePanel){phonePanel.classList.remove('open');syncMenuScrollState()}});
+document.getElementById('phoneSettings').addEventListener('click',()=>{phonePanel.classList.remove('open');syncMenuScrollState();showDesktop(2);playUiTone(620)});
+document.getElementById('phoneDevelopment').addEventListener('click',()=>{phonePanel.classList.remove('open');syncMenuScrollState();showDesktop(1);playUiTone(620)});
 document.getElementById('phoneRecover').addEventListener('click',recoverToSafeCheckpoint);
 
 
@@ -2132,7 +2133,7 @@ window.addEventListener('blur',()=>{
   attackHeld=false;
   resetStick();resetCameraStick();
 });
-document.getElementById('gameRoot').addEventListener('touchmove',e=>{e.preventDefault()},{passive:false});
+document.getElementById('gameRoot').addEventListener('touchmove',e=>{if(!e.target.closest('#phoneScreen,#desktopContent,#worldSelectorCard,[data-scrollable-menu]'))e.preventDefault()},{passive:false});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){endCameraDrag({});attackHeld=false;resetStick();resetCameraStick()}});
 window.addEventListener('keydown',e=>{if(e.key==='w'||e.key==='ArrowUp')moveY=-1;if(e.key==='s'||e.key==='ArrowDown')moveY=1;if(e.key==='a'||e.key==='ArrowLeft')moveX=-1;if(e.key==='d'||e.key==='ArrowRight')moveX=1;if(e.key===' ')attackHeld=true});window.addEventListener('keyup',e=>{if(['w','s','ArrowUp','ArrowDown'].includes(e.key))moveY=0;if(['a','d','ArrowLeft','ArrowRight'].includes(e.key))moveX=0;if(e.key===' ')attackHeld=false});
 window.addEventListener('resize',()=>runtimeSystems.graphicsManager.resize(camera));
