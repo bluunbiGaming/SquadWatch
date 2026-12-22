@@ -189,6 +189,45 @@
 #gameRoot.mission-hud #weaponSwitchBtn{display:grid;place-items:center}
 #weaponSwitchBtn:active{transform:scale(.94)}
 </style>
+<style>
+/* Reliable touch scrolling for every in-game menu and long content panel. */
+#desktopUI{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;align-items:center;justify-content:center;padding:12px;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+#desktopPanel{width:min(680px,96vw);height:min(90dvh,980px);max-height:calc(100dvh - 24px);min-height:0;display:flex;flex-direction:column;overflow:hidden;flex:0 0 auto}
+#desktopTop,#desktopTabs{flex:0 0 auto}
+#desktopContent{display:block;flex:1 1 0;height:0;min-height:0;max-height:none;overflow-y:scroll!important;overflow-x:hidden!important;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y!important;scrollbar-gutter:stable;padding-bottom:28px}
+#desktopContent *{touch-action:pan-y}
+#desktopContent button,#desktopContent input{touch-action:manipulation}
+#phonePanel{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;align-items:center;justify-content:center;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+#phoneDevice{max-height:calc(100dvh - 24px);min-height:0}
+#phoneScreen{height:100%;max-height:calc(100dvh - 48px);min-height:0;overflow-y:auto!important;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y!important;padding-bottom:32px}
+#manualView,#unlocksView{max-height:none!important;overflow:visible!important}
+#worldSelector{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;align-items:flex-start;justify-content:center;padding:12px;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+#worldSelectorCard{width:min(520px,96vw);max-height:none;height:auto;min-height:0;overflow:visible}
+#desktopContent .weaponFamily{overflow:visible}
+#desktopContent .weaponArchiveRow{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(95px,.8fr) minmax(86px,.7fr);align-items:center;gap:9px;min-height:104px;padding:12px 0;border-top:1px solid #ffffff20}
+#desktopContent .weaponArt{min-width:0;padding:7px 3px;border-radius:9px;background:radial-gradient(ellipse at center,#31576a 0%,#172733 62%,#101922 100%);box-shadow:inset 0 0 18px #36c8ed22}
+#desktopContent .weaponRender{display:block;width:100%;height:auto;min-height:58px;overflow:visible;filter:drop-shadow(0 4px 4px #0009)}
+#desktopContent .weaponDetails{display:flex;min-width:0;flex-direction:column;gap:5px;overflow-wrap:anywhere}
+#desktopContent .weaponDetails strong{font-size:13px;color:#f2fbff}
+#desktopContent .weaponDetails span{font-size:10px;color:#a9c7d2}
+#desktopContent .weaponPrice{font-size:clamp(9px,2.5vw,12px);text-align:right;color:#c9eaff;overflow-wrap:anywhere}
+@media(max-width:430px){
+ #desktopUI{padding:8px}
+ #desktopPanel{width:96vw;height:calc(100dvh - 16px);max-height:calc(100dvh - 16px);padding:14px}
+ #desktopTop h2{font-size:clamp(15px,4.2vw,19px);letter-spacing:1px}
+ #desktopContent{font-size:13px}
+ #desktopContent .weaponArchiveRow{grid-template-columns:minmax(0,1fr) minmax(74px,.72fr);gap:7px;min-height:94px}
+ #desktopContent .weaponArt{grid-column:1/-1;max-height:84px;overflow:hidden}
+ #desktopContent .weaponRender{height:72px;min-height:72px}
+ #desktopContent .weaponPrice{font-size:10px}
+}
+@media(max-height:560px){
+ #desktopPanel{height:calc(100dvh - 12px);max-height:calc(100dvh - 12px)}
+ #phonePanel{align-items:flex-start}
+ #phoneDevice{max-height:none}
+ #phoneScreen{max-height:none}
+}
+</style>
 </head>
 <body>
 <div id="gameRoot">
