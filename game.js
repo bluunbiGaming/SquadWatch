@@ -871,12 +871,18 @@ function buildHouse(){
   addRoomInteractable('HOME BASE BED',-2.2,14.35,'Rest on your bed.',2.35,'bed');
 
   // Partner's futuristic kitchen suite: installed in the top-right corner and gated at level 60.
-  partnerKitchenGroup=new THREE.Group();partnerKitchenGroup.name='Partner Futuristic Kitchen';partnerKitchenGroup.position.set(10.5,0,12.55);scene.add(partnerKitchenGroup);
+  partnerKitchenGroup=new THREE.Group();partnerKitchenGroup.name='Partner Futuristic Kitchen';partnerKitchenGroup.position.set(-.65,.22,-17.05);scene.add(partnerKitchenGroup);
   const kitchenDark=new THREE.MeshStandardMaterial({color:0x172633,metalness:.88,roughness:.2});
   const kitchenSilver=new THREE.MeshStandardMaterial({color:0x9fb6c3,metalness:.9,roughness:.18});
   const kitchenGlow=new THREE.MeshStandardMaterial({color:0x57eaff,emissive:0x16a9c9,emissiveIntensity:1.65,metalness:.45,roughness:.2});
   const kitchenBlack=new THREE.MeshStandardMaterial({color:0x080e16,metalness:.72,roughness:.16});
   const kitchenPart=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;partnerKitchenGroup.add(m);return m};
+  // Matching wood-floored station platform; kitchen sits flush beside the living-world TV on the same back wall.
+  const kitchenWood=new THREE.MeshStandardMaterial({color:0x795033,roughness:.82,metalness:.03});
+  const kitchenWoodEdge=new THREE.MeshStandardMaterial({color:0x3e281b,roughness:.78,metalness:.08});
+  kitchenPart(new THREE.BoxGeometry(6.75,.22,2.65),kitchenWood,0,.11,0);
+  kitchenPart(new THREE.BoxGeometry(6.82,.12,2.72),kitchenWoodEdge,0,.045,0);
+  for(let x=-2.85;x<=2.86;x+=.95){const seam=new THREE.Mesh(new THREE.BoxGeometry(.025,.012,2.48),kitchenWoodEdge);seam.position.set(x,.228,0);partnerKitchenGroup.add(seam)}
   kitchenPart(new THREE.BoxGeometry(5.1,.92,1.12),kitchenDark,0,.53,0);
   kitchenPart(new THREE.BoxGeometry(5.18,.12,1.18),kitchenSilver,0,1.05,0);
   kitchenPart(new THREE.BoxGeometry(4.98,.07,.045),kitchenGlow,0,.18,-.58);
@@ -901,7 +907,7 @@ function buildHouse(){
   const kitchenPanelCanvas=document.createElement('canvas');kitchenPanelCanvas.width=512;kitchenPanelCanvas.height=160;const kp=kitchenPanelCanvas.getContext('2d');kp.fillStyle='#081522';kp.fillRect(0,0,512,160);kp.fillStyle='#8ff4ff';kp.font='bold 42px Arial';kp.textAlign='center';kp.fillText('BLUUNBI · SMART KITCHEN',256,98);
   const kitchenPanel=new THREE.Mesh(new THREE.PlaneGeometry(2.5,.78),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(kitchenPanelCanvas),toneMapped:false}));kitchenPanel.position.set(0,2.85,.12);partnerKitchenGroup.add(kitchenPanel);
   const kitchenLight=new THREE.PointLight(0x52dff5,1.2,7);kitchenLight.position.set(0,2.3,-.25);partnerKitchenGroup.add(kitchenLight);
-  kitchenLockPlaque=makeLevelLockPlaque('Kitchen Level Lock Plaque','PARTNER KITCHEN',{x:10.5,y:2.5,z:11.86});
+  kitchenLockPlaque=makeLevelLockPlaque('Kitchen Level Lock Plaque','PARTNER KITCHEN',{x:-.65,y:2.65,z:-17.08});
   // Walk-in gear closet with illuminated hanging rails and a full-length mirror.
   const wardrobe=new THREE.Group();wardrobe.position.set(2.65,0,15.75);wardrobe.rotation.y=Math.PI;scene.add(wardrobe);
   const wardrobeBack=new THREE.Mesh(new THREE.BoxGeometry(3.25,3.35,.24),suiteMetal);wardrobeBack.position.set(0,1.68,0);wardrobe.add(wardrobeBack);
