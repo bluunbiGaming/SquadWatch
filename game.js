@@ -1132,6 +1132,46 @@ let combatWorldMode=false,activeCombatWorld='',combatWorldRoot=null,combatReturn
 let bossRoomCountdownUntil=0,bossRoomBreached=false,bossRoomTimerEl=document.getElementById('bossRoomTimer');
 let shootingRangeGate=null,shootingRangeUnlocked=false;
 let houseDog=null,houseDogWaypoints=[],houseDogWaypoint=0,houseDogClock=0;
+function buildPlayerHomeSpaceship(){
+  const ship=new THREE.Group();ship.name='PLAYER_HOME_WALK_IN_SPACESHIP';ship.position.set(0,0,-15);playerHomeRoot.add(ship);
+  const hull=new THREE.MeshStandardMaterial({color:0x263747,metalness:.82,roughness:.24});
+  const lightHull=new THREE.MeshStandardMaterial({color:0x9aabb8,metalness:.72,roughness:.25});
+  const glass=new THREE.MeshPhysicalMaterial({color:0x1b8db0,metalness:.35,roughness:.12,transparent:true,opacity:.72,emissive:0x07506a,emissiveIntensity:.55});
+  const glow=new THREE.MeshStandardMaterial({color:0x6cecff,emissive:0x13b9e2,emissiveIntensity:2.1,metalness:.45,roughness:.2});
+  const dark=new THREE.MeshStandardMaterial({color:0x101a24,metalness:.5,roughness:.42});
+  const add=(geo,mat,x,y,z,parent=ship)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m};
+  // Large exterior hull, with a wide open boarding bay at the front.
+  add(new THREE.BoxGeometry(10.8,.48,17.5),hull,0,2.05,0);
+  add(new THREE.BoxGeometry(10.8,.48,17.5),hull,0,5.45,0);
+  add(new THREE.BoxGeometry(.48,3.8,17.5),hull,-5.15,3.75,0);
+  add(new THREE.BoxGeometry(.48,3.8,17.5),hull,5.15,3.75,0);
+  add(new THREE.BoxGeometry(10.8,3.8,.5),hull,0,3.75,-8.5);
+  // Angled nose and swept side fins make the ship read as a large spacecraft.
+  const nose=add(new THREE.ConeGeometry(5.35,5.2,4),lightHull,0,3.8,9.6);nose.rotation.x=Math.PI/2;nose.rotation.y=Math.PI/4;nose.scale.set(1,.78,1.45);
+  for(const side of [-1,1]){
+    const fin=add(new THREE.BoxGeometry(3.4,.24,5.6),lightHull,side*5.4,2.45,-4.6);fin.rotation.y=side*.28;fin.rotation.z=side*.12;
+    const engine=add(new THREE.CylinderGeometry(.72,.95,1.1,20),dark,side*3.35,3.1,-9.05);engine.rotation.x=Math.PI/2;
+    const exhaust=add(new THREE.CylinderGeometry(.52,.62,.16,20),glow,side*3.35,3.1,-9.68);exhaust.rotation.x=Math.PI/2;
+    const window=add(new THREE.BoxGeometry(.12,1.05,5.2),glass,side*4.88,4.45,-.7);
+  }
+  // Walkable interior: clear central aisle and cockpit at the far end.
+  add(new THREE.BoxGeometry(9.8,.18,16.5),dark,0,2.38,0);
+  for(const side of [-1,1]){
+    for(let i=0;i<5;i++){const strip=add(new THREE.BoxGeometry(.07,.05,2.45),glow,side*4.35,2.52,-6.1+i*3.0);strip.rotation.y=0;}
+    const bench=add(new THREE.BoxGeometry(1.15,.7,3.2),hull,side*3.55,2.86,-2.3);
+    const seat=add(new THREE.BoxGeometry(.92,.22,2.75),lightHull,side*3.55,3.28,-2.3);
+  }
+  const cockpit=add(new THREE.BoxGeometry(7.4,1.1,1.15),dark,0,3.2,-6.55);
+  for(let i=0;i<3;i++){const screen=add(new THREE.BoxGeometry(1.55,.72,.08),glass,-2.25+i*2.25,4.15,-6.75);screen.rotation.x=-.12;}
+  // Open boarding threshold and illuminated ramp; no door blocks the player.
+  const ramp=add(new THREE.BoxGeometry(7.2,.18,4.3),lightHull,0,1.1,10.2);ramp.rotation.x=-.12;
+  for(const x of [-3.35,3.35])add(new THREE.BoxGeometry(.12,.12,4.1),glow,x,1.25,10.2);
+  const archTop=add(new THREE.BoxGeometry(8.2,.48,.55),lightHull,0,5.55,8.45);
+  for(const x of [-4.05,4.05])add(new THREE.BoxGeometry(.48,3.6,.55),lightHull,x,3.7,8.45);
+  const signCanvas=document.createElement('canvas');signCanvas.width=768;signCanvas.height=180;const c=signCanvas.getContext('2d');c.fillStyle='#071522';c.fillRect(0,0,768,180);c.fillStyle='#83edff';c.font='bold 58px Arial';c.textAlign='center';c.fillText('BLUUNBI STARSHIP',384,76);c.fillStyle='#fff';c.font='bold 28px Arial';c.fillText('BOARDING BAY · OPEN ACCESS',384,130);
+  const sign=new THREE.Mesh(new THREE.PlaneGeometry(6.7,1.55),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(signCanvas),transparent:true,side:THREE.DoubleSide}));sign.position.set(0,5.9,8.12);ship.add(sign);
+  return ship;
+}
 function buildPlayerHome(){
   playerHomeRoot=new THREE.Group();scene.add(playerHomeRoot);
   const mat=(color,roughness=.9)=>new THREE.MeshStandardMaterial({color,roughness});
@@ -1146,6 +1186,7 @@ function buildPlayerHome(){
     const crown2=add(new THREE.SphereGeometry(1.55,9,7),i%2?leafB:leafA,x+.8,5.35,z-.25);crown2.scale.set(1.1,1,1);
   }
   for(let i=0;i<12;i++){const a=i/12*Math.PI*2,x=Math.cos(a)*20,z=Math.sin(a)*20;const rock=add(new THREE.DodecahedronGeometry(.65+(i%3)*.18,0),stone,x,.35,z);rock.scale.y=.65;}
+  buildPlayerHomeSpaceship();
   const terminal=new THREE.Group();terminal.position.set(0,0,0);playerHomeRoot.add(terminal);playerHomeShopTerminal=terminal;
   const terminalDark=mat(0x17232d,.35),terminalMetal=mat(0x536b79,.28),screenMat=new THREE.MeshStandardMaterial({color:0x153e55,emissive:0x087eae,emissiveIntensity:1.5,metalness:.2,roughness:.2});
   const desk=new THREE.Mesh(new THREE.BoxGeometry(2.7,.16,1.15),terminalMetal);desk.position.set(0,.9,0);terminal.add(desk);
@@ -1676,23 +1717,23 @@ const desktopContent=desktop.querySelector('#desktopContent');
 let desktopTab=0;
 const ownedItems=[];
 const shopCatalog=[
-{name:'Field Jacket',price:35,description:'A rugged outfit for the road.',category:'Gear'},
-{name:'Explorer Boots',price:25,description:'Built for long journeys.',category:'Gear'},
-{name:'Silver Emblem',price:50,description:'A new look for your gear.',category:'Gear'},
-{name:'Luxury Gaming Chair',price:120,description:'A premium padded chair for your setup.',category:'Chairs',kind:'chair'},
-{name:'Red Racing Chair',price:95,description:'A bold racing-style seat.',category:'Chairs',kind:'chair'},
-{name:'Gold Executive Chair',price:160,description:'A high-end executive chair.',category:'Chairs',kind:'chair'},
-{name:'Modern Sofa',price:140,description:'A comfortable sofa for your home base.',category:'Furniture',kind:'sofa'},
-{name:'Coffee Table',price:65,description:'A stylish table for your room.',category:'Furniture',kind:'table'},
-{name:'Designer Floor Lamp',price:55,description:'Warm lighting for your space.',category:'Furniture',kind:'lamp'},
-{name:'Indoor Plant',price:40,description:'Add a little greenery to the room.',category:'Furniture',kind:'plant'},
-{name:'Friendly Dog',price:180,description:'A loyal companion for your base.',category:'Pets',kind:'dog'},
-{name:'Playful Cat',price:150,description:'A curious companion for your room.',category:'Pets',kind:'cat'},
-{name:'Pet Rabbit',price:110,description:'A small, fluffy friend for your room.',category:'Pets',kind:'rabbit'},
-{name:'Cozy Bedroom Bed',price:190,description:'A comfortable bed you can lie down on.',category:'Furniture',kind:'bed'}
+{name:'Field Jacket',price:35,description:'A rugged outfit for the road.',category:'Gear',machine:'gear',level:1,machineLevel:1},
+{name:'Explorer Boots',price:25,description:'Built for long journeys.',category:'Gear',machine:'gear',level:8,machineLevel:1},
+{name:'Silver Emblem',price:50,description:'A new look for your gear.',category:'Gear',machine:'gear',level:16,machineLevel:2},
+{name:'Luxury Gaming Chair',price:120,description:'A premium padded chair for your setup.',category:'Chairs',kind:'chair',machine:'home',level:24,machineLevel:2},
+{name:'Red Racing Chair',price:95,description:'A bold racing-style seat.',category:'Chairs',kind:'chair',machine:'home',level:32,machineLevel:3},
+{name:'Gold Executive Chair',price:160,description:'A high-end executive chair.',category:'Chairs',kind:'chair',machine:'home',level:40,machineLevel:3},
+{name:'Modern Sofa',price:140,description:'A comfortable sofa for your home base.',category:'Furniture',kind:'sofa',machine:'home',level:48,machineLevel:4},
+{name:'Coffee Table',price:65,description:'A stylish table for your room.',category:'Furniture',kind:'table',machine:'home',level:56,machineLevel:4},
+{name:'Designer Floor Lamp',price:55,description:'Warm lighting for your space.',category:'Furniture',kind:'lamp',machine:'home',level:64,machineLevel:5},
+{name:'Indoor Plant',price:40,description:'Add a little greenery to the room.',category:'Furniture',kind:'plant',machine:'home',level:72,machineLevel:5},
+{name:'Friendly Dog',price:180,description:'A loyal companion for your base.',category:'Pets',kind:'dog',machine:'pet',level:80,machineLevel:6},
+{name:'Playful Cat',price:150,description:'A curious companion for your room.',category:'Pets',kind:'cat',machine:'pet',level:88,machineLevel:6},
+{name:'Pet Rabbit',price:110,description:'A small, fluffy friend for your room.',category:'Pets',kind:'rabbit',machine:'pet',level:96,machineLevel:7},
+{name:'Cozy Bedroom Bed',price:190,description:'A comfortable bed you can lie down on.',category:'Furniture',kind:'bed',machine:'home',level:104,machineLevel:7}
 ];
 let shopCategory='All';
-const stationLevels={weapon:0,gear:0,pet:0};
+const stationLevels={weapon:0,gear:0,pet:0,home:0};
 const weaponBlueprints=[
  {family:'PISTOL',name:'Glock 19',level:5,ram:100,type:'pistol'},
  {family:'PISTOL',name:'Glock 17',level:7,ram:175,type:'pistol'},
@@ -1719,7 +1760,7 @@ let craftedItems=[];
 const stationInfo={
  weapon:{title:'WEAPON FORGE',subtitle:'Tune your weapons before leaving the homebase.',label:'Weapon damage',cost:40,levelKey:'weapon',detail:'Each upgrade increases your weapon damage.'},
  gear:{title:'GEAR ARMOR',subtitle:'Reinforce your armor and improve survivability.',label:'Armor rating',cost:35,levelKey:'gear',detail:'Each upgrade improves your protection.'},
- pet:{title:'COMPANION POD',subtitle:'Train your companion and improve its abilities.',label:'Companion training',cost:50,levelKey:'pet',detail:'Each upgrade improves your pet companion.'}
+ pet:{title:'COMPANION POD',subtitle:'Train your companion and improve its abilities.',label:'Companion training',cost:50,levelKey:'pet',detail:'Each upgrade improves your pet companion.'},home:{title:'HOME FABRICATOR',subtitle:'Unlock furniture, decorations and personal-home equipment.',label:'Build catalogue',cost:55,levelKey:'home',detail:'Each upgrade unlocks higher-tier home items.'}
 };
 function placePurchasedItem(item){
 if(!item.kind)return;
@@ -1793,10 +1834,10 @@ function showDesktop(tab){
   const names=['SHOP','MY UNIVERSE','SETTINGS'];desktop.querySelector('#desktopTitle').textContent='BLUUNBI ROOM / '+names[tab];
   if(tab===0){
     const categories=['All','Chairs','Furniture','Pets','Gear'];
-    const visible=shopCatalog.filter(it=>shopCategory==='All'||it.category===shopCategory);
-    desktopContent.innerHTML='<div class="desktopRow"><strong>HOME & GEAR SHOP</strong><span>MONEY: '+coins+'</span></div><p>Buy chairs, furniture, pets and gear for your home base.</p><div id="shopCategories" class="desktopTabs">'+categories.map(cat=>'<button data-category="'+cat+'" class="'+(shopCategory===cat?'active':'')+'">'+cat+'</button>').join('')+'</div>'+visible.map(it=>'<div class="desktopCard"><div class="desktopRow"><div><strong>'+it.name+'</strong><div>'+it.description+'</div><div class="desktopHint">'+it.category+'</div></div><button class="desktopAction" data-buy="'+shopCatalog.indexOf(it)+'" '+(ownedItems.includes(it.name)?'disabled':'')+'>'+(ownedItems.includes(it.name)?'OWNED':'BUY · '+it.price+' MONEY')+'</button></div></div>').join('')+'<div class="desktopHint">Furniture and pets appear in your home base after purchase. Your owned items are listed in MY UNIVERSE.</div>';
+    const visible=shopCatalog.filter(it=>(shopCategory==='All'||it.category===shopCategory));
+    desktopContent.innerHTML='<div class="desktopRow"><strong>HOME & GEAR SHOP</strong><span>MONEY: '+coins+'</span></div><p>Buy chairs, furniture, pets and gear for your home base.</p><div id="shopCategories" class="desktopTabs">'+categories.map(cat=>'<button data-category="'+cat+'" class="'+(shopCategory===cat?'active':'')+'">'+cat+'</button>').join('')+'</div>'+visible.map(it=>{const machineLevel=stationLevels[it.machine]||0;const unlocked=playerLevel>=it.level&&machineLevel>=it.machineLevel;const lockReason=playerLevel<it.level?'PLAYER LEVEL '+it.level+' REQUIRED':it.machine.toUpperCase()+' MACHINE LEVEL '+it.machineLevel+' REQUIRED';return '<div class="desktopCard"><div class="desktopRow"><div><strong>'+it.name+'</strong><div>'+it.description+'</div><div class="desktopHint">'+it.category+' · PLAYER LVL '+it.level+' · '+it.machine.toUpperCase()+' LVL '+it.machineLevel+'</div></div><button class="desktopAction" data-buy="'+shopCatalog.indexOf(it)+'" '+(ownedItems.includes(it.name)||!unlocked?'disabled':'')+'>'+(ownedItems.includes(it.name)?'OWNED':!unlocked?'LOCKED · '+lockReason:'BUY · '+it.price+' MONEY')+'</button></div></div>'}).join('')+'<div class="desktopHint">Furniture and pets appear in your home base after purchase. Your owned items are listed in MY UNIVERSE.</div>';
     desktopContent.querySelectorAll('[data-category]').forEach(btn=>btn.addEventListener('click',()=>{shopCategory=btn.dataset.category;showDesktop(0)}));
-    desktopContent.querySelectorAll('[data-buy]').forEach(btn=>btn.addEventListener('click',()=>{const it=shopCatalog[Number(btn.dataset.buy)];if(coins<it.price){toastMsg('NOT ENOUGH MONEY');playUiTone(180);return}coins-=it.price;ownedItems.push(it.name);placePurchasedItem(it);saveUnlockInventory();updateHud();playUiTone(720);playSfx('reward');showDesktop(0)}));
+    desktopContent.querySelectorAll('[data-buy]').forEach(btn=>btn.addEventListener('click',()=>{const it=shopCatalog[Number(btn.dataset.buy)];if(playerLevel<it.level||(stationLevels[it.machine]||0)<it.machineLevel){toastMsg('LOCKED · REACH PLAYER LEVEL '+it.level+' AND UPGRADE THE '+it.machine.toUpperCase()+' MACHINE TO LEVEL '+it.machineLevel);playUiTone(180);return}if(coins<it.price){toastMsg('NOT ENOUGH MONEY');playUiTone(180);return}coins-=it.price;ownedItems.push(it.name);placePurchasedItem(it);saveUnlockInventory();updateHud();playUiTone(720);playSfx('reward');showDesktop(0)}));
   }else if(tab===1){
 const rc=100*homeLevel,mc=250*homeLevel,rel=partnerType?(relationshipPoints>=120?'LOVE LEVEL MAXED · 120/120':'Love support · '+relationshipPoints+'/120'):'Choose a partner to begin building a relationship.';
 desktopContent.innerHTML='<div class="desktopCard"><strong>PLAYER DEVELOPMENT</strong><p>Track your character growth and home-base progress.</p><div class="desktopRow"><span>PLAYER LEVEL</span><strong>'+playerLevel+'</strong></div><div class="desktopRow"><span>LEVEL XP</span><strong>'+playerXp+'/100</strong></div><div class="desktopRow"><span>Enemies defeated</span><strong>'+kills+'</strong></div><div class="desktopRow"><span>Money</span><strong>$'+coins+'</strong></div><div class="desktopRow"><span>RAM collected</span><strong>'+ram+'</strong></div><div class="desktopRow"><span>Collection items</span><strong>'+ownedItems.length+'</strong></div></div><div class="desktopCard"><strong>HOME LEVEL '+homeLevel+'</strong><p>Upgrade your home to unlock a more luxurious lifestyle and future rooms.</p><div class="desktopRow"><span>Upgrade cost</span><strong>'+rc+' RAM + $'+mc+'</strong></div><button class="desktopAction" id="upgradeHome">UPGRADE HOME</button></div><div class="desktopCard"><strong>RELATIONSHIPS</strong><p>Build an adult relationship through quality time at home. At 100 relationship points, your partner can relax with you on your bed.</p><p><strong>'+rel+'</strong></p>'+(partnerType?'<div class="desktopRow"><span>Love support level</span><strong>'+relationshipPoints+'/120</strong></div><button class="desktopAction" id="qualityTime">SPEND QUALITY TIME · +10 POINTS</button>':'<button class="desktopAction" id="chooseGirlfriend">MEET A GIRLFRIEND</button><button class="desktopAction" id="chooseBoyfriend">MEET A BOYFRIEND</button>')+'</div><div class="desktopCard"><strong>YOUR COLLECTION</strong><p>'+(ownedItems.length?ownedItems.join(' · '):'Your collection is empty. Visit the Shop to get started.')+'</p></div>';
@@ -1900,7 +1941,7 @@ function showStation(kind){
   const info=stationInfo[kind],level=stationLevels[info.levelKey],cost=info.cost+level*25;
   desktop.querySelector('#desktopTitle').textContent='BLUUNBI ROOM / '+info.title;
   desktopContent.innerHTML='<div class="desktopCard"><strong>'+info.title+'</strong><p>'+info.subtitle+'</p><div class="desktopRow" style="align-items:center;gap:10px"><span style="display:flex;align-items:center;gap:8px">'+hologram(info.label,kind==='gear'?'shield':'pet')+info.label+'</span><strong>LEVEL '+level+'</strong></div><div class="desktopHint">'+info.detail+'</div></div><div class="desktopCard"><div class="desktopRow"><span>Upgrade cost</span><strong>'+cost+' MONEY</strong></div><button class="desktopAction" id="stationUpgrade">UPGRADE · '+cost+' MONEY</button></div><div class="desktopHint">Earn MONEY, RAM and SCRAP outside by defeating enemies. These upgrade levels last for this game session.</div>';
-  desktopContent.querySelector('#stationUpgrade').addEventListener('click',()=>{if(coins<cost){toastMsg('NOT ENOUGH MONEY');playUiTone(180);return}coins-=cost;stationLevels[info.levelKey]++;updateHud();playUiTone(760);showStation(kind);toastMsg(info.title+' UPGRADED')});
+  desktopContent.querySelector('#stationUpgrade').addEventListener('click',()=>{if(level>=11){toastMsg('MACHINE MAX LEVEL 11');return}const requiredPlayerLevel=Math.min(165,(level+1)*15);if(playerLevel<requiredPlayerLevel){toastMsg('REACH PLAYER LEVEL '+requiredPlayerLevel+' TO UPGRADE THIS MACHINE');return}if(coins<cost){toastMsg('NOT ENOUGH MONEY');playUiTone(180);return}coins-=cost;stationLevels[info.levelKey]++;updateHud();playUiTone(760);showStation(kind);toastMsg(info.title+' UPGRADED')});
 }
 desktop.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{playUiTone();showDesktop(Number(b.dataset.tab))}));
 desktop.querySelector('#desktopClose').addEventListener('click',()=>{desktop.classList.remove('open');syncMenuScrollState();desktop.querySelector('#desktopTabs').style.display='flex';playUiTone(420)});
