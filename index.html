@@ -72,6 +72,14 @@
 /* Health, energy and ammo are mission-only HUD elements; keep home-base HUD clean. */
 .statusMeters{display:none!important}
 #gameRoot.mission-hud .statusMeters{display:flex!important}
+#combatWeaponSelector{display:none;position:absolute;right:12px;bottom:92px;z-index:18;width:min(190px,43vw);padding:8px;border:1px solid #6eddf5;border-radius:10px;background:#071522ef;box-shadow:0 4px 20px #0009;color:#e9faff;font:800 10px Arial;gap:5px}
+#gameRoot.mission-hud #combatWeaponSelector{display:grid}
+#combatWeaponSelector .weaponSelectTitle{font-size:9px;letter-spacing:1.4px;color:#78eaff;padding:2px 4px 4px}
+#combatWeaponSelector button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:8px 9px;border:1px solid #3e6476;border-radius:7px;background:#102638;color:#eafaff;font:800 10px Arial;text-align:left;touch-action:manipulation}
+#combatWeaponSelector button small{font-size:8px;color:#9ebbc9}
+#combatWeaponSelector button.selected{border-color:#8fffd2;background:#17433e;box-shadow:inset 0 0 0 1px #8fffd244}
+@media(max-width:650px){#combatWeaponSelector{bottom:88px;right:8px;width:min(164px,42vw);padding:6px}#combatWeaponSelector button{padding:7px;font-size:9px}}
+
 #worldSelector{position:absolute;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:16px;background:#020711d9;font-family:Arial,sans-serif;touch-action:pan-y}#worldSelector.open{display:flex}#worldSelectorCard{width:min(440px,94vw);max-height:88vh;overflow:auto;padding:22px;border:1px solid #6eddf5;border-radius:16px;background:linear-gradient(145deg,#14283b,#080e19);box-shadow:0 18px 70px #000d,0 0 36px #36c9ed33;color:#eefaff;text-align:left}#worldSelectorCard h2{margin:8px 0 10px;font-size:clamp(22px,5vw,30px);letter-spacing:1px}#worldSelectorCard p{font-size:12px;line-height:1.5;color:#b8cbd7;margin:0 0 18px}.worldEyebrow{font-size:9px;font-weight:900;letter-spacing:2px;color:#74e6ff}#travelEarthCity,#travelMars,#travelNeptune,#travelWarehouse{display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%;margin:0 0 9px;padding:16px;border:1px solid #75e5fa;border-radius:10px;background:linear-gradient(120deg,#174a62,#10263b);color:#fff;text-align:left;touch-action:manipulation}#travelEarthCity strong,#travelMars strong,#travelNeptune strong,#travelWarehouse strong{font-size:14px;letter-spacing:.8px}#travelEarthCity span,#travelMars span,#travelNeptune span,#travelWarehouse span{font-size:11px;color:#bfe5ef}#travelEarthCity em,#travelMars em,#travelNeptune em,#travelWarehouse em{align-self:flex-end;font-style:normal;font-size:10px;font-weight:900;letter-spacing:1.4px;color:#8df0ff}#travelEarthCity{display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%;padding:16px;border:1px solid #75e5fa;border-radius:10px;background:linear-gradient(120deg,#174a62,#10263b);color:#fff;text-align:left;touch-action:manipulation}#travelEarthCity strong{font-size:14px;letter-spacing:.8px}#travelEarthCity span{font-size:11px;color:#bfe5ef}#travelEarthCity em{align-self:flex-end;font-style:normal;font-size:10px;font-weight:900;letter-spacing:1.4px;color:#8df0ff}.worldComingSoon{margin:15px 0;color:#8197a7;font-size:9px;font-weight:800;letter-spacing:1.4px}#worldSelectorClose{width:100%;padding:12px;border:1px solid #526b7b;border-radius:8px;background:#0d1722;color:#dceaf0;font-weight:800;touch-action:manipulation}
 </style>
 <style>
@@ -97,6 +105,7 @@
   <div id="objective">You awaken in a forgotten refuge.</div>
   <div id="controls">
     <div id="stickArea"><div id="stick"></div></div><div id="cameraStickArea" aria-label="Camera look control"><div id="cameraStick"></div></div>
+    <div id="combatWeaponSelector" aria-label="Combat weapon selection"><div class="weaponSelectTitle">EQUIPPED WEAPON</div><button type="button" data-combat-weapon="pistol">1 · PISTOL <small>HIP HOLSTER</small></button><button type="button" data-combat-weapon="assaultRifle" class="selected">2 · ASSAULT RIFLE <small>BACK SLING</small></button><button type="button" data-combat-weapon="machineGun">3 · MACHINE GUN <small>LEFT BACK</small></button></div>
     <div class="rightControls"><button id="getUp" type="button" style="display:none">GET UP</button><button id="action">START GAME</button><button id="attack" type="button">ATTACK</button></div>
   </div>
 
