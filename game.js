@@ -6,6 +6,8 @@ const cameraStickArea=document.getElementById('cameraStickArea'),cameraStick=doc
 const actionBtn=document.getElementById('action'),getUpBtn=document.getElementById('getUp'),attackBtn=document.getElementById('attack'),stickArea=document.getElementById('stickArea'),stick=document.getElementById('stick'),toast=document.getElementById('toast');
 const phoneButton=document.getElementById('phoneButton'),phonePanel=document.getElementById('phonePanel');
 const worldSelector=document.getElementById('worldSelector');
+function setTextIfChanged(element,value){if(element&&element.textContent!==value)element.textContent=value}
+function setDisplayIfChanged(element,value){if(element&&element.style.display!==value)element.style.display=value}
 let sfxStepTimer=0,npcMemories={};try{npcMemories=JSON.parse(localStorage.getItem('bluunbi_npc_memories')||'{}')||{}}catch(_){npcMemories={}}
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x83bfe4);scene.fog=new THREE.Fog(0x83bfe4,38,125);
 const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,150);
@@ -1107,7 +1109,8 @@ function buildSkyBalcony(){
   const edgeGlow=new THREE.Mesh(new THREE.BoxGeometry(10,.035,.12),new THREE.MeshBasicMaterial({color:0x7de7ff}));edgeGlow.position.set(0,.18,-30.72);scene.add(edgeGlow);
   const beacon=new THREE.PointLight(0x8be8ff,1.8,18);beacon.position.set(0,2,-27);scene.add(beacon);
 }
-let cityWorldMode=false,cityWorldRoot=null,cityCars=[],cityPedestrians=[],cityStreetLights=[],cityReturnPoint=new THREE.Vector3(9.2,0,3.5);
+const cityDayColor=new THREE.Color(0x9bb9ca),cityNightColor=new THREE.Color(0x18283c),cityBackgroundColor=new THREE.Color();
+let cityWorldMode=false,cityWorldRoot=null,cityCars=[],cityPedestrians=[],cityStreetLights=[],cityReturnPoint=new THREE.Vector3(9.2,0,3.5),cityLightsNightState=null;
 let combatWorldMode=false,activeCombatWorld='',combatWorldRoot=null,combatReturnPoint=new THREE.Vector3(0,0,3.5);
 let bossRoomCountdownUntil=0,bossRoomBreached=false,bossRoomTimerEl=document.getElementById('bossRoomTimer');
 let shootingRangeGate=null,shootingRangeUnlocked=false;
@@ -1214,16 +1217,16 @@ function updateHouseDog(dt){
 function updateEarthCity(dt){
   if(!cityWorldMode)return;
   const hour=dayClockHours,night=hour<6.5||hour>=19.5,commute=hour>=7&&hour<10,evening=hour>=16&&hour<19;
-  const dayColor=new THREE.Color(0x9bb9ca),nightColor=new THREE.Color(0x18283c),blend=night?1:THREE.MathUtils.clamp((hour-17)/2.5,0,1)+THREE.MathUtils.clamp((6.5-hour)/2,0,1);
-  scene.background=dayColor.clone().lerp(nightColor,Math.min(1,blend));if(scene.fog)scene.fog.color.copy(scene.background);cityStreetLights.forEach(light=>light.intensity=night?1.65:.12);
+  const blend=night?1:THREE.MathUtils.clamp((hour-17)/2.5,0,1)+THREE.MathUtils.clamp((6.5-hour)/2,0,1);
+  cityBackgroundColor.copy(cityDayColor).lerp(cityNightColor,Math.min(1,blend));if(scene.background&&scene.background.isColor)scene.background.copy(cityBackgroundColor);else scene.background=cityBackgroundColor.clone();if(scene.fog)scene.fog.color.copy(cityBackgroundColor);if(cityLightsNightState!==night){cityStreetLights.forEach(light=>light.intensity=night?1.65:.12);cityLightsNightState=night;}
   for(const car of cityCars){const trafficFactor=commute||evening?1.22:hour>=11&&hour<15?.82:1;car.position.z+=car.userData.speed*trafficFactor*dt;if(car.userData.speed<0&&car.position.z<-132)car.position.z=12;if(car.userData.speed>0&&car.position.z>14)car.position.z=-132;}
   for(const npc of cityPedestrians){const offset=npc.userData.scheduleOffset||0,workHours=hour>=8+offset&&hour<17+offset,eveningWalk=hour>=17&&hour<21,active=workHours||eveningWalk||hour>=7&&hour<8;const pace=commute?1.25:evening?1.12:night?.28:1;npc.userData.citySpeed=(.55+offset*.1)*pace;if(active){npc.position.z+=npc.userData.cityDirection*npc.userData.citySpeed*dt;if(npc.position.z<-132){npc.position.z=10;npc.userData.cityDirection=1}else if(npc.position.z>12){npc.position.z=-132;npc.userData.cityDirection=-1}}npc.rotation.y=npc.userData.cityDirection>0?Math.PI:0;npc.userData.walkPhase=(npc.userData.walkPhase||0)+dt*(active?5:1.2);const stride=active?Math.sin(npc.userData.walkPhase)*.38:0;npc.userData.leftLeg.rotation.x=stride;npc.userData.rightLeg.rotation.x=-stride;npc.userData.leftArm.rotation.x=-stride*.58;npc.userData.rightArm.rotation.x=stride*.58;}
 }
 function updateCityActionPrompt(){
   if(!cityWorldMode)return;
   const nearReturn=player.position.distanceTo(cityReturnPoint)<3.2,npc=nearestCityNpc();
-  actionBtn.textContent=nearReturn?'RETURN TO HOME BASE':npc?'TALK TO '+npc.userData.npcName:'EXPLORE CITY';
-  objective.textContent=nearReturn?'HOME BASE TRANSPORTER · Step onto the pad and return home.':npc?'CITY RESIDENT · Talk to '+npc.userData.npcName+'. They can remember your conversations.':'EARTH · CITY STREET  |  Traffic, pedestrians and the neighborhood follow a daily rhythm.';
+  setTextIfChanged(actionBtn,nearReturn?'RETURN TO HOME BASE':npc?'TALK TO '+npc.userData.npcName:'EXPLORE CITY');
+  setTextIfChanged(objective,nearReturn?'HOME BASE TRANSPORTER · Step onto the pad and return home.':npc?'CITY RESIDENT · Talk to '+npc.userData.npcName+'. They can remember your conversations.':'EARTH · CITY STREET  |  Traffic, pedestrians and the neighborhood follow a daily rhythm.');
 }
 function enterSkyDeck(){
   outside=true;skyBaseMode=true;missionActive=false;gameRoot.classList.add('mission-hud');jumpingToMission=false;controls.classList.add('sky-mode');controls.classList.remove('outside-mode');attackHeld=false;
@@ -1242,8 +1245,8 @@ function launchMissionWorld(){
   actionBtn.style.display='inline-block';actionBtn.textContent='EXPLORE';objective.textContent='MISSION WORLD  ·  The ruined road stretches into the dark. Stay alert.';toastMsg('MISSION STARTED');
 }
 function updateSkyActionPrompt(){
-  if(!skyBaseMode||jumpingToMission)return;const atEdge=player.position.z<-26.2;const nearEntrance=player.position.z>-19.2;actionBtn.textContent=atEdge?'JUMP TO MISSION':(nearEntrance?'ENTER HOUSE':'WALK TO EDGE');
-  objective.textContent=atEdge?'THE EDGE IS AHEAD  ·  Jump to launch your mission.':(nearEntrance?'OPEN ENTRANCE  ·  Walk forward to go back inside.':'SKY BASE  ·  Walk toward the open entrance to return home, or visit the glowing edge for missions.');
+  if(!skyBaseMode||jumpingToMission)return;const atEdge=player.position.z<-26.2;const nearEntrance=player.position.z>-19.2;setTextIfChanged(actionBtn,atEdge?'JUMP TO MISSION':(nearEntrance?'ENTER HOUSE':'WALK TO EDGE'));
+  setTextIfChanged(objective,atEdge?'THE EDGE IS AHEAD  ·  Jump to launch your mission.':(nearEntrance?'OPEN ENTRANCE  ·  Walk forward to go back inside.':'SKY BASE  ·  Walk toward the open entrance to return home, or visit the glowing edge for missions.'));
 }
 function buildOutside(){
   scene.background=new THREE.Color(0xf0a06f);scene.fog=new THREE.Fog(0xd58b69,28,100);
@@ -1316,7 +1319,7 @@ function returnFromCombatWorld(){
  for(const e of enemies){scene.remove(e);disposeObject3D(e)}enemies.length=0;for(const p of projectiles){scene.remove(p.mesh);disposeObject3D(p.mesh,new Set())}projectiles.length=0;homeBaseObjects.forEach(o=>o.visible=true);refreshHomeLevelUnlocks();
  controls.classList.remove('outside-mode','sky-mode');gameRoot.classList.remove('mission-hud');if(phoneButton){phoneButton.classList.remove('combat-settings');phoneButton.querySelector('span:last-child').textContent='PHONE';phoneButton.setAttribute('aria-label','Open player phone');gameRoot.appendChild(phoneButton)}scene.background=new THREE.Color(0x83bfe4);scene.fog=new THREE.Fog(0x83bfe4,38,125);player.position.set(0,.12,-14.8);yaw=0;player.rotation.y=0;applyCombatWeaponPose();ammo=maxAmmo;actionBtn.style.display='inline-block';actionBtn.textContent='USE SECTOR TRANSPORTER';updateHud();updateRoomActionPrompt();objective.textContent='HOME BASE · Your combat destinations are ready at the transporter.';toastMsg('RETURNED TO HOME BASE');playSfx('travel');if(partnerType&&playerLevel>=80)beginPartnerWelcome();else if(partnerType)toastMsg('PARTNER IS RESTING · LEVEL 80 UNLOCKS GREETINGS');
 }
-function updateCombatActionPrompt(){if(!combatWorldMode)return;const near=player.position.distanceTo(combatReturnPoint)<3.2;actionBtn.textContent=near?'RETURN TO HOME BASE':'EXPLORE / FIGHT';objective.textContent=near?'HOME BASE TRANSPORTER · Step onto the glowing pad and return.':(activeCombatWorld==='mars'?'MARS · RED DUNES':activeCombatWorld==='neptune'?'NEPTUNE · FROZEN FRONTIER':activeCombatWorld==='homebase_boss'?'BOSS 1 ROOM':'ABANDONED WAREHOUSE')+' | Defeat enemies to earn RAM, money and XP. Return pad is near the entrance.';}
+function updateCombatActionPrompt(){if(!combatWorldMode)return;const near=player.position.distanceTo(combatReturnPoint)<3.2;setTextIfChanged(actionBtn,near?'RETURN TO HOME BASE':'EXPLORE / FIGHT');setTextIfChanged(objective,near?'HOME BASE TRANSPORTER · Step onto the glowing pad and return.':(activeCombatWorld==='mars'?'MARS · RED DUNES':activeCombatWorld==='neptune'?'NEPTUNE · FROZEN FRONTIER':activeCombatWorld==='homebase_boss'?'BOSS 1 ROOM':'ABANDONED WAREHOUSE')+' | Defeat enemies to earn RAM, money and XP. Return pad is near the entrance.');}
 
 function spawnEnemy(big=false){const g=new THREE.Group();const material=new THREE.MeshStandardMaterial({color:big?0x512b2b:0x493b32,roughness:1});const body=new THREE.Mesh(new THREE.CapsuleGeometry(big? .52:.32,big? .8:.45,4,8),material);body.position.y=big?1.25:1;body.castShadow=true;g.add(body);const head=sphere(big? .3:.2,mats.skin,0,big?2.1:1.75,0);g.add(head);const eye=sphere(.055,new THREE.MeshBasicMaterial({color:0xe14b2e}),-.09,big?2.15:1.8,-.18);g.add(eye);const eye2=eye.clone();eye2.position.x=.09;g.add(eye2);scene.add(g);g.position.set((Math.random()-.5)*(activeCombatWorld==='homebase_boss'?8:12),0,activeCombatWorld==='homebase_boss'?-22-Math.random()*2:-28-Math.random()*12);g.userData={hp:big?5:2,big,speed:big?1.15:1.8};enemies.push(g)}
 function shoot(){if(equippedCombatWeapon==='knife'){knifeStrike();return}if(ammo<=0){if(!reloadUntil){reloadUntil=performance.now()+1450;playSfx('reload')}return}ammo--;updateHud();playWeaponSfx(equippedCombatWeapon);const origin=player.position.clone().add(new THREE.Vector3(0,1.4,0));const direction=new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw));const spread=equippedCombatWeapon==='machineGun'?.032:equippedCombatWeapon==='pistol'?.006:.014;direction.x+=(Math.random()-.5)*spread;direction.z+=(Math.random()-.5)*spread;direction.normalize();const fast=equippedCombatWeapon==='pistol'?34:equippedCombatWeapon==='machineGun'?38:36;const mesh=new THREE.Mesh(new THREE.SphereGeometry(equippedCombatWeapon==='machineGun'?.055:.065,8,7),new THREE.MeshBasicMaterial({color:equippedCombatWeapon==='pistol'?0xffe7b2:0xffc86b}));mesh.position.copy(origin);scene.add(mesh);projectiles.push({mesh,velocity:direction.multiplyScalar(fast),life:1.65});const recoil=equippedCombatWeapon==='machineGun'?.026:equippedCombatWeapon==='pistol'?.018:.022;cameraPitch=THREE.MathUtils.clamp(cameraPitch+recoil,-.55,.55)}
@@ -2045,8 +2048,8 @@ function nearestRoomInteractable(){
 function updateRoomActionPrompt(){
   const rest=nearestRestSpot();const item=nearestRoomInteractable();
   const canInteract=!!(rest||item);
-  actionBtn.textContent=rest?(rest.kind==='bed'?'LAY DOWN':'SIT DOWN'):(item?(item.station==='transporter'?'TRAVEL TO OTHER WORLDS':item.station==='rangeGate'&&playerLevel<80?'LOCKED · LEVEL 80 REQUIRED':item.station==='rangeGate'?'OPEN SHOOTING RANGE':item.station==='bike'&&playerLevel<30?'LOCKED · LEVEL 30 REQUIRED':'USE '+item.name):'');
-  actionBtn.style.display=canInteract&&!seated&&!layingDown?'inline-block':'none';
+  setTextIfChanged(actionBtn,rest?(rest.kind==='bed'?'LAY DOWN':'SIT DOWN'):(item?(item.station==='transporter'?'TRAVEL TO OTHER WORLDS':item.station==='rangeGate'&&playerLevel<80?'LOCKED · LEVEL 80 REQUIRED':item.station==='rangeGate'?'OPEN SHOOTING RANGE':item.station==='bike'&&playerLevel<30?'LOCKED · LEVEL 30 REQUIRED':'USE '+item.name):''));
+  setDisplayIfChanged(actionBtn,canInteract&&!seated&&!layingDown?'inline-block':'none');
 }
 getUpBtn.addEventListener('click',()=>{if(!started||outside||(!seated&&!layingDown))return;seated=false;layingDown=false;restingFurniture=null;if(partnerFigure){scene.remove(partnerFigure);partnerFigure=null}getUpBtn.style.display='none';actionBtn.style.display='inline-block';updateRoomActionPrompt();objective.textContent='You are standing in your room. Walk to the doorway to explore outside.';toastMsg('YOU GOT UP')});
 actionBtn.addEventListener('click',()=>{if(!started){startGame();return;}if(!outside){
