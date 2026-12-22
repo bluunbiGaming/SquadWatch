@@ -163,8 +163,9 @@ function selectCombatWeapon(name){
 }
 const unlimitedCurrency=999999999;let yaw=0,moveX=0,moveY=0,cameraMoveX=0,cameraMoveY=0,cameraPitch=0,started=false,outside=false,attackHeld=false,dodgeVelocity=new THREE.Vector3(),dodgeCooldownUntil=0,dodgeTime=0,dodgeDuration=.38,dodgeSide=1,coins=unlimitedCurrency,ram=unlimitedCurrency,kills=0,health=120,energy=100,ammo=30,maxAmmo=30,reloadUntil=0,lastShot=0,fireTime=0,gameTime=0;
 let worldBuilt=false;
-// TEMPORARY DEVELOPER TEST PROFILE: max level stays enabled until official launch.
-let homeLevel=1,playerLevel=165,playerXp=0,relationshipPoints=0,relationshipLevel=0,partnerType='',partnerFigure=null,partnerWelcomeActive=false,partnerHeart=null,partnerGreetingSprite=null,partnerWelcomeDone=false;
+// TEMPORARY DEVELOPER TEST PROFILE: disable this flag and restore normal progression before public launch.
+const DEVELOPER_TEST_MODE=true,DEVELOPER_TEST_LEVEL=165,DEVELOPER_TEST_MACHINE_LEVEL=11;
+let homeLevel=1,playerLevel=DEVELOPER_TEST_MODE?DEVELOPER_TEST_LEVEL:1,playerXp=0,relationshipPoints=0,relationshipLevel=0,partnerType='',partnerFigure=null,partnerWelcomeActive=false,partnerHeart=null,partnerGreetingSprite=null,partnerWelcomeDone=false;
 try{const savedRelationship=JSON.parse(localStorage.getItem('bluunbi_relationship')||'null');if(savedRelationship){relationshipPoints=Math.max(0,Math.min(120,Number(savedRelationship.points)||0));relationshipLevel=relationshipPoints;partnerType=savedRelationship.partner==='girlfriend'||savedRelationship.partner==='boyfriend'?savedRelationship.partner:''}}catch(_){}
 function saveRelationship(){try{localStorage.setItem('bluunbi_relationship',JSON.stringify({points:relationshipPoints,partner:partnerType}))}catch(_){}}
 function makeLevelLockPlaque(name,label,position){
@@ -1736,7 +1737,7 @@ const shopCatalog=[
 {name:'Cozy Bedroom Bed',price:190,description:'A comfortable bed you can lie down on.',category:'Furniture',kind:'bed',machine:'home',level:165,machineLevel:11}
 ];
 let shopCategory='All';
-const stationLevels={weapon:0,gear:0,pet:0,home:0};
+const stationLevels={weapon:DEVELOPER_TEST_MODE?DEVELOPER_TEST_MACHINE_LEVEL:0,gear:DEVELOPER_TEST_MODE?DEVELOPER_TEST_MACHINE_LEVEL:0,pet:DEVELOPER_TEST_MODE?DEVELOPER_TEST_MACHINE_LEVEL:0,home:DEVELOPER_TEST_MODE?DEVELOPER_TEST_MACHINE_LEVEL:0};
 const weaponBlueprints=[
  {family:'PISTOL',name:'Glock 19',level:5,ram:100,type:'pistol'},
  {family:'PISTOL',name:'Glock 17',level:7,ram:175,type:'pistol'},
