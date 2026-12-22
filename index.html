@@ -228,6 +228,33 @@
  #phoneScreen{max-height:none}
 }
 </style>
+<style>
+/* Landscape/mobile menu scrolling: keep the complete panel reachable on short screens. */
+#gameRoot.menu-scroll-open{touch-action:pan-y!important}
+#phonePanel.open{display:flex;position:fixed;inset:0;align-items:center;justify-content:center;overflow-y:auto;overflow-x:hidden;padding:12px;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y!important}
+#phoneDevice{box-sizing:border-box;display:flex;flex:0 0 auto;flex-direction:column;width:min(560px,94vw);height:min(650px,calc(100dvh - 24px));max-height:calc(100dvh - 24px);min-height:0;overflow:hidden}
+#phoneScreen{box-sizing:border-box;display:block;flex:1 1 auto;width:100%;height:auto;min-height:0;max-height:none;overflow-y:auto!important;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y!important;scrollbar-width:thin;padding-bottom:36px}
+#manualView,#unlocksView{max-height:none!important;overflow:visible!important}
+#desktopUI.open{align-items:flex-start;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y!important}
+#desktopPanel{max-height:calc(100dvh - 20px);min-height:0}
+#desktopContent{overflow-y:auto!important;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y!important}
+#worldSelector.open{align-items:flex-start;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y!important}
+#worldSelectorCard{box-sizing:border-box;width:min(620px,96vw);max-height:calc(100dvh - 24px);overflow-y:auto!important;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y!important}
+#phonePanel,#phonePanel *,#desktopUI,#desktopUI *,#worldSelector,#worldSelector *{overscroll-behavior-y:contain}
+@media(max-height:560px){
+ #phonePanel.open{align-items:flex-start;padding:8px}
+ #phoneDevice{width:min(560px,96vw);height:calc(100dvh - 16px);max-height:calc(100dvh - 16px);min-height:0;border-radius:22px}
+ #phoneScreen{padding:12px 14px 30px}
+ #phoneStatus{margin-bottom:10px}
+ #phoneTitle{font-size:clamp(16px,4vh,20px)}
+ #phoneSubtitle{margin-bottom:10px}
+ .phoneApp{margin:6px 0;padding:9px}
+ #phoneClose{margin-top:6px;padding:9px}
+ #desktopPanel{height:calc(100dvh - 12px);max-height:calc(100dvh - 12px)}
+ #worldSelector{padding:6px}
+ #worldSelectorCard{max-height:calc(100dvh - 12px)}
+}
+</style>
 </head>
 <body>
 <div id="gameRoot">
