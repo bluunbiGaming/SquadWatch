@@ -124,6 +124,18 @@ function makePerson(){
   scene.add(g);return g;
 }
 const player=makePerson(0x293a42);player.position.set(0,.12,5.0);player.rotation.y=0;player.visible=false;
+const hoverboardRig=new THREE.Group();hoverboardRig.name='BLUUNBI_HOVERBOARD';hoverboardRig.visible=false;hoverboardRig.position.set(0,.055,-.02);player.add(hoverboardRig);
+const hoverDeckMat=new THREE.MeshPhysicalMaterial({color:0x172b3b,metalness:.86,roughness:.2,clearcoat:1,emissive:0x062c43,emissiveIntensity:.7});
+const hoverGlowMat=new THREE.MeshStandardMaterial({color:0x63edff,emissive:0x18cfff,emissiveIntensity:2.2,metalness:.45,roughness:.2});
+const hoverDarkMat=new THREE.MeshStandardMaterial({color:0x101820,metalness:.72,roughness:.28});
+const hoverDeck=new THREE.Mesh(new THREE.BoxGeometry(.62,.12,1.48),hoverDeckMat);hoverDeck.position.y=.02;hoverDeck.castShadow=true;hoverboardRig.add(hoverDeck);
+for(const x of [-.24,.24]){
+ const rail=new THREE.Mesh(new THREE.BoxGeometry(.045,.055,1.35),hoverGlowMat);rail.position.set(x,.09,0);hoverboardRig.add(rail);
+ const thruster=new THREE.Mesh(new THREE.CylinderGeometry(.105,.14,.16,16),hoverDarkMat);thruster.rotation.z=Math.PI/2;thruster.position.set(x*1.1,-.105,0);hoverboardRig.add(thruster);
+ const glow=new THREE.Mesh(new THREE.CircleGeometry(.11,16),hoverGlowMat);glow.rotation.x=-Math.PI/2;glow.position.set(x*1.1,-.19,0);hoverboardRig.add(glow);
+}
+const hoverNose=new THREE.Mesh(new THREE.ConeGeometry(.22,.34,4),hoverDeckMat);hoverNose.rotation.x=-Math.PI/2;hoverNose.position.set(0,.025,-.82);hoverboardRig.add(hoverNose);
+let isHoverboarding=false,hoverboardBob=0;
 const dodgeWindGroup=new THREE.Group();dodgeWindGroup.visible=false;player.add(dodgeWindGroup);
 const dodgeWindMaterial=new THREE.MeshBasicMaterial({color:0xc8f7ff,transparent:true,opacity:.78,depthWrite:false,blending:THREE.AdditiveBlending});
 const dodgeWindAccent=new THREE.MeshBasicMaterial({color:0x55dfff,transparent:true,opacity:.58,depthWrite:false,blending:THREE.AdditiveBlending});
@@ -1352,6 +1364,7 @@ function gainPlayerXp(amount){
   if(leveled&&playerLevel===50)toastMsg('LEVEL 50 · PARTNER BED TIME UNLOCKED');
   if(leveled&&playerLevel===60)toastMsg('LEVEL 60 · TV + FUTURISTIC KITCHEN UNLOCKED');
   if(leveled&&playerLevel===80)toastMsg('LEVEL 80 · PARTNER HOME GREETINGS UNLOCKED');
+  if(leveled&&playerLevel===100)toastMsg('LEVEL 100 · BLUUNBI HOVERBOARD UNLOCKED');
 }
 function updateHud(){
   // Developer test profile: RAM and cash remain unlimited, including after purchases/upgrades.
@@ -1416,10 +1429,10 @@ function movePerson(obj,dt){
   const v=seated?new THREE.Vector3():forward.clone().multiplyScalar(-moveY).add(right.multiplyScalar(moveX));
   const inputAmount=seated?0:Math.min(1,v.length());
   if(v.lengthSq()>1)v.normalize();
-  const bikeBonus=bikeBuild.frame&&bikeBuild.engine&&bikeBuild.wheels?1.65:1;const speed=(combatWorldMode?4.4:3.2)*moveSpeedMultiplier*bikeBonus;energy=maxEnergy;
+  const bikeBonus=bikeBuild.frame&&bikeBuild.engine&&bikeBuild.wheels?1.65:1;const speed=(combatWorldMode?4.4:3.2)*moveSpeedMultiplier*bikeBonus*(isHoverboarding?2.15:1);energy=maxEnergy;
   const previousX=player.position.x,previousZ=player.position.z;
   if(!seated){player.position.addScaledVector(v,speed*dt);if(dodgeVelocity.lengthSq()>.01){player.position.addScaledVector(dodgeVelocity,dt);dodgeVelocity.multiplyScalar(Math.exp(-dt*8.2))}else dodgeVelocity.set(0,0,0);dodgeTime=Math.max(0,dodgeTime-dt);if(dodgeTime<=0)dodgeWindGroup.visible=false}
-  if(inputAmount>.12){sfxStepTimer-=dt;if(sfxStepTimer<=0){playSfx('footstep');sfxStepTimer=.39}}else sfxStepTimer=0;
+  if(inputAmount>.12&&!isHoverboarding){sfxStepTimer-=dt;if(sfxStepTimer<=0){playSfx('footstep');sfxStepTimer=.39}}else sfxStepTimer=0;
   // Solid furniture collision in the starting room. Resolve axes separately
   // so the player can slide along the edges of the desk and bed.
   if(!outside&&!seated){
@@ -1480,6 +1493,12 @@ function movePerson(obj,dt){
     setLyingPose();
     if(restingFurniture){player.position.x=restingFurniture.position.x;player.position.z=restingFurniture.position.z;player.rotation.y=restingFurniture.rotation;}
     player.position.y=1.16;player.position.x=restingFurniture.position.x-.58;player.position.z=restingFurniture.position.z-1.0;
+  }else if(isHoverboarding&&inputAmount>.04){
+    // Balanced hoverboard stance: knees flex slightly and arms stabilize while gliding.
+    hoverboardBob+=dt*9;rig.leftLeg.rotation.x=.28+Math.sin(hoverboardBob)*.035;rig.rightLeg.rotation.x=.28-Math.sin(hoverboardBob)*.035;
+    rig.leftArm.rotation.x=-.12;rig.rightArm.rotation.x=-.12;rig.leftArm.rotation.z=.16;rig.rightArm.rotation.z=-.16;
+    player.rotation.x+=(moveY*.025-player.rotation.x)*Math.min(1,dt*6);player.rotation.z+=(-moveX*.09-player.rotation.z)*Math.min(1,dt*7);
+    player.position.y=.12+Math.sin(hoverboardBob)*.025;hoverboardRig.position.y=.055+Math.sin(hoverboardBob*1.5)*.025;
   }else if(inputAmount>.04){
     // Walking stride with opposing arms and a little body bounce.
     rig.walkPhase+=dt*(outside?10.5:8.5)*(.45+inputAmount*.55);
@@ -1784,6 +1803,18 @@ function showStation(kind){
     const complete=stages.every(x=>bikeBuild[x.key]);
     desktopContent.innerHTML='<div class="desktopCard"><strong>YOUR FIRST DIRTBIKE</strong><p>The bike is broken down. Bring back SCRAP, RAM and MONEY from the open world to rebuild it piece by piece.</p><div class="desktopRow"><span>RAM</span><strong>'+ram+'</strong></div><div class="desktopRow"><span>MONEY</span><strong>$'+coins+'</strong></div><div class="desktopRow"><span>SCRAP</span><strong>'+scrap+'</strong></div><div class="desktopHint">Each repair stays completed when you return to this workshop.</div></div>'+stages.map(x=>'<div class="desktopCard"><div class="desktopRow" style="align-items:center;gap:10px"><span style="display:flex;align-items:center;gap:8px">'+hologram(x.name,x.key==='frame'?'frame':x.key==='engine'?'engine':'wheel')+x.name+'</span><strong>'+(bikeBuild[x.key]?'REPAIRED':'NEEDS PARTS')+'</strong></div><p>'+x.desc+'</p><div class="desktopHint">'+x.ram+' RAM · $'+x.money+' MONEY · '+x.scrap+' SCRAP</div><button class="desktopAction" data-bike-stage="'+x.key+'" '+(bikeBuild[x.key]?'disabled':'')+'>'+(bikeBuild[x.key]?'COMPLETED':'REPAIR · '+x.name)+'</button></div>').join('')+'<div class="desktopCard"><strong>'+(complete?'DIRTBIKE RESTORED!':'PROJECT STATUS')+'</strong><p>'+(complete?'Your dirtbike is ready for faster travel.':'Finish all three repairs to complete your dirtbike.')+'</p></div>';
     desktopContent.querySelectorAll('[data-bike-stage]').forEach(button=>button.addEventListener('click',()=>{const stage=stages.find(x=>x.key===button.dataset.bikeStage);if(!stage||bikeBuild[stage.key])return;if(ram<stage.ram||coins<stage.money||scrap<stage.scrap){toastMsg('YOU NEED MORE RAM, MONEY OR SCRAP');playUiTone(180);return}ram-=stage.ram;coins-=stage.money;scrap-=stage.scrap;bikeBuild[stage.key]=true;if(stage.key==='frame'&&bikeVisualParts.frame)bikeVisualParts.frame.material=bikePaint;if(stage.key==='engine'&&bikeVisualParts.engine)bikeVisualParts.engine.material=bikeGlow;if(stage.key==='wheels'&&bikeVisualParts.frontWheel)bikeVisualParts.frontWheel.visible=true;if(stages.every(x=>bikeBuild[x.key])){dirtbikeRig.scale.setScalar(1.08);toastMsg('DIRTBIKE RESTORED · FASTER TRAVEL UNLOCKED')}updateHud();playUiTone(760);showStation('bike')}));
+    desktopContent.insertAdjacentHTML('beforeend',playerLevel>=100
+      ? '<div class="desktopCard"><strong>LEVEL 100 · BLUUNBI HOVERBOARD</strong><p>Your anti-gravity board is unlocked. Stand on the deck and glide around the home base and outdoor areas at high speed.</p><div class="desktopHint">Ride speed: 2.15× walking speed · Use the on-screen action button to dismount.</div><button class="desktopAction" id="hoverboardRideButton">'+(isHoverboarding?'DISMOUNT HOVERBOARD':'RIDE HOVERBOARD')+'</button></div>'
+      : '<div class="desktopCard"><strong>LOCKED VEHICLE · HOVERBOARD</strong><p>A futuristic anti-gravity board is waiting in this workshop. Reach PLAYER LEVEL 100 to unlock riding.</p><div class="desktopHint">UNLOCK REQUIREMENT · LEVEL 100 · CURRENT LEVEL '+playerLevel+'</div></div>');
+    const hoverRideButton=desktopContent.querySelector('#hoverboardRideButton');
+    if(hoverRideButton)hoverRideButton.addEventListener('click',()=>{
+      if(playerLevel<100){toastMsg('HOVERBOARD LOCKED · REACH LEVEL 100');playUiTone(180);return;}
+      if(seated||layingDown){toastMsg('STAND UP BEFORE RIDING');return;}
+      isHoverboarding=!isHoverboarding;hoverboardRig.visible=isHoverboarding;
+      if(isHoverboarding){player.position.y=.12;player.rotation.x=0;player.rotation.z=0;toastMsg('HOVERBOARD READY · GLIDE!');}
+      else{player.position.y=.12;toastMsg('HOVERBOARD DISMOUNTED');}
+      updateRoomActionPrompt();showStation('bike');
+    });
     return;
   }
   if(kind==='craft'){
@@ -2053,13 +2084,14 @@ function nearestRoomInteractable(){
   return nearest;
 }
 function updateRoomActionPrompt(){
+  if(isHoverboarding){setTextIfChanged(actionBtn,'DISMOUNT HOVERBOARD');setDisplayIfChanged(actionBtn,'inline-block');return;}
   const rest=nearestRestSpot();const item=nearestRoomInteractable();
   const canInteract=!!(rest||item);
   setTextIfChanged(actionBtn,rest?(rest.kind==='bed'?'LAY DOWN':'SIT DOWN'):(item?(item.station==='transporter'?'TRAVEL TO OTHER WORLDS':item.station==='rangeGate'&&playerLevel<80?'LOCKED · LEVEL 80 REQUIRED':item.station==='rangeGate'?'OPEN SHOOTING RANGE':item.station==='bike'&&playerLevel<30?'LOCKED · LEVEL 30 REQUIRED':'USE '+item.name):''));
   setDisplayIfChanged(actionBtn,canInteract&&!seated&&!layingDown?'inline-block':'none');
 }
 getUpBtn.addEventListener('click',()=>{if(!started||outside||(!seated&&!layingDown))return;seated=false;layingDown=false;restingFurniture=null;if(partnerFigure){scene.remove(partnerFigure);partnerFigure=null}getUpBtn.style.display='none';actionBtn.style.display='inline-block';updateRoomActionPrompt();objective.textContent='You are standing in your room. Walk to the doorway to explore outside.';toastMsg('YOU GOT UP')});
-actionBtn.addEventListener('click',()=>{if(!started){startGame();return;}if(!outside){
+actionBtn.addEventListener('click',()=>{if(!started){startGame();return;}if(isHoverboarding){isHoverboarding=false;hoverboardRig.visible=false;player.position.y=.12;toastMsg('HOVERBOARD DISMOUNTED');updateRoomActionPrompt();return;}if(!outside){
   const rest=nearestRestSpot();
   if(rest){restingFurniture=rest;seated=rest.kind==='chair';layingDown=rest.kind==='bed';if(seated)setSeatedPose();else setLyingPose();player.position.set(rest.position.x-.58,rest.kind==='bed'? 1.16:.12,rest.kind==='bed'?rest.position.z-1.0:rest.position.z);player.rotation.y=rest.rotation;if(rest.kind==='bed'&&partnerType&&playerLevel>=50)spawnPartnerOnBed();getUpBtn.textContent=rest.kind==='bed'?'GET UP':'STAND UP';getUpBtn.style.display='inline-block';actionBtn.style.display='none';objective.textContent=rest.kind==='bed'?(partnerType&&playerLevel>=50?'You are relaxing together. Press GET UP when ready.':'You are resting on the bed. Press GET UP when ready.'):'You are sitting down. Press STAND UP when you are ready.';toastMsg(rest.kind==='bed'?(partnerType&&playerLevel>=50?'RELAXING TOGETHER':'YOU LIE DOWN'):'YOU SAT DOWN');return}
   const item=nearestRoomInteractable();
