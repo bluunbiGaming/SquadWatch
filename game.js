@@ -162,10 +162,11 @@ function refreshHomeLevelUnlocks(){
  if(partnerKitchenGroup)partnerKitchenGroup.visible=unlocked;
  if(tvLockPlaque)tvLockPlaque.visible=!unlocked;
  if(kitchenLockPlaque)kitchenLockPlaque.visible=!unlocked;
+ if(bedCompanionFigure)bedCompanionFigure.visible=!!partnerType&&playerLevel<80;
 }
 const playerLevelCeiling=165;
 const maxHealth=120;
-let homeTvGroup=null,partnerKitchenGroup=null,tvLockPlaque=null,kitchenLockPlaque=null;
+let homeTvGroup=null,partnerKitchenGroup=null,tvLockPlaque=null,kitchenLockPlaque=null,bedCompanionFigure=null;
 let scrap=0,bikeBuild={frame:false,engine:false,wheels:false},dirtbikeRig=null,bikeVisualParts={};
 const maxEnergy=100;
 const enemies=[],projectiles=[];const monitorScreens=[];let moveSpeedMultiplier=3,cameraSensitivity=1,audioVolume=.65,audioContext=null;let doorTarget=new THREE.Vector3(0,0,-7.5);
@@ -842,7 +843,7 @@ function buildHouse(){
   for(const x of [-.68,.68]){const pillow=new THREE.Mesh(new THREE.BoxGeometry(.9,.2,.62),new THREE.MeshStandardMaterial({color:0xe5e9ed,roughness:.92}));pillow.position.set(x,.91,1.02);bedroomBed.add(pillow)}
   const bedUnderGlow=new THREE.Mesh(new THREE.BoxGeometry(2.45,.045,3.15),suiteGlow);bedUnderGlow.position.y=.08;bedroomBed.add(bedUnderGlow);
   // A female home companion rests on the right side of the mattress.
-  const bedGirl=new THREE.Group();
+  bedCompanionFigure=new THREE.Group();const bedGirl=bedCompanionFigure;
   const girlSkin=new THREE.MeshStandardMaterial({color:0xc98e70,roughness:.88});
   const girlHair=new THREE.MeshStandardMaterial({color:0x3b211c,roughness:.92});
   const girlTop=new THREE.MeshStandardMaterial({color:0x9a5f9e,roughness:.82});
@@ -1250,7 +1251,7 @@ function enterCombatWorld(id){
 }
 function returnFromCombatWorld(){
  if(!combatWorldMode)return;bossRoomCountdownUntil=0;if(bossRoomTimerEl){bossRoomTimerEl.style.display='none';bossRoomTimerEl.classList.remove('breach')}if(combatWorldRoot)scene.remove(combatWorldRoot);combatWorldRoot=null;combatWorldMode=false;activeCombatWorld='';missionActive=false;outside=false;skyBaseMode=false;attackHeld=false;
- for(const e of enemies)scene.remove(e);enemies.length=0;for(const p of projectiles)scene.remove(p.mesh);projectiles.length=0;homeBaseObjects.forEach(o=>o.visible=true);
+ for(const e of enemies)scene.remove(e);enemies.length=0;for(const p of projectiles)scene.remove(p.mesh);projectiles.length=0;homeBaseObjects.forEach(o=>o.visible=true);refreshHomeLevelUnlocks();
  controls.classList.remove('outside-mode','sky-mode');gameRoot.classList.remove('mission-hud');scene.background=new THREE.Color(0x83bfe4);scene.fog=new THREE.Fog(0x83bfe4,38,125);player.position.set(0,.12,-14.8);yaw=0;player.rotation.y=0;applyCombatWeaponPose();ammo=maxAmmo;actionBtn.style.display='inline-block';actionBtn.textContent='USE SECTOR TRANSPORTER';updateHud();updateRoomActionPrompt();objective.textContent='HOME BASE · Your combat destinations are ready at the transporter.';toastMsg('RETURNED TO HOME BASE');playSfx('travel');if(partnerType&&playerLevel>=80)beginPartnerWelcome();else if(partnerType)toastMsg('PARTNER IS RESTING · LEVEL 80 UNLOCKS GREETINGS');
 }
 function updateCombatActionPrompt(){if(!combatWorldMode)return;const near=player.position.distanceTo(combatReturnPoint)<3.2;actionBtn.textContent=near?'RETURN TO HOME BASE':'EXPLORE / FIGHT';objective.textContent=near?'HOME BASE TRANSPORTER · Step onto the glowing pad and return.':(activeCombatWorld==='mars'?'MARS · RED DUNES':activeCombatWorld==='neptune'?'NEPTUNE · FROZEN FRONTIER':activeCombatWorld==='homebase_boss'?'BOSS 1 ROOM':'ABANDONED WAREHOUSE')+' | Defeat enemies to earn RAM, money and XP. Return pad is near the entrance.';}
@@ -1622,8 +1623,8 @@ const rc=100*homeLevel,mc=250*homeLevel,rel=partnerType?(relationshipPoints>=120
 desktopContent.innerHTML='<div class="desktopCard"><strong>PLAYER DEVELOPMENT</strong><p>Track your character growth and home-base progress.</p><div class="desktopRow"><span>PLAYER LEVEL</span><strong>'+playerLevel+'</strong></div><div class="desktopRow"><span>LEVEL XP</span><strong>'+playerXp+'/100</strong></div><div class="desktopRow"><span>Enemies defeated</span><strong>'+kills+'</strong></div><div class="desktopRow"><span>Money</span><strong>$'+coins+'</strong></div><div class="desktopRow"><span>RAM collected</span><strong>'+ram+'</strong></div><div class="desktopRow"><span>Collection items</span><strong>'+ownedItems.length+'</strong></div></div><div class="desktopCard"><strong>HOME LEVEL '+homeLevel+'</strong><p>Upgrade your home to unlock a more luxurious lifestyle and future rooms.</p><div class="desktopRow"><span>Upgrade cost</span><strong>'+rc+' RAM + $'+mc+'</strong></div><button class="desktopAction" id="upgradeHome">UPGRADE HOME</button></div><div class="desktopCard"><strong>RELATIONSHIPS</strong><p>Build an adult relationship through quality time at home. At 100 relationship points, your partner can relax with you on your bed.</p><p><strong>'+rel+'</strong></p>'+(partnerType?'<div class="desktopRow"><span>Love support level</span><strong>'+relationshipPoints+'/120</strong></div><button class="desktopAction" id="qualityTime">SPEND QUALITY TIME · +10 POINTS</button>':'<button class="desktopAction" id="chooseGirlfriend">MEET A GIRLFRIEND</button><button class="desktopAction" id="chooseBoyfriend">MEET A BOYFRIEND</button>')+'</div><div class="desktopCard"><strong>YOUR COLLECTION</strong><p>'+(ownedItems.length?ownedItems.join(' · '):'Your collection is empty. Visit the Shop to get started.')+'</p></div>';
 desktopContent.querySelector('#upgradeHome').addEventListener('click',()=>{if(ram<rc||coins<mc){toastMsg('NOT ENOUGH RAM OR MONEY');return}ram-=rc;coins-=mc;homeLevel++;updateHud();playUiTone(760);showDesktop(1);toastMsg('HOME UPGRADED TO LEVEL '+homeLevel)});
 const gf=desktopContent.querySelector('#chooseGirlfriend'),bf=desktopContent.querySelector('#chooseBoyfriend');
-if(gf)gf.addEventListener('click',()=>{partnerType='girlfriend';relationshipPoints=10;relationshipLevel=10;saveRelationship();showDesktop(1);toastMsg('YOU STARTED A NEW RELATIONSHIP')});
-if(bf)bf.addEventListener('click',()=>{partnerType='boyfriend';relationshipPoints=10;relationshipLevel=10;saveRelationship();showDesktop(1);toastMsg('YOU STARTED A NEW RELATIONSHIP')});
+if(gf)gf.addEventListener('click',()=>{partnerType='girlfriend';relationshipPoints=10;relationshipLevel=10;saveRelationship();refreshHomeLevelUnlocks();showDesktop(1);toastMsg('YOU STARTED A NEW RELATIONSHIP')});
+if(bf)bf.addEventListener('click',()=>{partnerType='boyfriend';relationshipPoints=10;relationshipLevel=10;saveRelationship();refreshHomeLevelUnlocks();showDesktop(1);toastMsg('YOU STARTED A NEW RELATIONSHIP')});
 const qt=desktopContent.querySelector('#qualityTime');if(qt)qt.addEventListener('click',()=>{relationshipPoints=Math.min(120,relationshipPoints+10);relationshipLevel=relationshipPoints;saveRelationship();showDesktop(1);toastMsg(relationshipPoints>=120?'LOVE SUPPORT MAXED · LEVEL 120':'LOVE SUPPORT +10')});
 
   }else{
