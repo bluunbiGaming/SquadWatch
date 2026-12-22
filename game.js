@@ -142,7 +142,7 @@ function selectCombatWeapon(name){
 }
 let yaw=0,moveX=0,moveY=0,cameraMoveX=0,cameraMoveY=0,cameraPitch=0,started=false,outside=false,attackHeld=false,dodgeVelocity=new THREE.Vector3(),dodgeCooldownUntil=0,coins=0,ram=0,kills=0,health=120,energy=100,ammo=30,maxAmmo=30,reloadUntil=0,lastShot=0,fireTime=0,gameTime=0;
 let worldBuilt=false;
-let homeLevel=1,playerLevel=165,playerXp=0,relationshipPoints=0,relationshipLevel=0,partnerType='',partnerFigure=null,partnerWelcomeActive=false,partnerHeart=null,partnerGreetingSprite=null,partnerWelcomeDone=false;
+// TEMPORARY DEVELOPER TEST PROFILE: max level stays enabled until official launch.\nlet homeLevel=1,playerLevel=165,playerXp=0,relationshipPoints=0,relationshipLevel=0,partnerType='',partnerFigure=null,partnerWelcomeActive=false,partnerHeart=null,partnerGreetingSprite=null,partnerWelcomeDone=false;
 try{const savedRelationship=JSON.parse(localStorage.getItem('bluunbi_relationship')||'null');if(savedRelationship){relationshipPoints=Math.max(0,Math.min(120,Number(savedRelationship.points)||0));relationshipLevel=relationshipPoints;partnerType=savedRelationship.partner==='girlfriend'||savedRelationship.partner==='boyfriend'?savedRelationship.partner:''}}catch(_){}
 function saveRelationship(){try{localStorage.setItem('bluunbi_relationship',JSON.stringify({points:relationshipPoints,partner:partnerType}))}catch(_){}}
 function makeLevelLockPlaque(name,label,position){
@@ -1251,7 +1251,7 @@ function enterCombatWorld(id){
 function returnFromCombatWorld(){
  if(!combatWorldMode)return;bossRoomCountdownUntil=0;if(bossRoomTimerEl){bossRoomTimerEl.style.display='none';bossRoomTimerEl.classList.remove('breach')}if(combatWorldRoot)scene.remove(combatWorldRoot);combatWorldRoot=null;combatWorldMode=false;activeCombatWorld='';missionActive=false;outside=false;skyBaseMode=false;attackHeld=false;
  for(const e of enemies)scene.remove(e);enemies.length=0;for(const p of projectiles)scene.remove(p.mesh);projectiles.length=0;homeBaseObjects.forEach(o=>o.visible=true);
- controls.classList.remove('outside-mode','sky-mode');gameRoot.classList.remove('mission-hud');scene.background=new THREE.Color(0x83bfe4);scene.fog=new THREE.Fog(0x83bfe4,38,125);player.position.set(0,.12,-14.8);yaw=0;player.rotation.y=0;applyCombatWeaponPose();ammo=maxAmmo;actionBtn.style.display='inline-block';actionBtn.textContent='USE SECTOR TRANSPORTER';updateHud();updateRoomActionPrompt();objective.textContent='HOME BASE · Your combat destinations are ready at the transporter.';toastMsg('RETURNED TO HOME BASE');playSfx('travel');if(partnerType)beginPartnerWelcome();
+ controls.classList.remove('outside-mode','sky-mode');gameRoot.classList.remove('mission-hud');scene.background=new THREE.Color(0x83bfe4);scene.fog=new THREE.Fog(0x83bfe4,38,125);player.position.set(0,.12,-14.8);yaw=0;player.rotation.y=0;applyCombatWeaponPose();ammo=maxAmmo;actionBtn.style.display='inline-block';actionBtn.textContent='USE SECTOR TRANSPORTER';updateHud();updateRoomActionPrompt();objective.textContent='HOME BASE · Your combat destinations are ready at the transporter.';toastMsg('RETURNED TO HOME BASE');playSfx('travel');if(partnerType&&playerLevel>=80)beginPartnerWelcome();else if(partnerType)toastMsg('PARTNER IS RESTING · LEVEL 80 UNLOCKS GREETINGS');
 }
 function updateCombatActionPrompt(){if(!combatWorldMode)return;const near=player.position.distanceTo(combatReturnPoint)<3.2;actionBtn.textContent=near?'RETURN TO HOME BASE':'EXPLORE / FIGHT';objective.textContent=near?'HOME BASE TRANSPORTER · Step onto the glowing pad and return.':(activeCombatWorld==='mars'?'MARS · RED DUNES':activeCombatWorld==='neptune'?'NEPTUNE · FROZEN FRONTIER':activeCombatWorld==='homebase_boss'?'BOSS 1 ROOM':'ABANDONED WAREHOUSE')+' | Defeat enemies to earn RAM, money and XP. Return pad is near the entrance.';}
 
@@ -1276,7 +1276,10 @@ function gainPlayerXp(amount){
   while(playerXp>=100&&playerLevel<playerLevelCeiling){playerXp-=100;playerLevel++;leveled=true}
   if(playerLevel>=playerLevelCeiling)playerXp=0;
   if(leveled){toastMsg('LEVEL UP · LEVEL '+playerLevel);playSfx('reward');if(playerLevel===30)toastMsg('LEVEL 30 REACHED · DIRTBIKE WORKSHOP UNLOCKED')}
-  refreshBikeUnlockSign();
+  refreshBikeUnlockSign();refreshHomeLevelUnlocks();
+  if(leveled&&playerLevel===50)toastMsg('LEVEL 50 · PARTNER BED TIME UNLOCKED');
+  if(leveled&&playerLevel===60)toastMsg('LEVEL 60 · TV + FUTURISTIC KITCHEN UNLOCKED');
+  if(leveled&&playerLevel===80)toastMsg('LEVEL 80 · PARTNER HOME GREETINGS UNLOCKED');
 }
 function updateHud(){
   const set=(id,value)=>{const el=document.getElementById(id);if(el)el.style.width=Math.max(0,Math.min(100,value))+'%'};
