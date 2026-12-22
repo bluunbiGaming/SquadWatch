@@ -1141,6 +1141,20 @@ function buildOutside(){
 
 function buildCombatWorld(id){
  if(combatWorldRoot)scene.remove(combatWorldRoot);combatWorldRoot=new THREE.Group();scene.add(combatWorldRoot);const r=combatWorldRoot;
+ if(id==='homebase_boss'){
+  // Duplicate the complete home-base scene as a separate combat destination.
+  // Clone only the home-base objects so the live home remains untouched.
+  scene.background=new THREE.Color(0x83bfe4);scene.fog=new THREE.Fog(0x83bfe4,38,125);
+  homeBaseObjects.forEach(source=>{const copy=source.clone(true);copy.visible=true;r.add(copy)});
+  combatReturnPoint.set(0,0,3.5);
+  const padMat=new THREE.MeshStandardMaterial({color:0x142631,metalness:.8,roughness:.3});
+  const ringMat=new THREE.MeshStandardMaterial({color:0x57eaff,emissive:0x087f9d,emissiveIntensity:1.2,metalness:.55,roughness:.2});
+  const pad=new THREE.Mesh(new THREE.CylinderGeometry(1.55,1.75,.24,36),padMat);pad.position.set(0,.05,3.5);r.add(pad);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(1.38,.075,10,48),ringMat);ring.rotation.x=Math.PI/2;ring.position.set(0,.22,3.5);r.add(ring);
+  const c=document.createElement('canvas');c.width=512;c.height=128;const x=c.getContext('2d');x.fillStyle='#06121d';x.fillRect(0,0,512,128);x.fillStyle='#9af2ff';x.font='bold 40px Arial';x.textAlign='center';x.fillText('RETURN HOME',256,78);
+  const label=new THREE.Mesh(new THREE.PlaneGeometry(3.5,.85),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true}));label.position.set(0,2.7,5.7);r.add(label);
+  return;
+ }
  const mat=(c,q=.85,mt=0,e=0)=>new THREE.MeshStandardMaterial({color:c,roughness:q,metalness:mt,emissive:e,emissiveIntensity:1});
  const box=(w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;r.add(o);return o};
  const ball=(rad,m,x,y,z,sx=1,sy=1,sz=1)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(rad,14,10),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;r.add(o);return o};
@@ -1173,14 +1187,14 @@ function enterCombatWorld(id){
  if(combatWorldMode)return;activeCombatWorld=id;combatWorldMode=true;cityWorldMode=false;outside=true;skyBaseMode=false;missionActive=true;seated=false;layingDown=false;restingFurniture=null;attackHeld=false;gameTime=0;health=100;ammo=maxAmmo;
  homeBaseObjects.forEach(o=>o.visible=false);if(houseDog)houseDog.visible=false;controls.classList.remove('sky-mode');controls.classList.add('outside-mode');gameRoot.classList.add('mission-hud');
  buildCombatWorld(id);equippedCombatWeapon='assaultRifle';attackBtn.textContent='SHOOT';maxAmmo=combatWeaponStats.assaultRifle.ammo;ammo=maxAmmo;player.position.set(0,.12,4.5);yaw=0;player.rotation.y=0;applyCombatWeaponPose();actionBtn.style.display='inline-block';actionBtn.textContent='EXPLORE';getUpBtn.style.display='none';
- const name=id==='mars'?'MARS · RED DUNES':id==='neptune'?'NEPTUNE · FROZEN FRONTIER':'ABANDONED WAREHOUSE';objective.textContent=name+' | Clear enemy waves, collect rewards and find the glowing return pad.';toastMsg('DEPLOYED TO '+name);playSfx('travel');
+ const name=id==='mars'?'MARS · RED DUNES':id==='neptune'?'NEPTUNE · FROZEN FRONTIER':id==='homebase_boss'?'HOME BASE ARENA · FIRST BOSS':'ABANDONED WAREHOUSE';objective.textContent=name+' | Clear enemy waves, collect rewards and find the glowing return pad.';toastMsg('DEPLOYED TO '+name);playSfx('travel');
 }
 function returnFromCombatWorld(){
  if(!combatWorldMode)return;if(combatWorldRoot)scene.remove(combatWorldRoot);combatWorldRoot=null;combatWorldMode=false;activeCombatWorld='';missionActive=false;outside=false;skyBaseMode=false;attackHeld=false;
  for(const e of enemies)scene.remove(e);enemies.length=0;for(const p of projectiles)scene.remove(p.mesh);projectiles.length=0;homeBaseObjects.forEach(o=>o.visible=true);
  controls.classList.remove('outside-mode','sky-mode');gameRoot.classList.remove('mission-hud');scene.background=new THREE.Color(0x83bfe4);scene.fog=new THREE.Fog(0x83bfe4,38,125);player.position.set(0,.12,-14.8);yaw=0;player.rotation.y=0;applyCombatWeaponPose();health=100;ammo=maxAmmo;actionBtn.style.display='inline-block';actionBtn.textContent='USE SECTOR TRANSPORTER';updateHud();updateRoomActionPrompt();objective.textContent='HOME BASE · Your combat destinations are ready at the transporter.';toastMsg('RETURNED TO HOME BASE');playSfx('travel');
 }
-function updateCombatActionPrompt(){if(!combatWorldMode)return;const near=player.position.distanceTo(combatReturnPoint)<3.2;actionBtn.textContent=near?'RETURN TO HOME BASE':'EXPLORE / FIGHT';objective.textContent=near?'HOME BASE TRANSPORTER · Step onto the glowing pad and return.':(activeCombatWorld==='mars'?'MARS · RED DUNES':activeCombatWorld==='neptune'?'NEPTUNE · FROZEN FRONTIER':'ABANDONED WAREHOUSE')+' | Defeat enemies to earn RAM, money and XP. Return pad is near the entrance.';}
+function updateCombatActionPrompt(){if(!combatWorldMode)return;const near=player.position.distanceTo(combatReturnPoint)<3.2;actionBtn.textContent=near?'RETURN TO HOME BASE':'EXPLORE / FIGHT';objective.textContent=near?'HOME BASE TRANSPORTER · Step onto the glowing pad and return.':(activeCombatWorld==='mars'?'MARS · RED DUNES':activeCombatWorld==='neptune'?'NEPTUNE · FROZEN FRONTIER':activeCombatWorld==='homebase_boss'?'HOME BASE ARENA · FIRST BOSS':'ABANDONED WAREHOUSE')+' | Defeat enemies to earn RAM, money and XP. Return pad is near the entrance.';}
 
 function spawnEnemy(big=false){const g=new THREE.Group();const material=new THREE.MeshStandardMaterial({color:big?0x512b2b:0x493b32,roughness:1});const body=new THREE.Mesh(new THREE.CapsuleGeometry(big? .52:.32,big? .8:.45,4,8),material);body.position.y=big?1.25:1;body.castShadow=true;g.add(body);const head=sphere(big? .3:.2,mats.skin,0,big?2.1:1.75,0);g.add(head);const eye=sphere(.055,new THREE.MeshBasicMaterial({color:0xe14b2e}),-.09,big?2.15:1.8,-.18);g.add(eye);const eye2=eye.clone();eye2.position.x=.09;g.add(eye2);scene.add(g);g.position.set((Math.random()-.5)*12,0,-28-Math.random()*12);g.userData={hp:big?5:2,big,speed:big?1.15:1.8};enemies.push(g)}
 function shoot(){if(equippedCombatWeapon==='knife'){knifeStrike();return}if(ammo<=0){if(!reloadUntil)reloadUntil=performance.now()+1800;return}ammo--;updateHud();const origin=player.position.clone().add(new THREE.Vector3(0,1.4,0));const direction=new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw));const spread=equippedCombatWeapon==='machineGun'?.055:equippedCombatWeapon==='pistol'?.012:.025;direction.x+=(Math.random()-.5)*spread;direction.z+=(Math.random()-.5)*spread;direction.normalize();const mesh=sphere(equippedCombatWeapon==='machineGun'?.07:.09,new THREE.MeshBasicMaterial({color:equippedCombatWeapon==='pistol'?0xffe3a0:0xffd47b}),origin.x,origin.y,origin.z);scene.add(mesh);projectiles.push({mesh,velocity:direction.multiplyScalar(equippedCombatWeapon==='pistol'?24:equippedCombatWeapon==='machineGun'?29:27),life:2});if(equippedCombatWeapon==='machineGun')cameraPitch=THREE.MathUtils.clamp(cameraPitch+(Math.random()-.5)*.008,-.55,.55)}
@@ -1607,6 +1621,7 @@ document.getElementById('travelEarthCity').addEventListener('click',()=>{closeWo
 document.getElementById('travelMars').addEventListener('click',()=>{closeWorldSelector();enterCombatWorld('mars')});
 document.getElementById('travelNeptune').addEventListener('click',()=>{closeWorldSelector();enterCombatWorld('neptune')});
 document.getElementById('travelWarehouse').addEventListener('click',()=>{closeWorldSelector();enterCombatWorld('warehouse')});
+document.getElementById('travelHomeBaseBoss').addEventListener('click',()=>{closeWorldSelector();enterCombatWorld('homebase_boss')});
 document.getElementById('worldSelectorClose').addEventListener('click',closeWorldSelector);
 
 
