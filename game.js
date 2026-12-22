@@ -468,7 +468,7 @@ function buildHouse(){
   workstationRig.rotation.y=Math.PI;
   // Oversized living-world display replaces the suspended chair above the transporter.
   const worldScreenFrame=new THREE.MeshStandardMaterial({color:0x111820,metalness:.88,roughness:.2});
-  const worldScreen=new THREE.Group();worldScreen.position.set(10.8,3.25,-17.42);scene.add(worldScreen);
+  const worldScreen=new THREE.Group();worldScreen.name='Home Base Living World TV';worldScreen.position.set(10.8,3.25,-17.42);scene.add(worldScreen);
   // Double the previous display size; centered in the right-hand wall bay between door and corner.
   worldScreen.position.set(8,3.45,-17.42);
   const tvBody=new THREE.Mesh(new THREE.BoxGeometry(10.8,5.7,.42),worldScreenFrame);tvBody.castShadow=true;worldScreen.add(tvBody);
@@ -1146,7 +1146,7 @@ function buildCombatWorld(id){
   // Duplicate the complete home-base scene as a separate combat destination.
   // Clone only the home-base objects so the live home remains untouched.
   scene.background=new THREE.Color(0x83bfe4);scene.fog=new THREE.Fog(0x83bfe4,38,125);
-  homeBaseObjects.forEach(source=>{const copy=source.clone(true);copy.visible=true;r.add(copy)});
+  homeBaseObjects.forEach(source=>{if(source.name==='Home Base Living World TV')return;const copy=source.clone(true);copy.visible=true;r.add(copy)});
   combatReturnPoint.set(0,0,3.5);
   bossRoomBreached=false;
   // Countdown blast is deliberately confined to the centered entrance wall.
@@ -1199,7 +1199,7 @@ function returnFromCombatWorld(){
 }
 function updateCombatActionPrompt(){if(!combatWorldMode)return;const near=player.position.distanceTo(combatReturnPoint)<3.2;actionBtn.textContent=near?'RETURN TO HOME BASE':'EXPLORE / FIGHT';objective.textContent=near?'HOME BASE TRANSPORTER · Step onto the glowing pad and return.':(activeCombatWorld==='mars'?'MARS · RED DUNES':activeCombatWorld==='neptune'?'NEPTUNE · FROZEN FRONTIER':activeCombatWorld==='homebase_boss'?'BOSS 1 ROOM':'ABANDONED WAREHOUSE')+' | Defeat enemies to earn RAM, money and XP. Return pad is near the entrance.';}
 
-function spawnEnemy(big=false){const g=new THREE.Group();const material=new THREE.MeshStandardMaterial({color:big?0x512b2b:0x493b32,roughness:1});const body=new THREE.Mesh(new THREE.CapsuleGeometry(big? .52:.32,big? .8:.45,4,8),material);body.position.y=big?1.25:1;body.castShadow=true;g.add(body);const head=sphere(big? .3:.2,mats.skin,0,big?2.1:1.75,0);g.add(head);const eye=sphere(.055,new THREE.MeshBasicMaterial({color:0xe14b2e}),-.09,big?2.15:1.8,-.18);g.add(eye);const eye2=eye.clone();eye2.position.x=.09;g.add(eye2);scene.add(g);g.position.set((Math.random()-.5)*12,0,-28-Math.random()*12);g.userData={hp:big?5:2,big,speed:big?1.15:1.8};enemies.push(g)}
+function spawnEnemy(big=false){const g=new THREE.Group();const material=new THREE.MeshStandardMaterial({color:big?0x512b2b:0x493b32,roughness:1});const body=new THREE.Mesh(new THREE.CapsuleGeometry(big? .52:.32,big? .8:.45,4,8),material);body.position.y=big?1.25:1;body.castShadow=true;g.add(body);const head=sphere(big? .3:.2,mats.skin,0,big?2.1:1.75,0);g.add(head);const eye=sphere(.055,new THREE.MeshBasicMaterial({color:0xe14b2e}),-.09,big?2.15:1.8,-.18);g.add(eye);const eye2=eye.clone();eye2.position.x=.09;g.add(eye2);scene.add(g);g.position.set((Math.random()-.5)*(activeCombatWorld==='homebase_boss'?8:12),0,activeCombatWorld==='homebase_boss'?-22-Math.random()*2:-28-Math.random()*12);g.userData={hp:big?5:2,big,speed:big?1.15:1.8};enemies.push(g)}
 function shoot(){if(equippedCombatWeapon==='knife'){knifeStrike();return}if(ammo<=0){if(!reloadUntil)reloadUntil=performance.now()+1800;return}ammo--;updateHud();const origin=player.position.clone().add(new THREE.Vector3(0,1.4,0));const direction=new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw));const spread=equippedCombatWeapon==='machineGun'?.055:equippedCombatWeapon==='pistol'?.012:.025;direction.x+=(Math.random()-.5)*spread;direction.z+=(Math.random()-.5)*spread;direction.normalize();const mesh=sphere(equippedCombatWeapon==='machineGun'?.07:.09,new THREE.MeshBasicMaterial({color:equippedCombatWeapon==='pistol'?0xffe3a0:0xffd47b}),origin.x,origin.y,origin.z);scene.add(mesh);projectiles.push({mesh,velocity:direction.multiplyScalar(equippedCombatWeapon==='pistol'?24:equippedCombatWeapon==='machineGun'?29:27),life:2});if(equippedCombatWeapon==='machineGun')cameraPitch=THREE.MathUtils.clamp(cameraPitch+(Math.random()-.5)*.008,-.55,.55)}
 function knifeStrike(){const forward=new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw));let hit=null,best=2.35;for(const enemy of enemies){const delta=enemy.position.clone().sub(player.position);delta.y=0;const distance=delta.length();if(distance<best&&distance>0&&forward.dot(delta.normalize())>.15){best=distance;hit=enemy}}if(hit){hit.userData.hp-=2;if(hit.userData.hp<=0){scene.remove(hit);enemies.splice(enemies.indexOf(hit),1);kills++;coins+=10;ram+=5;scrap+=hit.userData.big?3:1;gainPlayerXp(25);toastMsg('KNIFE TAKEDOWN · +5 RAM · +$10')}else toastMsg('KNIFE HIT')}else toastMsg('KNIFE SWING');playUiTone(260);updateHud()}
 function toastMsg(s){toast.textContent=s;clearTimeout(toastMsg.t);toastMsg.t=setTimeout(()=>toast.textContent='',2300)}
@@ -1310,6 +1310,21 @@ function movePerson(obj,dt){
       if(inside(player.position.x,player.position.z))player.position.z=previousZ;
     }
   }
+  // Combat-world perimeter and wall collision. Boss 1's front wall opens only after the blast.
+  if(combatWorldMode&&!seated){
+    if(activeCombatWorld==='homebase_boss'){
+      player.position.x=THREE.MathUtils.clamp(player.position.x,-15.2,15.2);
+      player.position.z=THREE.MathUtils.clamp(player.position.z,-17.55,17.2);
+      if(!bossRoomBreached&&player.position.z<-17.35)player.position.z=previousZ;
+      else if(bossRoomBreached&&player.position.z<-17.35&&Math.abs(player.position.x)>5.15)player.position.z=previousZ;
+    }else{
+      player.position.x=THREE.MathUtils.clamp(player.position.x,-21.7,21.7);
+      player.position.z=THREE.MathUtils.clamp(player.position.z,-119.5,12.5);
+    }
+  }else if(!outside&&!seated){
+    player.position.x=THREE.MathUtils.clamp(player.position.x,-15.2,15.2);
+    player.position.z=THREE.MathUtils.clamp(player.position.z,-17.1,17.1);
+  }
   // Keep the camera behind the character and make the entire character face
   // exactly where the camera is aimed, whether standing or seated. This turns
   // the torso, glasses, eyes and head together toward doors and other targets.
@@ -1387,7 +1402,7 @@ function returnToHomeBase(){
   objective.textContent='HOME BASE  ·  Walk through the open entrance to visit your sky base.';
   toastMsg('WELCOME HOME');
 }
-function updateEnemies(dt){if(!missionActive)return;if(gameTime>4&&enemies.length<8&&Math.random()<dt*.35)spawnEnemy(kills%5===4);for(let i=enemies.length-1;i>=0;i--){const e=enemies[i],to=player.position.clone().sub(e.position);to.y=0;const dist=to.length();if(dist>1.45)e.position.addScaledVector(to.normalize(),e.userData.speed*dt);else{health-=dt*5;updateHud();if(health<=0){health=100;kills=Math.max(0,kills-1);e.position.z-=5;toastMsg('YOU RECOVERED')}}e.lookAt(player.position.x,0,player.position.z);if(e.position.z>player.position.z+13){scene.remove(e);enemies.splice(i,1)}}}
+function updateEnemies(dt){if(!missionActive)return;if(activeCombatWorld==='homebase_boss'&&!bossRoomBreached)return;if(gameTime>4&&enemies.length<8&&Math.random()<dt*.35)spawnEnemy(kills%5===4);for(let i=enemies.length-1;i>=0;i--){const e=enemies[i],to=player.position.clone().sub(e.position);to.y=0;const dist=to.length();if(dist>1.45)e.position.addScaledVector(to.normalize(),e.userData.speed*dt);else{health-=dt*5;updateHud();if(health<=0){health=100;kills=Math.max(0,kills-1);e.position.z-=5;toastMsg('YOU RECOVERED')}}e.lookAt(player.position.x,0,player.position.z);if(e.position.z>player.position.z+13){scene.remove(e);enemies.splice(i,1)}}}
 function updateShots(dt){for(let i=projectiles.length-1;i>=0;i--){const p=projectiles[i];p.mesh.position.addScaledVector(p.velocity,dt);p.life-=dt;let hit=false;for(let j=enemies.length-1;j>=0;j--){const e=enemies[j];if(p.mesh.position.distanceTo(e.position.clone().add(new THREE.Vector3(0,1,0)))<.85){e.userData.hp--;hit=true;if(e.userData.hp<=0){scene.remove(e);enemies.splice(j,1);kills++;coins+=10;ram+=5;scrap+=e.userData.big?3:1;gainPlayerXp(25);updateHud();toastMsg('+'+(e.userData.big?3:1)+' SCRAP · +5 RAM · +$10 · +25 XP')}break}}if(hit||p.life<=0){scene.remove(p.mesh);projectiles.splice(i,1)}}}
 
 /* Interactive desktop interface for the three in-world monitors. */
