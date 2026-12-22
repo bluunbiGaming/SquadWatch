@@ -1678,6 +1678,93 @@ function recoverToSafeCheckpoint(){
 }
 
 
+
+const manualData={
+ 'OVERVIEW':[
+  ['WELCOME TO BLUUNBI ROOM','Your home base is the hub for preparing, collecting gear, improving your character and travelling to separate worlds. Walk up to stations and use the on-screen interaction prompt.'],
+  ['HOW TO USE THIS GUIDE','Choose any category below to see what the current game build contains. Some entries describe working features; entries marked planned or preview are not yet fully playable.']
+ ],
+ 'WEAPONS':[
+  ['ASSAULT RIFLE','Your primary automatic combat weapon. Select it with the weapon-switch control. Standard magazine: 30 rounds.'],
+  ['PISTOL','A lighter sidearm carried at the hip when not equipped. Standard magazine: 12 rounds.'],
+  ['MACHINE GUN','A heavier automatic weapon carried on the left side of the back when holstered. Standard magazine: 60 rounds.'],
+  ['KNIFE','Close-range melee weapon. The SHOOT control changes to SLASH while it is equipped.'],
+  ['WEAPON BLUEPRINT ARCHIVE','The home-base display contains 20 blueprint previews across Pistol, Machine Gun, Automatic and Bazooka families. The archive currently presents locked designs and their level/RAM requirements; these are previews, not all selectable combat weapons.']
+ ],
+ 'COMPANIONS':[
+  ['COMPANION POD','Home-base station for companion training and upgrades.'],
+  ['DRONE BUILDER','A fabrication bay for designing personal drones. The station is installed; full drone assembly and deployment are still marked as future functionality.'],
+  ['HOME COMPANION DOG','A small dog prototype roams the home base.'],
+  ['SHOP PETS','Friendly Dog, Playful Cat and Pet Rabbit appear in the shop catalogue as purchasable companion options. Availability and behaviour may depend on the current shop implementation.']
+ ],
+ 'MACHINES':[
+  ['WEAPON FORGE','Upgrade weapon damage at the home-base station.'],
+  ['GEAR ARMOR','Improve your armor rating and protection.'],
+  ['FABRICATOR','Craft useful equipment.'],
+  ['CUSTOMIZE GUNS WORKSHOP','A dedicated wrist-gun forge. Choose a frame such as Pulse Cuff, Arc Caster or Nova Bracer.'],
+  ['COMPANION POD','Train and upgrade pets and companions.'],
+  ['DRONE BUILDER','Drone design and fabrication station.'],
+  ['DIRTBIKE WORKSHOP','Build and repair your dirtbike.'],
+  ['SECTOR TRANSPORTER','Open the destination selector and deploy to another world.'],
+  ['SHOOTING RANGE GATE','The shooting range unlocks at player Level 80.'],
+  ['WARDROBE','Change character gear and outfits.'],
+  ['HOME BASE BED','Lie down and rest. Chairs and beds also support their respective sit/lie interactions where available.']
+ ],
+ 'GEAR & ITEMS':[
+  ['CHARACTER GEAR','The shop catalogue includes Field Jacket, Explorer Boots and Silver Emblem.'],
+  ['CHAIRS','Luxury Gaming Chair, Red Racing Chair and Gold Executive Chair are listed in the shop.'],
+  ['FURNITURE','Modern Sofa, Coffee Table, Designer Floor Lamp, Indoor Plant and Cozy Bedroom Bed are listed in the shop.'],
+  ['RAM','The primary progression currency used by station upgrades and shop purchases. Check the player development screen for progress.']
+ ],
+ 'WORLDS':[
+  ['HOME BASE','Your central room and preparation area. Return here to use machines, change gear and access the transporter.'],
+  ['EARTH · CITY DISTRICT','Street environment with traffic and residents.'],
+  ['MARS · RED DUNES','Rocky desert environment with mining outposts and enemy waves.'],
+  ['NEPTUNE · FROZEN FRONTIER','Ice fields, frozen towers and crystals.'],
+  ['ABANDONED WAREHOUSE','Industrial halls, cargo stacks and close-combat layout.'],
+  ['BOSS 1 ROOM','A duplicate home-base arena with a one-minute countdown. The front wall breaches at zero; enemies are intended to enter through the opening.']
+ ],
+ 'CONTROLS':[
+  ['MOVE','Use the on-screen movement stick to walk. Look controls rotate the camera.'],
+  ['COMBAT','In combat zones, the SHOOT button fires the equipped weapon. Use the two DODGE buttons to evade sideways.'],
+  ['SWITCH WEAPON','Tap the small ⇄ button above SHOOT to cycle Assault Rifle → Knife → Pistol → Machine Gun.'],
+  ['INTERACT','Walk close to an interactive station, chair, bed or transporter and use the action prompt when it appears.'],
+  ['PHONE','Open the in-game phone for this manual, player development, settings and game recovery.']
+ ],
+ 'PROGRESSION':[
+  ['PLAYER DEVELOPMENT','Track level, experience, collection and home growth from the phone.'],
+  ['STATION UPGRADES','Weapon Forge, Gear Armor and Companion Pod upgrades improve their associated systems.'],
+  ['LEVEL GATES','Some content is locked behind player level requirements, including the Level 80 shooting range.'],
+  ['SAVE & RECOVERY','The phone recovery tool returns the player to a recent safe position while preserving current progression.']
+ ]
+};
+let activeManualCategory='OVERVIEW';
+const manualCategories=document.getElementById('manualCategories'),manualEntries=document.getElementById('manualEntries');
+function renderManual(category){
+ activeManualCategory=category;
+ manualCategories.innerHTML=Object.keys(manualData).map(name=>'<button type="button" class="manualCategory'+(name===category?' active':'')+'" data-manual-category="'+name+'">'+name+'</button>').join('');
+ manualEntries.innerHTML=manualData[category].map(entry=>'<article class="manualEntry"><strong>'+entry[0]+'</strong><p>'+entry[1]+'</p></article>').join('')+'<p class="manualNote">BLUUNBI FIELD GUIDE · Content reflects features and previews found in this game build. Planned features are identified as such and are not presented as finished gameplay.</p>';
+ manualCategories.querySelectorAll('[data-manual-category]').forEach(button=>button.addEventListener('click',()=>{renderManual(button.dataset.manualCategory);playUiTone(620)}));
+}
+renderManual('OVERVIEW');
+document.getElementById('phoneManual').addEventListener('click',()=>{
+ document.getElementById('phoneTitle').style.display='none';
+ document.getElementById('phoneSubtitle').style.display='none';
+ document.getElementById('phoneDevelopment').style.display='none';
+ document.getElementById('phoneManual').style.display='none';
+ document.getElementById('phoneSettings').style.display='none';
+ document.getElementById('phoneRecover').style.display='none';
+ document.getElementById('phoneSafeNote').style.display='none';
+ document.getElementById('manualView').hidden=false;
+ renderManual(activeManualCategory);
+ playUiTone(700);
+});
+document.getElementById('manualBack').addEventListener('click',()=>{
+ document.getElementById('manualView').hidden=true;
+ ['phoneTitle','phoneSubtitle','phoneDevelopment','phoneManual','phoneSettings','phoneRecover','phoneSafeNote'].forEach(id=>document.getElementById(id).style.display='');
+ playUiTone(500);
+});
+
 phoneButton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();phonePanel.classList.add('open');playUiTone(520)});
 document.getElementById('phoneClose').addEventListener('click',()=>{phonePanel.classList.remove('open');playUiTone(420)});
 phonePanel.addEventListener('click',e=>{if(e.target===phonePanel)phonePanel.classList.remove('open')});
