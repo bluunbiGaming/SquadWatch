@@ -1180,6 +1180,7 @@ function enterEarthCity(){
   if(cityWorldMode)return;
   cityWorldMode=true;outside=true;skyBaseMode=false;missionActive=false;seated=false;layingDown=false;restingFurniture=null;attackHeld=false;
   controls.classList.remove('sky-mode');controls.classList.add('outside-mode');gameRoot.classList.add('mission-hud');
+  homeBaseObjects.forEach(object=>object.visible=false);if(houseDog)houseDog.visible=false;
   scene.background=new THREE.Color(0x9bb9ca);scene.fog=new THREE.Fog(0x9bb9ca,65,190);
   buildEarthCity();player.position.set(9.2,.12,9.5);yaw=0;player.rotation.y=0;
   actionBtn.style.display='inline-block';actionBtn.textContent='EXPLORE CITY';getUpBtn.style.display='none';
@@ -1188,8 +1189,8 @@ function enterEarthCity(){
 }
 function returnFromEarthCity(){
   if(!cityWorldMode)return;
-  if(cityWorldRoot){scene.remove(cityWorldRoot);disposeObject3D(cityWorldRoot)}cityWorldRoot=null;cityCars=[];cityPedestrians=[];cityStreetLights=[];
-  cityWorldMode=false;outside=false;skyBaseMode=false;missionActive=false;
+  if(cityWorldRoot){scene.remove(cityWorldRoot);disposeObject3D(cityWorldRoot)}cityWorldRoot=null;cityCars=[];cityPedestrians=[];cityStreetLights=[];cityLightsNightState=null;
+  cityWorldMode=false;outside=false;skyBaseMode=false;missionActive=false;homeBaseObjects.forEach(object=>object.visible=true);refreshHomeLevelUnlocks();
   controls.classList.remove('outside-mode','sky-mode');gameRoot.classList.remove('mission-hud');
   scene.background=new THREE.Color(0x83bfe4);scene.fog=new THREE.Fog(0x83bfe4,38,125);
   player.position.set(0,0,-15.2);yaw=0;player.rotation.y=0;
