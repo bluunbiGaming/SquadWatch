@@ -1278,8 +1278,9 @@ function gainPlayerXp(amount){
   playerXp+=amount;let leveled=false;
   while(playerXp>=100&&playerLevel<playerLevelCeiling){playerXp-=100;playerLevel++;leveled=true}
   if(playerLevel>=playerLevelCeiling)playerXp=0;
-  if(leveled){toastMsg('LEVEL UP · LEVEL '+playerLevel);playSfx('reward');if(playerLevel===30)toastMsg('LEVEL 30 REACHED · DIRTBIKE WORKSHOP UNLOCKED')}
+  if(leveled){grantLevelUnlocks(playerLevel,false);toastMsg('LEVEL UP · LEVEL '+playerLevel);playSfx('reward');if(playerLevel===30)toastMsg('LEVEL 30 REACHED · DIRTBIKE WORKSHOP UNLOCKED')}
   refreshBikeUnlockSign();refreshHomeLevelUnlocks();
+  const unlockGridNow=document.getElementById('unlockGrid');if(unlockGridNow&&!document.getElementById('unlocksView').hidden)renderUnlocks(activeUnlockCategory);
   if(leveled&&playerLevel===50)toastMsg('LEVEL 50 · PARTNER BED TIME UNLOCKED');
   if(leveled&&playerLevel===60)toastMsg('LEVEL 60 · TV + FUTURISTIC KITCHEN UNLOCKED');
   if(leveled&&playerLevel===80)toastMsg('LEVEL 80 · PARTNER HOME GREETINGS UNLOCKED');
@@ -1299,6 +1300,7 @@ function startGame(){
   const startButton=document.getElementById('startGameButton');
   try{
     if(!worldBuilt){buildHouse();worldBuilt=true;}
+    grantLevelUnlocks(playerLevel,false);restoreUnlockedHomeItems();
     player.visible=true;
     seated=false;layingDown=false;
     restingFurniture=null;
@@ -1619,7 +1621,7 @@ function showDesktop(tab){
     const visible=shopCatalog.filter(it=>shopCategory==='All'||it.category===shopCategory);
     desktopContent.innerHTML='<div class="desktopRow"><strong>HOME & GEAR SHOP</strong><span>MONEY: '+coins+'</span></div><p>Buy chairs, furniture, pets and gear for your home base.</p><div id="shopCategories" class="desktopTabs">'+categories.map(cat=>'<button data-category="'+cat+'" class="'+(shopCategory===cat?'active':'')+'">'+cat+'</button>').join('')+'</div>'+visible.map(it=>'<div class="desktopCard"><div class="desktopRow"><div><strong>'+it.name+'</strong><div>'+it.description+'</div><div class="desktopHint">'+it.category+'</div></div><button class="desktopAction" data-buy="'+shopCatalog.indexOf(it)+'" '+(ownedItems.includes(it.name)?'disabled':'')+'>'+(ownedItems.includes(it.name)?'OWNED':'BUY · '+it.price+' MONEY')+'</button></div></div>').join('')+'<div class="desktopHint">Furniture and pets appear in your home base after purchase. Your owned items are listed in MY UNIVERSE.</div>';
     desktopContent.querySelectorAll('[data-category]').forEach(btn=>btn.addEventListener('click',()=>{shopCategory=btn.dataset.category;showDesktop(0)}));
-    desktopContent.querySelectorAll('[data-buy]').forEach(btn=>btn.addEventListener('click',()=>{const it=shopCatalog[Number(btn.dataset.buy)];if(coins<it.price){toastMsg('NOT ENOUGH MONEY');playUiTone(180);return}coins-=it.price;ownedItems.push(it.name);placePurchasedItem(it);updateHud();playUiTone(720);playSfx('reward');showDesktop(0)}));
+    desktopContent.querySelectorAll('[data-buy]').forEach(btn=>btn.addEventListener('click',()=>{const it=shopCatalog[Number(btn.dataset.buy)];if(coins<it.price){toastMsg('NOT ENOUGH MONEY');playUiTone(180);return}coins-=it.price;ownedItems.push(it.name);placePurchasedItem(it);saveUnlockInventory();updateHud();playUiTone(720);playSfx('reward');showDesktop(0)}));
   }else if(tab===1){
 const rc=100*homeLevel,mc=250*homeLevel,rel=partnerType?(relationshipPoints>=120?'LOVE LEVEL MAXED · 120/120':'Love support · '+relationshipPoints+'/120'):'Choose a partner to begin building a relationship.';
 desktopContent.innerHTML='<div class="desktopCard"><strong>PLAYER DEVELOPMENT</strong><p>Track your character growth and home-base progress.</p><div class="desktopRow"><span>PLAYER LEVEL</span><strong>'+playerLevel+'</strong></div><div class="desktopRow"><span>LEVEL XP</span><strong>'+playerXp+'/100</strong></div><div class="desktopRow"><span>Enemies defeated</span><strong>'+kills+'</strong></div><div class="desktopRow"><span>Money</span><strong>$'+coins+'</strong></div><div class="desktopRow"><span>RAM collected</span><strong>'+ram+'</strong></div><div class="desktopRow"><span>Collection items</span><strong>'+ownedItems.length+'</strong></div></div><div class="desktopCard"><strong>HOME LEVEL '+homeLevel+'</strong><p>Upgrade your home to unlock a more luxurious lifestyle and future rooms.</p><div class="desktopRow"><span>Upgrade cost</span><strong>'+rc+' RAM + $'+mc+'</strong></div><button class="desktopAction" id="upgradeHome">UPGRADE HOME</button></div><div class="desktopCard"><strong>RELATIONSHIPS</strong><p>Build an adult relationship through quality time at home. At 100 relationship points, your partner can relax with you on your bed.</p><p><strong>'+rel+'</strong></p>'+(partnerType?'<div class="desktopRow"><span>Love support level</span><strong>'+relationshipPoints+'/120</strong></div><button class="desktopAction" id="qualityTime">SPEND QUALITY TIME · +10 POINTS</button>':'<button class="desktopAction" id="chooseGirlfriend">MEET A GIRLFRIEND</button><button class="desktopAction" id="chooseBoyfriend">MEET A BOYFRIEND</button>')+'</div><div class="desktopCard"><strong>YOUR COLLECTION</strong><p>'+(ownedItems.length?ownedItems.join(' · '):'Your collection is empty. Visit the Shop to get started.')+'</p></div>';
@@ -1826,8 +1828,51 @@ renderManual('OVERVIEW');
 const unlockMilestones={"0":["Starter Loadout","STARTER","🎒","Starter room, basic sidearm and essentials."],"1":["Field Basics","TRAINING","🎯","Movement and first combat practice."],"5":["Compact Pistol","WEAPONS","🔫","Easy-to-use sidearm."],"10":["Utility Knife","WEAPONS","🗡️","Close-range backup weapon."],"15":["Starter Room Decor","HOME","🪴","Personal-room decoration set."],"20":["Assault Rifle","WEAPONS","🔰","Stronger primary weapon."],"25":["Companion Pod Access","MACHINES","🧬","Companion system access."],"30":["Street Bike","BIKES","🏍️","First ride collection reward."],"35":["Armor Gear Wall","MACHINES","🛡️","Armor and gear station."],"40":["Drone Builder","MACHINES","🛸","Drone construction station."],"45":["Machine Gun","WEAPONS","💥","Heavy automatic weapon."],"50":["Partner Bed Visits","COMPANIONS","💜","Partner bedroom visits."],"55":["Advanced Pistol Skin","WEAPONS","🔫","Premium sidearm finish."],"60":["Futuristic Kitchen + TV","HOME","🍳","Home kitchen and entertainment setup."],"65":["Desert Runner Bike","BIKES","🏜️","Specialized off-road ride."],"70":["Recon Drone","COMPANIONS","🛰️","High-tier scouting companion preview."],"75":["Heavy Armor Set","GEAR","🦾","Reinforced combat armor collection."],"80":["Shooting Range","TRAINING","🎯","Dedicated shooting-range area."],"85":["Neptune Combat Sector","WORLDS","🪐","Deep-space destination preview."],"90":["Elite Assault Rifle","WEAPONS","⚡","High-tier rifle variant."],"95":["Combat Companion","COMPANIONS","🐺","Rare combat companion preview."],"100":["Luxury Superbike","BIKES","🏍️","High-performance bike reward."],"105":["Advanced Drone Bay","MACHINES","🤖","Expanded drone construction upgrade."],"110":["Mars Warzone","WORLDS","🔴","Planetary combat destination preview."],"115":["Legendary Armor","GEAR","🛡️","Rare armor reward."],"120":["Exotic Weapon Finish","WEAPONS","✨","Rare weapon cosmetic."],"125":["Elite Companion Pod","COMPANIONS","🐾","Premium companion tier."],"130":["Orbital Bike","BIKES","🚀","Futuristic vehicle preview."],"135":["Command Room Upgrade","HOME","🏠","High-tier home-base upgrade preview."],"140":["Boss Sector Access","WORLDS","👾","Late-game boss destination preview."],"145":["Mythic Bike","BIKES","🏍️","Extremely rare top-tier bike preview."],"150":["Legendary Companion","COMPANIONS","🐉","Extremely rare companion reward."],"155":["Mythic Machine Gun","WEAPONS","💀","Top-tier heavy weapon preview."],"160":["Celestial Bike","BIKES","🌌","One of the rarest rides."],"165":["BLUUNBI Founder Relic","LEGENDARY","👑","Ultimate level-cap prestige trophy."]};
 const unlockFiller=[["RAM Cache","CURRENCY","💠","Progression currency reward."],["Weapon Finish","WEAPONS","🎨","Weapon appearance reward."],["Room Accent Pack","HOME","🛋️","Home-base decoration reward."],["Combat Patch","GEAR","🎖️","Gear appearance reward."],["Companion Accessory","COMPANIONS","🐾","Companion customization reward."],["Bike Paint Finish","BIKES","🎨","Vehicle appearance reward."],["Machine Upgrade Part","MACHINES","⚙️","Machine customization reward."],["World Supply Cache","WORLDS","📦","Mission supply reward."],["Training Badge","TRAINING","🏅","Combat progression badge."]],unlockCategories=["ALL","WEAPONS","COMPANIONS","BIKES","MACHINES","GEAR","HOME","WORLDS","TRAINING","LEGENDARY"];
 const unlockCatalog=Array.from({length:166},(_,level)=>{const m=unlockMilestones[level];if(m)return{level,name:m[0],category:m[1],icon:m[2],description:m[3]};const r=unlockFiller[(level*7+Math.floor(level/3))%unlockFiller.length];return{level,name:r[0]+' '+String(level).padStart(3,'0'),category:r[1],icon:r[2],description:r[3]};});
+const unlockItemNames={
+0:'Field Jacket',1:'Training Badge · Level 1',5:'Compact Pistol',10:'Utility Knife',15:'Indoor Plant',20:'Assault Rifle',25:'Companion Pod Access',30:'Street Bike',35:'Armor Gear Wall',40:'Drone Builder',45:'Machine Gun',50:'Partner Bed Visits',55:'Advanced Pistol Skin',60:'Futuristic Kitchen + TV',65:'Desert Runner Bike',70:'Recon Drone',75:'Heavy Armor Set',80:'Shooting Range',85:'Neptune Combat Sector',90:'Elite Assault Rifle',95:'Friendly Dog',100:'Luxury Superbike',105:'Advanced Drone Bay',110:'Mars Warzone',115:'Legendary Armor',120:'Exotic Weapon Finish',125:'Playful Cat',130:'Orbital Bike',135:'Command Room Upgrade',140:'Boss Sector Access',145:'Mythic Bike',150:'Pet Rabbit',155:'Mythic Machine Gun',160:'Celestial Bike',165:'BLUUNBI Founder Relic'
+};
+const grantedUnlockLevels=new Set();
+const placedUnlockObjects=new Set();
+try{
+ const savedOwned=JSON.parse(localStorage.getItem('bluunbi_owned_items')||'[]');
+ if(Array.isArray(savedOwned))savedOwned.forEach(n=>{if(typeof n==='string'&&!ownedItems.includes(n))ownedItems.push(n)});
+ const savedUnlocks=JSON.parse(localStorage.getItem('bluunbi_unlock_levels')||'[]');
+ if(Array.isArray(savedUnlocks))savedUnlocks.forEach(n=>{if(Number.isInteger(n)&&n>=0&&n<=165)grantedUnlockLevels.add(n)});
+}catch(_){}
+function saveUnlockInventory(){
+ try{localStorage.setItem('bluunbi_owned_items',JSON.stringify(ownedItems));localStorage.setItem('bluunbi_unlock_levels',JSON.stringify([...grantedUnlockLevels]));}catch(_){}
+}
+function grantLevelUnlocks(targetLevel,showToast=true){
+ const cap=Math.max(0,Math.min(165,Number(targetLevel)||0));
+ const newlyGranted=[];
+ for(const reward of unlockCatalog){
+  if(reward.level>cap||grantedUnlockLevels.has(reward.level))continue;
+  grantedUnlockLevels.add(reward.level);
+  const itemName=unlockItemNames[reward.level]||reward.name;
+  if(!ownedItems.includes(itemName))ownedItems.push(itemName);
+  const shopItem=shopCatalog.find(item=>item.name===itemName);
+  if(shopItem&&shopItem.kind&&worldBuilt&&!placedUnlockObjects.has(itemName)){
+   placePurchasedItem(shopItem);placedUnlockObjects.add(itemName);
+  }
+  newlyGranted.push({level:reward.level,name:itemName});
+ }
+ if(newlyGranted.length)saveUnlockInventory();
+ if(showToast&&newlyGranted.length){
+  const latest=newlyGranted[newlyGranted.length-1];
+  toastMsg('LEVEL REWARD · '+latest.name+' ADDED TO MY UNIVERSE');
+  playSfx('reward');
+ }
+ return newlyGranted;
+}
+function restoreUnlockedHomeItems(){
+ for(const name of ownedItems){
+  const item=shopCatalog.find(entry=>entry.name===name);
+  if(item&&item.kind&&!placedUnlockObjects.has(name)){placePurchasedItem(item);placedUnlockObjects.add(name);}
+ }
+}
+
 let activeUnlockCategory='ALL';
-function renderUnlocks(category=activeUnlockCategory){activeUnlockCategory=category;const level=Math.max(0,Math.min(165,Number(playerLevel)||0)),filters=document.getElementById('unlockFilters'),grid=document.getElementById('unlockGrid');if(!filters||!grid)return;filters.innerHTML=unlockCategories.map(n=>'<button type="button" class="unlockFilter'+(n===category?' active':'')+'" data-unlock-filter="'+n+'">'+n+'</button>').join('');document.getElementById('unlockProgressText').textContent='LEVEL '+level+' / 165 · '+Math.round(level/165*100)+'%';document.getElementById('unlockProgressFill').style.width=(level/165*100)+'%';grid.innerHTML=unlockCatalog.filter(x=>category==='ALL'||x.category===category).map(x=>{const yes=level>=x.level;return '<article class="unlockCard '+(yes?'unlocked':'locked')+'"><div class="unlockArt">'+(yes?x.icon:'🔒')+'</div><span class="unlockLevel">LVL '+x.level+'</span><span class="unlockState">'+(yes?'UNLOCKED':'LOCKED')+'</span><div class="unlockName">'+x.name+'</div><div class="unlockMeta">'+x.category+' · '+(yes?'Available':'Unlock at level '+x.level)+'</div><div class="unlockMeta">'+x.description+'</div></article>';}).join('')||'<p class="unlockEmpty">No rewards in this category yet.</p>';filters.querySelectorAll('[data-unlock-filter]').forEach(b=>b.addEventListener('click',()=>{renderUnlocks(b.dataset.unlockFilter);playUiTone(620)}));}
+function renderUnlocks(category=activeUnlockCategory){activeUnlockCategory=category;const level=Math.max(0,Math.min(165,Number(playerLevel)||0)),filters=document.getElementById('unlockFilters'),grid=document.getElementById('unlockGrid');if(!filters||!grid)return;filters.innerHTML=unlockCategories.map(n=>'<button type="button" class="unlockFilter'+(n===category?' active':'')+'" data-unlock-filter="'+n+'">'+n+'</button>').join('');document.getElementById('unlockProgressText').textContent='LEVEL '+level+' / 165 · '+Math.round(level/165*100)+'%';document.getElementById('unlockProgressFill').style.width=(level/165*100)+'%';grid.innerHTML=unlockCatalog.filter(x=>category==='ALL'||x.category===category).map(x=>{const yes=grantedUnlockLevels.has(x.level)||level>=x.level;return '<article class="unlockCard '+(yes?'unlocked':'locked')+'"><div class="unlockArt">'+(yes?x.icon:'🔒')+'</div><span class="unlockLevel">LVL '+x.level+'</span><span class="unlockState">'+(yes?'UNLOCKED':'LOCKED')+'</span><div class="unlockName">'+x.name+'</div><div class="unlockMeta">'+x.category+' · '+(yes?'Available':'Unlock at level '+x.level)+'</div><div class="unlockMeta">'+x.description+'</div></article>';}).join('')||'<p class="unlockEmpty">No rewards in this category yet.</p>';filters.querySelectorAll('[data-unlock-filter]').forEach(b=>b.addEventListener('click',()=>{renderUnlocks(b.dataset.unlockFilter);playUiTone(620)}));}
 document.getElementById('phoneUnlocks').addEventListener('click',()=>{['phoneTitle','phoneSubtitle','phoneDevelopment','phoneManual','phoneUnlocks','phoneSettings','phoneRecover','phoneSafeNote'].forEach(id=>document.getElementById(id).style.display='none');document.getElementById('manualView').hidden=true;document.getElementById('unlocksView').hidden=false;renderUnlocks('ALL');playUiTone(700);});
 document.getElementById('unlocksBack').addEventListener('click',()=>{document.getElementById('unlocksView').hidden=true;['phoneTitle','phoneSubtitle','phoneDevelopment','phoneManual','phoneUnlocks','phoneSettings','phoneRecover','phoneSafeNote'].forEach(id=>document.getElementById(id).style.display='');playUiTone(500);});
 
