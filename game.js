@@ -578,6 +578,54 @@ function buildHouse(){
   const podLabelTex=new THREE.CanvasTexture(podLabelCanvas);podLabelTex.colorSpace=THREE.SRGBColorSpace;
   const podLabel=new THREE.Mesh(new THREE.PlaneGeometry(2.8,.58),new THREE.MeshBasicMaterial({map:podLabelTex,toneMapped:false,side:THREE.DoubleSide}));
   podLabel.position.set(0,5.02,.24);companionRig.add(podLabel);
+
+  // DRONE BUILDER: wall-mounted fabrication bay aligned between the Companion Pod and Gear Armor station.
+  const droneBuilderRig=new THREE.Group();
+  droneBuilderRig.position.set(-15.35,0,-2.2);
+  droneBuilderRig.rotation.y=Math.PI/2;
+  scene.add(droneBuilderRig);
+  const droneFrame=new THREE.MeshStandardMaterial({color:0x172632,metalness:.88,roughness:.22});
+  const droneTrim=new THREE.MeshStandardMaterial({color:0xc6a45f,metalness:.9,roughness:.18});
+  const droneGlow=new THREE.MeshStandardMaterial({color:0x73e8ff,emissive:0x1aaacb,emissiveIntensity:1.45,metalness:.42,roughness:.2});
+  const droneGlass=new THREE.MeshPhysicalMaterial({color:0x83eaff,transparent:true,opacity:.2,roughness:.08,metalness:.18,clearcoat:1,side:THREE.DoubleSide});
+  const dronePart=(w,h,d,mat,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;droneBuilderRig.add(m);return m};
+  dronePart(2.8,4.25,.22,droneFrame,0,2.42,-.12);
+  for(const x of [-1.24,1.24]){
+    dronePart(.18,3.85,.34,droneTrim,x,2.42,.04);
+    dronePart(.09,3.48,.16,droneGlow,x,2.42,.24);
+  }
+  dronePart(2.58,.2,.38,droneTrim,0,4.48,.03);
+  dronePart(2.58,.2,.38,droneTrim,0,.48,.03);
+  // Glass fabrication chamber with a suspended four-rotor drone prototype.
+  const droneChamber=new THREE.Mesh(new THREE.BoxGeometry(2.05,2.15,.12),droneGlass);
+  droneChamber.position.set(0,2.55,.34);droneBuilderRig.add(droneChamber);
+  const droneCore=new THREE.Mesh(new THREE.SphereGeometry(.32,20,16),droneGlow);
+  droneCore.scale.set(1.25,.62,.72);droneCore.position.set(0,2.55,.58);droneBuilderRig.add(droneCore);
+  for(let a=0;a<4;a++){
+    const angle=a*Math.PI/2,ax=Math.cos(angle)*.72,ay=Math.sin(angle)*.48;
+    const arm=new THREE.Mesh(new THREE.BoxGeometry(.92,.075,.1),droneTrim);
+    arm.position.set(ax,2.55+ay,.56);arm.rotation.z=angle;droneBuilderRig.add(arm);
+    const rotor=new THREE.Mesh(new THREE.CylinderGeometry(.23,.23,.07,20),droneGlow);
+    rotor.position.set(Math.cos(angle)*1.02,2.55+Math.sin(angle)*.7,.58);droneBuilderRig.add(rotor);
+    const blade=new THREE.Mesh(new THREE.BoxGeometry(.42,.035,.055),droneTrim);
+    blade.position.copy(rotor.position);blade.rotation.z=angle*.5;droneBuilderRig.add(blade);
+  }
+  const droneLens=new THREE.Mesh(new THREE.SphereGeometry(.105,14,10),new THREE.MeshBasicMaterial({color:0xffffff}));
+  droneLens.position.set(0,2.55,.86);droneBuilderRig.add(droneLens);
+  // Lower touchscreen and illuminated status bars.
+  dronePart(1.18,.62,.12,droneFrame,0,1.02,.32);
+  dronePart(.96,.38,.035,droneGlow,0,1.04,.405);
+  for(let i=0;i<3;i++)dronePart(.13,.055,.025,droneTrim,-.3+i*.3,.72,.42);
+  const droneLabelCanvas=document.createElement('canvas');droneLabelCanvas.width=768;droneLabelCanvas.height=160;
+  const droneLabelCtx=droneLabelCanvas.getContext('2d');droneLabelCtx.fillStyle='#07131e';droneLabelCtx.fillRect(0,0,768,160);
+  droneLabelCtx.strokeStyle='#73e8ff';droneLabelCtx.lineWidth=8;droneLabelCtx.strokeRect(6,6,756,148);
+  droneLabelCtx.fillStyle='#ffffff';droneLabelCtx.font='bold 58px Arial';droneLabelCtx.textAlign='center';droneLabelCtx.textBaseline='middle';droneLabelCtx.fillText('DRONE BUILDER',384,82);
+  const droneLabelTex=new THREE.CanvasTexture(droneLabelCanvas);droneLabelTex.colorSpace=THREE.SRGBColorSpace;
+  const droneLabel=new THREE.Mesh(new THREE.PlaneGeometry(3.1,.62),new THREE.MeshBasicMaterial({map:droneLabelTex,toneMapped:false,side:THREE.DoubleSide}));
+  droneLabel.position.set(0,5.02,.24);droneBuilderRig.add(droneLabel);
+  const droneBayLight=new THREE.PointLight(0x55dfff,1.1,7);droneBayLight.position.set(-13.9,2.7,-2.2);scene.add(droneBayLight);
+  addRoomInteractable('DRONE BUILDER',-13.55,-2.2,'Drone Builder ready. Design and assemble companion drones here.',2.4,'droneBuilder');
+
   addRoomInteractable('COMPANION POD',-14.15,0.8,'Companion Pod ready. Train and upgrade your pets here.',2.4,'pet');
   // Floor-level companion arrival pad: the pet's designated place after acquisition.
   const petPad=new THREE.Group();petPad.position.set(-13.55,0,0.8);scene.add(petPad);
@@ -1454,6 +1502,12 @@ function showStation(kind){
     desktop.querySelector('#desktopTitle').textContent='BLUUNBI ROOM / SECTOR TRANSPORT';
     desktopContent.innerHTML='<div class="desktopCard"><strong>SELECT A DESTINATION</strong><p>Choose a world to travel to from your home base.</p></div><div class="desktopCard"><div class="desktopRow"><strong>EARTH · CITY DISTRICT</strong><span>SECTOR 01</span></div><p>A modern city street with sidewalks, moving traffic, pedestrians and neighborhood buildings.</p><button class="desktopAction" id="travelEarthCityDesktop">TRAVEL TO THIS PLACE</button></div><div class="desktopCard"><strong>MORE WORLDS & LOCATIONS</strong><p>New destinations will be added here as we build them.</p><div class="desktopHint">ADDITIONAL SECTORS · COMING LATER</div></div>';
     desktopContent.querySelector('#travelEarthCityDesktop').addEventListener('click',()=>{desktop.classList.remove('open');desktop.querySelector('#desktopTabs').style.display='flex';enterEarthCity();playUiTone(760)});
+    return;
+  }
+
+  if(kind==='droneBuilder'){
+    desktop.querySelector('#desktopTitle').textContent='BLUUNBI ROOM / DRONE BUILDER';
+    desktopContent.innerHTML='<div class="desktopCard"><strong>DRONE FABRICATION BAY ONLINE</strong><p>Design personal drones that can accompany you beyond the home base. This station is installed and interactive; drone assembly and deployment are the next gameplay system to build.</p><div class="desktopRow"><span>AVAILABLE RAM</span><strong>'+ram+'</strong></div><div class="desktopRow"><span>BUILDER STATUS</span><strong>ONLINE</strong></div></div><div class="desktopCard"><strong>DRONE BLUEPRINTS</strong><div class="desktopRow"><span>SCOUT DRONE</span><strong>RECON</strong></div><p>Follows the player and scans nearby areas for useful items and threats.</p><div class="desktopRow"><span>SUPPORT DRONE</span><strong>ASSIST</strong></div><p>Provides support and helps maintain the player between encounters.</p><div class="desktopRow"><span>COMBAT DRONE</span><strong>DEFENSE</strong></div><p>Follows the player into combat worlds and assists during battles.</p></div><div class="desktopHint">Blueprints are previews only for now. No RAM is charged and no drone is spawned until the crafting and companion systems are implemented.</div>';
     return;
   }
   if(kind==='wardrobe'){
