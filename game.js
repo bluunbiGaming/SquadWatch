@@ -2303,10 +2303,10 @@ window.addEventListener('keydown',e=>{if(e.key==='w'||e.key==='ArrowUp')moveY=-1
 window.addEventListener('resize',()=>runtimeSystems.graphicsManager.resize(camera));
 const restoredState=runtimeSystems.saveSystem.restore();
 if(restoredState){
-  if(Number.isFinite(restoredState.playerLevel))playerLevel=THREE.MathUtils.clamp(restoredState.playerLevel,1,playerLevelCeiling);
+  if(!DEVELOPER_TEST_MODE&&Number.isFinite(restoredState.playerLevel))playerLevel=THREE.MathUtils.clamp(restoredState.playerLevel,1,playerLevelCeiling);
   if(Number.isFinite(restoredState.playerXp))playerXp=Math.max(0,restoredState.playerXp);
-  if(Number.isFinite(restoredState.coins))coins=Math.max(0,restoredState.coins);
-  if(Number.isFinite(restoredState.ram))ram=Math.max(0,restoredState.ram);
+  if(!DEVELOPER_TEST_MODE&&Number.isFinite(restoredState.coins))coins=Math.max(0,restoredState.coins);
+  if(!DEVELOPER_TEST_MODE&&Number.isFinite(restoredState.ram))ram=Math.max(0,restoredState.ram);
   if(Number.isFinite(restoredState.health))health=THREE.MathUtils.clamp(restoredState.health,1,maxHealth);
   if(Number.isFinite(restoredState.ammo))ammo=Math.max(0,restoredState.ammo);
   if(Number.isFinite(restoredState.kills))kills=Math.max(0,restoredState.kills);
