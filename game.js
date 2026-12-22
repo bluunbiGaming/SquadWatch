@@ -196,18 +196,39 @@ function buildHouse(){
   for(let i=0;i<30;i++){const a=i*2.399,rad=10.8+(i%4)*.85;const puff=sphere(1,i%4===0?foundationShade:foundationCloud,Math.cos(a)*rad,-2.05-(i%3)*.35,Math.sin(a)*rad);puff.scale.set(1.8+(i%3)*.35,.78+(i%2)*.18,1.7+(i%4)*.2)}
   // stone chamber and flagstone floor
   box(32,.5,36,garageFloor,0,-.28,0);box(32,9,.5,garageWall,0,4.25,-18);
-  // Solid left wall. The right wall has a wide opening into the new range wing.
+  // Left wall stays solid. Open a wide entrance in the right wall into a new cafe hall.
   box(.5,9,36,garageWall,-16,4.25,0);
-  box(.5,9,24,garageWall,16,4.25,-6);
+  box(.5,9,4,garageWall,16,4.25,-16);
+  box(.5,9,10,garageWall,16,4.25,1);
   box(.5,9,4,garageWall,16,4.25,16);
-  // A short side hallway extends from the upper-right corner of the home base.
-  // It shares the same floor height and ceiling style so it feels like one building.
-  box(14,.5,8,garageFloor,23,-.28,10);
-  box(14,1.6,8,foundationShade,23,-1.35,10);
-  box(14,9,.5,garageWall,23,4.25,6);
-  box(14,9,.5,garageWall,23,4.25,14);
-  box(.5,9,8,garageWall,30,4.25,10);
-  box(14,.45,8,garageCeiling,23,8.6,10);
+  // Kitchen wing: an open, walk-through side hall modeled after the shooting-range corridor.
+  // It connects through the right wall; the front entrance and TV wall remain untouched.
+  const cafeWingWood=new THREE.MeshStandardMaterial({color:0x795033,roughness:.82,metalness:.03});
+  const cafeWingEdge=new THREE.MeshStandardMaterial({color:0x3e281b,roughness:.78,metalness:.08});
+  box(14,.5,12,cafeWingWood,23,-.28,-9);
+  box(14,1.6,12,foundationShade,23,-1.35,-9);
+  box(14,9,.5,garageWall,23,4.25,-15);
+  box(14,9,.5,garageWall,23,4.25,-3);
+  box(.5,9,12,garageWall,30,4.25,-9);
+  box(14,.45,12,garageCeiling,23,8.6,-9);
+  // Full-length warm wood floor planks and cafe-style corridor lighting.
+  for(let x=16.35;x<29.8;x+=1.15){
+    const seam=new THREE.Mesh(new THREE.BoxGeometry(.025,.012,11.72),cafeWingEdge);
+    seam.position.set(x,.0,-9);scene.add(seam);
+  }
+  const cafeHallTrim=new THREE.MeshStandardMaterial({color:0x53616d,metalness:.72,roughness:.28});
+  const cafeHallGlow=new THREE.MeshStandardMaterial({color:0xffd18a,emissive:0x9b571b,emissiveIntensity:1.25,metalness:.18,roughness:.24});
+  for(const z of [-14.45,-3.55]){
+    box(13.4,.07,.12,cafeHallTrim,23,8.27,z);
+    box(13.0,.045,.055,cafeHallGlow,23,8.22,z);
+  }
+  for(const x of [19,23,27]){
+    box(.14,.05,10.8,cafeHallTrim,x,8.3,-9);
+    box(.07,.045,10.3,cafeHallGlow,x,8.25,-9);
+    const cafeLamp=new THREE.PointLight(0xffd29a,1.0,8);
+    cafeLamp.position.set(x,7.75,-9);scene.add(cafeLamp);
+  }
+  // Open entry has no door or gate, leaving a clear passage from the main room.
   // Laboratory-style trim and lighting guide the player down the range.
   const rangeTrim=new THREE.MeshStandardMaterial({color:0x53616d,metalness:.82,roughness:.24});
   const rangeGlow=new THREE.MeshStandardMaterial({color:0x8ceaff,emissive:0x3abce8,emissiveIntensity:1.5,metalness:.2,roughness:.22});
@@ -870,14 +891,14 @@ function buildHouse(){
   registerRestFurniture('Home Base Bed','bed',bedroomBed.position,bedroomBed.rotation.y);
   addRoomInteractable('HOME BASE BED',-2.2,14.35,'Rest on your bed.',2.35,'bed');
 
-  // BLUUNBI cafe kitchen: moved to the right-side wall, clear of the front-wall doorway and beside the TV.
-  partnerKitchenGroup=new THREE.Group();partnerKitchenGroup.name='Partner Cafe Kitchen';partnerKitchenGroup.position.set(15.15,.22,-8.5);partnerKitchenGroup.rotation.y=Math.PI/2;scene.add(partnerKitchenGroup);
+  // BLUUNBI cafe kitchen: expanded into a dedicated open side hall, clear of the front entrance and TV wall.
+  partnerKitchenGroup=new THREE.Group();partnerKitchenGroup.name='Partner Cafe Kitchen';partnerKitchenGroup.position.set(29.45,.22,-9);partnerKitchenGroup.rotation.y=Math.PI/2;scene.add(partnerKitchenGroup);
   const kitchenDark=new THREE.MeshStandardMaterial({color:0x172633,metalness:.88,roughness:.2});
   const kitchenSilver=new THREE.MeshStandardMaterial({color:0x9fb6c3,metalness:.9,roughness:.18});
   const kitchenGlow=new THREE.MeshStandardMaterial({color:0x57eaff,emissive:0x16a9c9,emissiveIntensity:1.65,metalness:.45,roughness:.2});
   const kitchenBlack=new THREE.MeshStandardMaterial({color:0x080e16,metalness:.72,roughness:.16});
   const kitchenPart=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;partnerKitchenGroup.add(m);return m};
-  // Raised wood-floored cafe platform; the serving counter faces into the room from the right wall.
+  // Raised wood-floored cafe counter; it faces into the new hall from the far-right wall.
   const kitchenWood=new THREE.MeshStandardMaterial({color:0x795033,roughness:.82,metalness:.03});
   const kitchenWoodEdge=new THREE.MeshStandardMaterial({color:0x3e281b,roughness:.78,metalness:.08});
   kitchenPart(new THREE.BoxGeometry(6.75,.22,2.65),kitchenWood,0,.11,0);
@@ -914,7 +935,7 @@ function buildHouse(){
   const kitchenPanelCanvas=document.createElement('canvas');kitchenPanelCanvas.width=512;kitchenPanelCanvas.height=160;const kp=kitchenPanelCanvas.getContext('2d');kp.fillStyle='#081522';kp.fillRect(0,0,512,160);kp.fillStyle='#8ff4ff';kp.font='bold 42px Arial';kp.textAlign='center';kp.fillText('BLUUNBI CAFE · ORDER HERE',256,98);
   const kitchenPanel=new THREE.Mesh(new THREE.PlaneGeometry(2.5,.78),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(kitchenPanelCanvas),toneMapped:false}));kitchenPanel.position.set(0,2.85,.12);partnerKitchenGroup.add(kitchenPanel);
   const kitchenLight=new THREE.PointLight(0x52dff5,1.2,7);kitchenLight.position.set(0,2.3,-.25);partnerKitchenGroup.add(kitchenLight);
-  kitchenLockPlaque=makeLevelLockPlaque('Kitchen Level Lock Plaque','BLUUNBI CAFE',{x:15.0,y:2.65,z:-8.5});
+  kitchenLockPlaque=makeLevelLockPlaque('Kitchen Level Lock Plaque','BLUUNBI CAFE',{x:29.2,y:2.65,z:-9});
   // Walk-in gear closet with illuminated hanging rails and a full-length mirror.
   const wardrobe=new THREE.Group();wardrobe.position.set(2.65,0,15.75);wardrobe.rotation.y=Math.PI;scene.add(wardrobe);
   const wardrobeBack=new THREE.Mesh(new THREE.BoxGeometry(3.25,3.35,.24),suiteMetal);wardrobeBack.position.set(0,1.68,0);wardrobe.add(wardrobeBack);
