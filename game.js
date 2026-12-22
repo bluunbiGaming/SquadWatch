@@ -12,11 +12,10 @@ let sfxStepTimer=0,npcMemories={};try{npcMemories=JSON.parse(localStorage.getIte
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x83bfe4);scene.fog=new THREE.Fog(0x83bfe4,38,125);
 const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,150);
 const isTouchDevice=(navigator.maxTouchPoints||0)>1||matchMedia('(max-width: 760px)').matches;
-const lowPowerDevice=isTouchDevice&&((navigator.hardwareConcurrency||4)<=6||(navigator.deviceMemory||4)<=4);
-const renderer=new THREE.WebGLRenderer({antialias:!isTouchDevice,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,isTouchDevice?1.15:1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=!lowPowerDevice;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.16;host.appendChild(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,isTouchDevice?1.25:1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.16;host.appendChild(renderer.domElement);
 const hemisphereLight=new THREE.HemisphereLight(0xeaf5ff,0x4a5260,1.25);scene.add(hemisphereLight);
-const moon=new THREE.DirectionalLight(0xffe0bd,2.45);moon.position.set(-8,16,-5);moon.castShadow=!lowPowerDevice;moon.shadow.mapSize.set(isTouchDevice?1024:2048,isTouchDevice?1024:2048);moon.shadow.camera.left=-34;moon.shadow.camera.right=34;moon.shadow.camera.top=28;moon.shadow.camera.bottom=-28;moon.shadow.camera.near=.5;moon.shadow.camera.far=75;moon.shadow.bias=-.00018;moon.shadow.normalBias=.025;scene.add(moon);
+const moon=new THREE.DirectionalLight(0xffe0bd,2.45);moon.position.set(-8,16,-5);moon.castShadow=true;moon.shadow.mapSize.set(isTouchDevice?1024:2048,isTouchDevice?1024:2048);moon.shadow.camera.left=-34;moon.shadow.camera.right=34;moon.shadow.camera.top=28;moon.shadow.camera.bottom=-28;moon.shadow.camera.near=.5;moon.shadow.camera.far=75;moon.shadow.bias=-.00018;moon.shadow.normalBias=.025;scene.add(moon);
 const roomFillLight=new THREE.PointLight(0xe8f7ff,1.85,42,1.55);roomFillLight.position.set(0,7.1,1);scene.add(roomFillLight);
 const warmRoomLight=new THREE.PointLight(0xffd1a1,.8,22,1.8);warmRoomLight.position.set(-9,5.4,9);scene.add(warmRoomLight);
 const coolRoomLight=new THREE.PointLight(0x86dfff,1.05,24,1.8);coolRoomLight.position.set(9,5.8,9);scene.add(coolRoomLight);
@@ -1167,7 +1166,7 @@ function buildEarthCity(){
     ['Maya','curious'],['Jordan','cautious'],['Alex','upbeat'],['Sam','observant'],['Riley','neighborly'],
     ['Casey','energetic'],['Taylor','thoughtful'],['Morgan','bold'],['Avery','curious'],['Drew','relaxed']
   ];
-  for(let i=0,residentCount=isTouchDevice?6:10;i<residentCount;i++){
+  for(let i=0;i<10;i++){
     const npc=makePerson([0x34495e,0x8b4b3d,0x42634b,0x6a6388,0x9a7a45][i%5]);
     scene.remove(npc);cityWorldRoot.add(npc);npc.scale.setScalar(.82);
     npc.position.set(i%2===0?-8.5:8.5,.12,-5-Math.floor(i/2)*13);
