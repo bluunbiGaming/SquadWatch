@@ -536,28 +536,6 @@ function buildHouse(){
   const transporterFloorGlow=new THREE.PointLight(0x35dfff,2.2,11);transporterFloorGlow.position.set(0,.55,7.8);scene.add(transporterFloorGlow);transporterPulseMaterials=[overheadGlow,transporterGlow];
   addRoomInteractable('SECTOR TRANSPORTER',0,-3.5,'Step up to travel to other worlds.',5.6,'transporter');
 
-  // Dedicated ergonomic gaming chair, built in the same workstation assembly
-  // so its position stays aligned with the desk when the whole setup is rotated.
-  const chairUpholstery=new THREE.MeshStandardMaterial({color:0x182b39,metalness:.16,roughness:.48});
-  const chairTrim=new THREE.MeshStandardMaterial({color:0x4dd8f2,emissive:0x08718c,emissiveIntensity:.7,metalness:.58,roughness:.25});
-  const chairMetal=new THREE.MeshStandardMaterial({color:0x28343d,metalness:.86,roughness:.24});
-  box(1.18,.2,1.12,chairUpholstery,0,.84,4.52);
-  box(1.16,1.42,.22,chairUpholstery,0,1.56,5.12);
-  box(1.2,.055,.08,chairTrim,0,2.23,4.99);
-  for(const side of [-1,1]){
-    box(.13,.13,.82,chairMetal,side*.66,1.03,4.5);
-    box(.14,.12,.13,chairUpholstery,side*.66,1.1,4.15);
-    box(.11,.48,.12,chairMetal,side*.66,.55,4.52);
-  }
-  cylinder(.11,.13,.48,chairMetal,0,.49,4.52);
-  cylinder(.32,.32,.12,chairMetal,0,.18,4.52);
-  for(let i=0;i<5;i++){
-    const a=i*Math.PI*2/5;
-    const support=box(.68,.075,.11,chairMetal,Math.cos(a)*.3,.12,4.52+Math.sin(a)*.3);
-    support.rotation.y=-a;
-    cylinder(.095,.095,.12,chairMetal,Math.cos(a)*.61,.075,4.52+Math.sin(a)*.61,12);
-  }
-
   // Rotate the entire workstation assembly as one unit so the monitor faces point toward the doorway.
   const workstationParts=scene.children.splice(workstationStart);
   const workstationRig=new THREE.Group();
@@ -1394,21 +1372,19 @@ function startGame(){
     if(!worldBuilt){buildHouse();worldBuilt=true;}
     grantLevelUnlocks(playerLevel,false);restoreUnlockedHomeItems();
     player.visible=true;
-    seated=true;layingDown=false;
+    seated=false;layingDown=false;
     restingFurniture=null;
-    // Seat the character on the new chair, directly opposite the monitor faces.
-    player.position.set(0,.12,4.52);player.rotation.set(0,0,0);yaw=0;
-    setSeatedPose();
+    // Start on foot facing the three workstation monitors.
+    player.position.set(0,.12,6.0);player.rotation.set(0,0,0);yaw=0;
     started=true;
     gameRoot.classList.add('started');
     gameRoot.classList.remove('prestart','mission-hud');
     document.getElementById('startScreen').classList.add('hidden');
     controls.classList.remove('hidden');
-    getUpBtn.textContent='GET UP';
-    getUpBtn.style.display='inline-block';
-    actionBtn.style.display='none';
+    getUpBtn.style.display='none';
+    actionBtn.style.display='inline-block';
     updateRoomActionPrompt();
-    objective.textContent='You are seated at your computer. Tap a monitor to open it, or GET UP to explore your home.';
+    objective.textContent='Welcome home. Walk up to your computer to use the three monitors, or explore your home.';
     if(startButton)startButton.disabled=true;
     toastMsg('WELCOME HOME TO BLUUNBI ROOM');
   }catch(error){
