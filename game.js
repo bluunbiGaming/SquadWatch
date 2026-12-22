@@ -1695,6 +1695,26 @@ actionBtn.addEventListener('click',()=>{if(!started){startGame();return;}if(!out
 const dodgeLeftBtn=document.getElementById('dodgeLeft'),dodgeRightBtn=document.getElementById('dodgeRight');
 [[dodgeLeftBtn,-1],[dodgeRightBtn,1]].forEach(([button,side])=>{button.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();dodge(side)});button.addEventListener('click',e=>{e.preventDefault();e.stopPropagation()})});
 document.querySelectorAll('[data-combat-weapon]').forEach(button=>button.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();selectCombatWeapon(button.dataset.combatWeapon)}));
+const combatWeaponOrder=['assaultRifle','knife','pistol','machineGun'];
+const combatWeaponSelector=document.getElementById('combatWeaponSelector');
+let combatSwipeStartX=null,combatSwipeStartY=null;
+if(combatWeaponSelector){
+ combatWeaponSelector.addEventListener('touchstart',e=>{
+  const t=e.changedTouches[0];combatSwipeStartX=t.clientX;combatSwipeStartY=t.clientY;
+ },{passive:true});
+ combatWeaponSelector.addEventListener('touchend',e=>{
+  if(combatSwipeStartX===null)return;
+  const t=e.changedTouches[0],dx=t.clientX-combatSwipeStartX,dy=t.clientY-combatSwipeStartY;
+  combatSwipeStartX=combatSwipeStartY=null;
+  if(!combatWorldMode||Math.abs(dx)<34||Math.abs(dx)<Math.abs(dy)*1.15)return;
+  const current=Math.max(0,combatWeaponOrder.indexOf(equippedCombatWeapon));
+  const next=(current+(dx<0?1:-1)+combatWeaponOrder.length)%combatWeaponOrder.length;
+  selectCombatWeapon(combatWeaponOrder[next]);
+  e.preventDefault();
+ },{passive:false});
+ combatWeaponSelector.addEventListener('touchcancel',()=>{combatSwipeStartX=combatSwipeStartY=null},{passive:true});
+}
+
 let stickPointer=null;function setStick(e){const r=stickArea.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=39,len=Math.hypot(dx,dy)||1;if(len>max){dx=dx/len*max;dy=dy/len*max}stick.style.transform='translate('+dx+'px,'+dy+'px)';moveX=dx/max;moveY=dy/max}
 stickArea.addEventListener('pointerdown',e=>{if(stickPointer!==null)return;e.preventDefault();e.stopPropagation();stickPointer=e.pointerId;try{stickArea.setPointerCapture(e.pointerId)}catch(_){}setStick(e)});stickArea.addEventListener('pointermove',e=>{if(e.pointerId===stickPointer){e.preventDefault();setStick(e)}});function resetStick(e){if(e&&e.pointerId!==undefined&&e.pointerId!==stickPointer)return;stickPointer=null;moveX=0;moveY=0;stick.style.transform='translate(0,0)'}['pointerup','pointercancel','lostpointercapture'].forEach(ev=>stickArea.addEventListener(ev,resetStick));
 let cameraStickPointer=null;
