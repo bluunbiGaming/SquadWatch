@@ -113,31 +113,34 @@ function makePerson(){
     gun.scale.setScalar(scale);return gun;
   };
   const pistol=makeCombatGun('pistol',.9),assaultRifle=combatWeapon,machineGun=makeCombatGun('machinegun',1);
-  g.userData={mascot:true,leftLeg,rightLeg,leftArm,rightArm,walkPhase:0,combatWeapon,combatGuns:{pistol,assaultRifle,machineGun}};
-  for(const gun of [pistol,assaultRifle,machineGun]){gun.visible=false;g.add(gun)}
+  const knife=new THREE.Group();const knifeBlade=new THREE.Mesh(new THREE.BoxGeometry(.075,.045,.48),mat(0xb9c8d2,.22,.85));knifeBlade.position.set(0,.035,-.22);knife.add(knifeBlade);const knifeHandle=new THREE.Mesh(new THREE.BoxGeometry(.09,.075,.2),mat(0x20252b,.72,.1));knifeHandle.position.set(0,-.015,.1);knife.add(knifeHandle);knifeBlade.castShadow=knifeHandle.castShadow=true;
+  g.userData={mascot:true,leftLeg,rightLeg,leftArm,rightArm,walkPhase:0,combatWeapon,combatGuns:{pistol,assaultRifle,machineGun,knife}};
+  for(const gun of [pistol,assaultRifle,machineGun,knife]){gun.visible=false;g.add(gun)}
   scene.add(g);return g;
 }
 const player=makePerson(0x293a42);player.position.set(0,.12,5.0);player.rotation.y=0;player.visible=false;
 let equippedCombatWeapon='assaultRifle';
-const combatWeaponStats={pistol:{label:'PISTOL',ammo:12,rate:520},assaultRifle:{label:'ASSAULT RIFLE',ammo:30,rate:160},machineGun:{label:'MACHINE GUN',ammo:60,rate:90}};
+const combatWeaponStats={assaultRifle:{label:'ASSAULT RIFLE',ammo:30,rate:145},knife:{label:'KNIFE',ammo:1,rate:520},pistol:{label:'PISTOL',ammo:12,rate:420},machineGun:{label:'MACHINE GUN',ammo:60,rate:82}};
 function applyCombatWeaponPose(){
  const rig=player.userData;if(!rig?.combatGuns)return;
  for(const [name,gun] of Object.entries(rig.combatGuns)){
   gun.visible=!!combatWorldMode;
-  if(name===equippedCombatWeapon){gun.position.set(0,1.12,-.72);gun.rotation.set(0,0,0)}
+  if(name===equippedCombatWeapon){gun.position.set(name==='knife'?.42:0,name==='knife'?1.02:1.12,name==='knife'?.03:-.72);gun.rotation.set(0,name==='knife'?-.18:0,name==='knife'?.95:0)}
+  else if(name==='knife'){gun.position.set(.42,.88,.16);gun.rotation.set(0,Math.PI,.75)}
   else if(name==='pistol'){gun.position.set(.38,.88,.18);gun.rotation.set(0,Math.PI,0)}
   else if(name==='assaultRifle'){gun.position.set(-.3,1.35,.22);gun.rotation.set(0,Math.PI,Math.PI/2)}
   else{gun.position.set(.34,1.34,.25);gun.rotation.set(0,Math.PI,-Math.PI/2)}
  }
  if(combatWorldMode){rig.leftArm.rotation.set(1.18,0,.12);rig.rightArm.rotation.set(1.18,0,-.12)}
 }
+function dodge(side){const now=performance.now();if(!combatWorldMode||now<dodgeCooldownUntil||seated)return;const right=new THREE.Vector3(Math.cos(yaw),0,Math.sin(yaw));dodgeVelocity.copy(right.multiplyScalar(side*10));dodgeCooldownUntil=now+720;energy=Math.max(0,energy-5);toastMsg(side<0?'DODGE LEFT':'DODGE RIGHT');playUiTone(430)}
 function selectCombatWeapon(name){
  if(!combatWorldMode||!combatWeaponStats[name])return;
- equippedCombatWeapon=name;maxAmmo=combatWeaponStats[name].ammo;ammo=maxAmmo;reloadUntil=0;applyCombatWeaponPose();updateHud();
+ equippedCombatWeapon=name;maxAmmo=combatWeaponStats[name].ammo;ammo=maxAmmo;reloadUntil=0;attackBtn.textContent=name==='knife'?'SLASH':'SHOOT';applyCombatWeaponPose();updateHud();
  document.querySelectorAll('[data-combat-weapon]').forEach(button=>button.classList.toggle('selected',button.dataset.combatWeapon===name));
  toastMsg(combatWeaponStats[name].label+' EQUIPPED');playUiTone(720);
 }
-let yaw=0,moveX=0,moveY=0,cameraMoveX=0,cameraMoveY=0,cameraPitch=0,started=false,outside=false,attackHeld=false,coins=0,ram=0,kills=0,health=100,energy=100,ammo=30,maxAmmo=30,reloadUntil=0,lastShot=0,fireTime=0,gameTime=0;
+let yaw=0,moveX=0,moveY=0,cameraMoveX=0,cameraMoveY=0,cameraPitch=0,started=false,outside=false,attackHeld=false,dodgeVelocity=new THREE.Vector3(),dodgeCooldownUntil=0,coins=0,ram=0,kills=0,health=100,energy=100,ammo=30,maxAmmo=30,reloadUntil=0,lastShot=0,fireTime=0,gameTime=0;
 let worldBuilt=false;
 let homeLevel=1,playerLevel=1,playerXp=0,relationshipPoints=0,relationshipLevel=0,partnerType='',partnerFigure=null;
 const playerLevelCeiling=165;
@@ -1169,7 +1172,7 @@ function buildCombatWorld(id){
 function enterCombatWorld(id){
  if(combatWorldMode)return;activeCombatWorld=id;combatWorldMode=true;cityWorldMode=false;outside=true;skyBaseMode=false;missionActive=true;seated=false;layingDown=false;restingFurniture=null;attackHeld=false;gameTime=0;health=100;ammo=maxAmmo;
  homeBaseObjects.forEach(o=>o.visible=false);if(houseDog)houseDog.visible=false;controls.classList.remove('sky-mode');controls.classList.add('outside-mode');gameRoot.classList.add('mission-hud');
- buildCombatWorld(id);equippedCombatWeapon='assaultRifle';maxAmmo=combatWeaponStats.assaultRifle.ammo;ammo=maxAmmo;player.position.set(0,.12,4.5);yaw=0;player.rotation.y=0;applyCombatWeaponPose();actionBtn.style.display='inline-block';actionBtn.textContent='EXPLORE';getUpBtn.style.display='none';
+ buildCombatWorld(id);equippedCombatWeapon='assaultRifle';attackBtn.textContent='SHOOT';maxAmmo=combatWeaponStats.assaultRifle.ammo;ammo=maxAmmo;player.position.set(0,.12,4.5);yaw=0;player.rotation.y=0;applyCombatWeaponPose();actionBtn.style.display='inline-block';actionBtn.textContent='EXPLORE';getUpBtn.style.display='none';
  const name=id==='mars'?'MARS · RED DUNES':id==='neptune'?'NEPTUNE · FROZEN FRONTIER':'ABANDONED WAREHOUSE';objective.textContent=name+' | Clear enemy waves, collect rewards and find the glowing return pad.';toastMsg('DEPLOYED TO '+name);playSfx('travel');
 }
 function returnFromCombatWorld(){
@@ -1180,7 +1183,8 @@ function returnFromCombatWorld(){
 function updateCombatActionPrompt(){if(!combatWorldMode)return;const near=player.position.distanceTo(combatReturnPoint)<3.2;actionBtn.textContent=near?'RETURN TO HOME BASE':'EXPLORE / FIGHT';objective.textContent=near?'HOME BASE TRANSPORTER · Step onto the glowing pad and return.':(activeCombatWorld==='mars'?'MARS · RED DUNES':activeCombatWorld==='neptune'?'NEPTUNE · FROZEN FRONTIER':'ABANDONED WAREHOUSE')+' | Defeat enemies to earn RAM, money and XP. Return pad is near the entrance.';}
 
 function spawnEnemy(big=false){const g=new THREE.Group();const material=new THREE.MeshStandardMaterial({color:big?0x512b2b:0x493b32,roughness:1});const body=new THREE.Mesh(new THREE.CapsuleGeometry(big? .52:.32,big? .8:.45,4,8),material);body.position.y=big?1.25:1;body.castShadow=true;g.add(body);const head=sphere(big? .3:.2,mats.skin,0,big?2.1:1.75,0);g.add(head);const eye=sphere(.055,new THREE.MeshBasicMaterial({color:0xe14b2e}),-.09,big?2.15:1.8,-.18);g.add(eye);const eye2=eye.clone();eye2.position.x=.09;g.add(eye2);scene.add(g);g.position.set((Math.random()-.5)*12,0,-28-Math.random()*12);g.userData={hp:big?5:2,big,speed:big?1.15:1.8};enemies.push(g)}
-function shoot(){if(ammo<=0){if(!reloadUntil)reloadUntil=performance.now()+2200;return}ammo--;updateHud();const origin=player.position.clone().add(new THREE.Vector3(0,1.4,0));const direction=new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw));const mesh=sphere(equippedCombatWeapon==='machineGun'?.07:.09,new THREE.MeshBasicMaterial({color:equippedCombatWeapon==='pistol'?0xffe3a0:0xffd47b}),origin.x,origin.y,origin.z);scene.add(mesh);projectiles.push({mesh,velocity:direction.multiplyScalar(equippedCombatWeapon==='pistol'?19:equippedCombatWeapon==='machineGun'?25:22),life:2})}
+function shoot(){if(equippedCombatWeapon==='knife'){knifeStrike();return}if(ammo<=0){if(!reloadUntil)reloadUntil=performance.now()+1800;return}ammo--;updateHud();const origin=player.position.clone().add(new THREE.Vector3(0,1.4,0));const direction=new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw));const spread=equippedCombatWeapon==='machineGun'?.055:equippedCombatWeapon==='pistol'?.012:.025;direction.x+=(Math.random()-.5)*spread;direction.z+=(Math.random()-.5)*spread;direction.normalize();const mesh=sphere(equippedCombatWeapon==='machineGun'?.07:.09,new THREE.MeshBasicMaterial({color:equippedCombatWeapon==='pistol'?0xffe3a0:0xffd47b}),origin.x,origin.y,origin.z);scene.add(mesh);projectiles.push({mesh,velocity:direction.multiplyScalar(equippedCombatWeapon==='pistol'?24:equippedCombatWeapon==='machineGun'?29:27),life:2});if(equippedCombatWeapon==='machineGun')cameraPitch=THREE.MathUtils.clamp(cameraPitch+(Math.random()-.5)*.008,-.55,.55)}
+function knifeStrike(){const forward=new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw));let hit=null,best=2.35;for(const enemy of enemies){const delta=enemy.position.clone().sub(player.position);delta.y=0;const distance=delta.length();if(distance<best&&distance>0&&forward.dot(delta.normalize())>.15){best=distance;hit=enemy}}if(hit){hit.userData.hp-=2;if(hit.userData.hp<=0){scene.remove(hit);enemies.splice(enemies.indexOf(hit),1);kills++;coins+=10;ram+=5;scrap+=hit.userData.big?3:1;gainPlayerXp(25);toastMsg('KNIFE TAKEDOWN · +5 RAM · +$10')}else toastMsg('KNIFE HIT')}else toastMsg('KNIFE SWING');playUiTone(260);updateHud()}
 function toastMsg(s){toast.textContent=s;clearTimeout(toastMsg.t);toastMsg.t=setTimeout(()=>toast.textContent='',2300)}
 function refreshBikeUnlockSign(){
   if(!bikeUnlockCtx||!bikeUnlockTexture)return;
@@ -1205,7 +1209,7 @@ function updateHud(){
   const set=(id,value)=>{const el=document.getElementById(id);if(el)el.style.width=Math.max(0,Math.min(100,value))+'%'};
   set('healthFill',health);set('energyFill',energy);set('ammoFill',ammo/maxAmmo*100);
   const hp=document.getElementById('healthValue'),ep=document.getElementById('energyValue'),ap=document.getElementById('ammoValue');
-  if(hp)hp.textContent=Math.ceil(health);if(ep)ep.textContent=Math.ceil(energy);if(ap)ap.textContent=ammo+'/'+maxAmmo;
+  if(hp)hp.textContent=Math.ceil(health);if(ep)ep.textContent=Math.ceil(energy);if(ap)ap.textContent=equippedCombatWeapon==='knife'?'MELEE':ammo+'/'+maxAmmo;
   const money=document.getElementById('moneyValue'),ramEl=document.getElementById('ramValue');
   if(money)money.textContent='$'+coins.toLocaleString('en-US');if(ramEl)ramEl.textContent=ram.toLocaleString('en-US');
   if(stats)stats.textContent='LEVEL '+playerLevel+' · XP '+playerXp+'/100 · KILLS '+kills+' · MONEY $'+coins+' · RAM '+ram;
@@ -1262,7 +1266,7 @@ function movePerson(obj,dt){
   if(v.lengthSq()>1)v.normalize();
   const bikeBonus=bikeBuild.frame&&bikeBuild.engine&&bikeBuild.wheels?1.65:1;const homeBoost=!outside?1.8:1;const speed=(missionActive?4.4:3.2)*moveSpeedMultiplier*bikeBonus*homeBoost;if(!outside){energy=maxEnergy}else if(inputAmount>0&&energy>0)energy=Math.max(0,energy-dt*(missionActive?9:5));else energy=Math.min(maxEnergy,energy+dt*7);if(outside&&energy<=0)v.set(0,0,0);
   const previousX=player.position.x,previousZ=player.position.z;
-  if(!seated)player.position.addScaledVector(v,speed*dt);
+  if(!seated){player.position.addScaledVector(v,speed*dt);if(dodgeVelocity.lengthSq()>.01){player.position.addScaledVector(dodgeVelocity,dt);dodgeVelocity.multiplyScalar(Math.exp(-dt*8))}else dodgeVelocity.set(0,0,0)}
   if(inputAmount>.12){sfxStepTimer-=dt;if(sfxStepTimer<=0){playSfx('footstep');sfxStepTimer=.39}}else sfxStepTimer=0;
   // Solid furniture collision in the starting room. Resolve axes separately
   // so the player can slide along the edges of the desk and bed.
@@ -1688,6 +1692,8 @@ actionBtn.addEventListener('click',()=>{if(!started){startGame();return;}if(!out
   if(item){if(item.station==='transporter'){openWorldSelector();playSfx('interact');return}if(item.station==='rangeGate'){if(playerLevel<80){toastMsg('SHOOTING RANGE LOCKED · REACH LEVEL 80');playUiTone(180);return}if(shootingRangeGate){scene.remove(shootingRangeGate);shootingRangeGate=null}shootingRangeUnlocked=true;const gateIndex=roomInteractables.findIndex(interactable=>interactable.station==='rangeGate');if(gateIndex!==-1)roomInteractables.splice(gateIndex,1);toastMsg('SHOOTING RANGE UNLOCKED');playSfx('reward');updateRoomActionPrompt();return}if(item.station==='bike'&&playerLevel<30){toastMsg('DIRTBIKE WORKSHOP LOCKED · REACH LEVEL 30');playUiTone(180);return}if(item.station){showStation(item.station);playUiTone(680);playSfx('interact')}else toastMsg(item.message);return}
   toastMsg('Walk up to an object or station to interact. The house exit is temporarily disabled.');
 }else if(cityWorldMode){const npc=nearestCityNpc();if(npc)interactWithCityNpc(npc);else if(player.position.distanceTo(cityReturnPoint)<3.2)returnFromEarthCity();else toastMsg('WALK UP TO A RESIDENT OR THE HOME BASE PAD')}else if(combatWorldMode){if(player.position.distanceTo(combatReturnPoint)<3.2)returnFromCombatWorld();else toastMsg('FIND THE GLOWING RETURN PAD NEAR THE STAGE ENTRANCE')}else if(skyBaseMode){if(player.position.z<-26.2)startMissionJump();else toastMsg('WALK TO THE GLOWING EDGE BEFORE JUMPING')}else{toastMsg('FOLLOW THE ROAD INTO THE RUINS')}});attackBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();attackHeld=true;if(attackBtn.setPointerCapture)attackBtn.setPointerCapture(e.pointerId)});['pointerup','pointercancel','pointerleave','lostpointercapture'].forEach(ev=>attackBtn.addEventListener(ev,e=>{e.preventDefault();e.stopPropagation();attackHeld=false}));attackBtn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation()});
+const dodgeLeftBtn=document.getElementById('dodgeLeft'),dodgeRightBtn=document.getElementById('dodgeRight');
+[[dodgeLeftBtn,-1],[dodgeRightBtn,1]].forEach(([button,side])=>{button.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();dodge(side)});button.addEventListener('click',e=>{e.preventDefault();e.stopPropagation()})});
 document.querySelectorAll('[data-combat-weapon]').forEach(button=>button.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();selectCombatWeapon(button.dataset.combatWeapon)}));
 let stickPointer=null;function setStick(e){const r=stickArea.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=39,len=Math.hypot(dx,dy)||1;if(len>max){dx=dx/len*max;dy=dy/len*max}stick.style.transform='translate('+dx+'px,'+dy+'px)';moveX=dx/max;moveY=dy/max}
 stickArea.addEventListener('pointerdown',e=>{if(stickPointer!==null)return;e.preventDefault();e.stopPropagation();stickPointer=e.pointerId;try{stickArea.setPointerCapture(e.pointerId)}catch(_){}setStick(e)});stickArea.addEventListener('pointermove',e=>{if(e.pointerId===stickPointer){e.preventDefault();setStick(e)}});function resetStick(e){if(e&&e.pointerId!==undefined&&e.pointerId!==stickPointer)return;stickPointer=null;moveX=0;moveY=0;stick.style.transform='translate(0,0)'}['pointerup','pointercancel','lostpointercapture'].forEach(ev=>stickArea.addEventListener(ev,resetStick));
