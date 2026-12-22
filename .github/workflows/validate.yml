@@ -15,3 +15,5 @@ jobs:
           node-version: 22
       - name: Check game.js syntax
         run: node --check game.js
+      - name: Check HTML structure and core controls
+        run: node scripts/validate-html.mjs
