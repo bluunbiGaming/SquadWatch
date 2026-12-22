@@ -1502,6 +1502,13 @@ desktop.innerHTML=`
 #desktopTabs button,.desktopAction{background:#243943;border:1px solid #52707b;color:#e6f2f4;border-radius:8px;padding:10px 12px;font-weight:bold}
 #desktopTabs button.active{background:#416a72;border-color:#9bc4c9}
 #desktopContent{font-size:14px;line-height:1.5;color:#d1dcdf;max-height:calc(84vh - 132px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding-right:5px}
+#desktopPanel{display:flex;flex-direction:column;min-height:0;max-height:calc(100dvh - 24px);overflow:hidden}
+#desktopTop,#desktopTabs{flex:0 0 auto}
+#desktopContent{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-gutter:stable}
+#desktopContent *{touch-action:pan-y}
+#desktopContent button,#desktopContent input{touch-action:manipulation}
+@media(max-height:560px){#desktopUI{padding:6px}#desktopPanel{max-height:calc(100dvh - 12px);padding:12px}#desktopContent{min-height:0}}
+
 .desktopCard{background:#ffffff0b;border:1px solid #ffffff20;border-radius:10px;padding:13px;margin:10px 0}
 .desktopRow{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
 .desktopRow strong{color:#fff}
