@@ -92,27 +92,26 @@ function makePerson(){
   part(new THREE.BoxGeometry(.25,.045,.012),capText,0,2.16,-.242);
   // small light lettering mark to evoke the Hartford cap
   part(new THREE.BoxGeometry(.17,.018,.012),capText,0,2.18,-.249);
-  // Combat rifle is hidden at home and shown only in combat zones.
+  // Solid, game-scale weapon silhouettes replace the old hologram-like props.
   const combatWeapon=new THREE.Group();
-  const weaponBody=new THREE.Mesh(new THREE.BoxGeometry(.18,.16,.92),mat(0x202a32,.42,.72));
-  weaponBody.position.set(0,0,0);combatWeapon.add(weaponBody);
-  const weaponTop=new THREE.Mesh(new THREE.BoxGeometry(.12,.055,.55),mat(0x56636d,.35,.78));
-  weaponTop.position.set(0,.105,-.04);combatWeapon.add(weaponTop);
-  const weaponBarrel=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.32,10),mat(0x111820,.3,.85));
-  weaponBarrel.rotation.x=Math.PI/2;weaponBarrel.position.set(0,.015,-.58);combatWeapon.add(weaponBarrel);
-  const weaponGrip=new THREE.Mesh(new THREE.BoxGeometry(.11,.25,.13),mat(0x151b20,.7,.2));
-  weaponGrip.position.set(0,-.19,.18);weaponGrip.rotation.x=-.18;combatWeapon.add(weaponGrip);
+  const akMetal=mat(0x252a2e,.34,.82),akSteel=mat(0x657078,.28,.86),akWood=mat(0x704526,.78,.08),akBlack=mat(0x101418,.36,.35);
+  const akPart=(geo,material,x,y,z)=>{const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.castShadow=true;combatWeapon.add(m);return m};
+  akPart(new THREE.BoxGeometry(.2,.17,.82),akMetal,0,0,0);akPart(new THREE.BoxGeometry(.19,.12,.38),akWood,0,.015,-.52);akPart(new THREE.BoxGeometry(.2,.12,.34),akWood,0,.015,.57);akPart(new THREE.BoxGeometry(.13,.08,.52),akSteel,0,.115,-.05);
+  const akBarrel=akPart(new THREE.CylinderGeometry(.035,.035,.5,10),akBlack,0,.015,-.82);akBarrel.rotation.x=Math.PI/2;
+  const akMag=akPart(new THREE.BoxGeometry(.14,.34,.2),akMetal,0,-.23,.08);akMag.rotation.x=-.16;akMag.rotation.z=.08;akPart(new THREE.BoxGeometry(.12,.25,.14),akWood,0,-.17,.34);akPart(new THREE.BoxGeometry(.1,.07,.16),akSteel,0,.16,-.42);
   const makeCombatGun=(type,scale=1)=>{
-    const gun=new THREE.Group(),dark=mat(0x202a32,.42,.72),steel=mat(0x56636d,.35,.78),black=mat(0x111820,.3,.85),grip=mat(0x151b20,.7,.2);
-    const add=(geo,material,x,y,z)=>{const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.castShadow=true;gun.add(m);return m};
-    add(type==='pistol'?new THREE.BoxGeometry(.15,.14,.42):new THREE.BoxGeometry(type==='machinegun'?.23:.18,.16,type==='machinegun'?1.12:.92),dark,0,0,0);
-    add(new THREE.BoxGeometry(.11,.22,.13),grip,0,-.16,.1);
-    const barrel=add(new THREE.CylinderGeometry(type==='machinegun'?.055:.04,type==='machinegun'?.055:.04,type==='pistol'?.16:.34,10),black,0,.01,type==='pistol'?-.29:-.61);barrel.rotation.x=Math.PI/2;
-    if(type!=='pistol'){add(new THREE.BoxGeometry(.12,.055,.55),steel,0,.105,-.04);add(new THREE.BoxGeometry(.07,.09,.1),mat(0x9beaff,.2,.5),0,.15,-.13)}
-    if(type==='machinegun')add(new THREE.BoxGeometry(.16,.32,.18),grip,0,-.22,-.05);
+    const gun=new THREE.Group(),dark=mat(0x20262b,.38,.76),steel=mat(0x727d84,.3,.84),black=mat(0x11161b,.35,.42),polymer=mat(0x252a2d,.72,.05);
+    const add=(geo,material,x,y,z)=>{const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;gun.add(m);return m};
+    if(type==='glock19'){
+      add(new THREE.BoxGeometry(.17,.15,.43),dark,0,.045,0);add(new THREE.BoxGeometry(.175,.055,.4),steel,0,.135,-.015);add(new THREE.BoxGeometry(.13,.28,.15),polymer,0,-.15,.105);add(new THREE.BoxGeometry(.11,.12,.055),black,0,-.3,.105);add(new THREE.BoxGeometry(.07,.055,.18),black,0,.02,-.285);add(new THREE.BoxGeometry(.045,.025,.06),steel,0,.18,-.04);add(new THREE.BoxGeometry(.07,.025,.055),black,0,.18,.13);
+      const trigger=add(new THREE.TorusGeometry(.055,.012,5,12,Math.PI),steel,0,-.08,-.02);trigger.rotation.x=Math.PI/2;
+    }else{
+      add(new THREE.BoxGeometry(.22,.2,.66),dark,0,.015,0);add(new THREE.BoxGeometry(.18,.12,.3),steel,0,.13,-.035);add(new THREE.BoxGeometry(.12,.25,.15),polymer,0,-.2,.12);add(new THREE.BoxGeometry(.1,.28,.12),black,0,-.23,-.08);
+      const barrel=add(new THREE.CylinderGeometry(.045,.045,.34,10),black,0,.02,-.49);barrel.rotation.x=Math.PI/2;add(new THREE.BoxGeometry(.24,.07,.22),dark,0,.15,.2);add(new THREE.BoxGeometry(.1,.06,.11),steel,0,.16,-.23);
+    }
     gun.scale.setScalar(scale);return gun;
   };
-  const pistol=makeCombatGun('pistol',.9),assaultRifle=combatWeapon,machineGun=makeCombatGun('machinegun',1);
+  const pistol=makeCombatGun('glock19',.9),assaultRifle=combatWeapon,machineGun=makeCombatGun('mac10',1);
   const knife=new THREE.Group();const knifeBlade=new THREE.Mesh(new THREE.BoxGeometry(.075,.045,.48),mat(0xb9c8d2,.22,.85));knifeBlade.position.set(0,.035,-.22);knife.add(knifeBlade);const knifeHandle=new THREE.Mesh(new THREE.BoxGeometry(.09,.075,.2),mat(0x20252b,.72,.1));knifeHandle.position.set(0,-.015,.1);knife.add(knifeHandle);knifeBlade.castShadow=knifeHandle.castShadow=true;
   g.userData={mascot:true,leftLeg,rightLeg,leftArm,rightArm,walkPhase:0,combatWeapon,combatGuns:{pistol,assaultRifle,machineGun,knife}};
   for(const gun of [pistol,assaultRifle,machineGun,knife]){gun.visible=false;g.add(gun)}
@@ -120,7 +119,7 @@ function makePerson(){
 }
 const player=makePerson(0x293a42);player.position.set(0,.12,5.0);player.rotation.y=0;player.visible=false;
 let equippedCombatWeapon='assaultRifle';
-const combatWeaponStats={assaultRifle:{label:'ASSAULT RIFLE',ammo:30,rate:145},knife:{label:'KNIFE',ammo:1,rate:520},pistol:{label:'PISTOL',ammo:12,rate:420},machineGun:{label:'MACHINE GUN',ammo:60,rate:82}};
+const combatWeaponStats={assaultRifle:{label:'AK',ammo:30,rate:125},knife:{label:'KNIFE',ammo:1,rate:420},pistol:{label:'GLOCK 19',ammo:15,rate:330},machineGun:{label:'MAC-10',ammo:32,rate:92}};
 function applyCombatWeaponPose(){
  const rig=player.userData;if(!rig?.combatGuns)return;
  for(const [name,gun] of Object.entries(rig.combatGuns)){
@@ -133,14 +132,14 @@ function applyCombatWeaponPose(){
  }
  if(combatWorldMode){rig.leftArm.rotation.set(1.18,0,.12);rig.rightArm.rotation.set(1.18,0,-.12)}
 }
-function dodge(side){if(!combatWorldMode||seated)return;const right=new THREE.Vector3(Math.cos(yaw),0,Math.sin(yaw));dodgeVelocity.copy(right.multiplyScalar(side*10));dodgeCooldownUntil=0;toastMsg(side<0?'DODGE LEFT':'DODGE RIGHT');playUiTone(430)}
+function dodge(side){if(!combatWorldMode||seated||performance.now()<dodgeCooldownUntil)return;const right=new THREE.Vector3(Math.cos(yaw),0,Math.sin(yaw));dodgeVelocity.copy(right.multiplyScalar(side*13.5));dodgeSide=side;dodgeTime=dodgeDuration;dodgeCooldownUntil=performance.now()+620;toastMsg(side<0?'DODGE LEFT':'DODGE RIGHT');playSfx('dodge')}
 function selectCombatWeapon(name){
  if(!combatWorldMode||!combatWeaponStats[name])return;
  equippedCombatWeapon=name;maxAmmo=combatWeaponStats[name].ammo;ammo=maxAmmo;reloadUntil=0;attackBtn.textContent=name==='knife'?'SLASH':'SHOOT';applyCombatWeaponPose();updateHud();
  document.querySelectorAll('[data-combat-weapon]').forEach(button=>button.classList.toggle('selected',button.dataset.combatWeapon===name));
  toastMsg(combatWeaponStats[name].label+' EQUIPPED');playUiTone(720);
 }
-const unlimitedCurrency=999999999;let yaw=0,moveX=0,moveY=0,cameraMoveX=0,cameraMoveY=0,cameraPitch=0,started=false,outside=false,attackHeld=false,dodgeVelocity=new THREE.Vector3(),dodgeCooldownUntil=0,coins=unlimitedCurrency,ram=unlimitedCurrency,kills=0,health=120,energy=100,ammo=30,maxAmmo=30,reloadUntil=0,lastShot=0,fireTime=0,gameTime=0;
+const unlimitedCurrency=999999999;let yaw=0,moveX=0,moveY=0,cameraMoveX=0,cameraMoveY=0,cameraPitch=0,started=false,outside=false,attackHeld=false,dodgeVelocity=new THREE.Vector3(),dodgeCooldownUntil=0,dodgeTime=0,dodgeDuration=.38,dodgeSide=1,coins=unlimitedCurrency,ram=unlimitedCurrency,kills=0,health=120,energy=100,ammo=30,maxAmmo=30,reloadUntil=0,lastShot=0,fireTime=0,gameTime=0;
 let worldBuilt=false;
 // TEMPORARY DEVELOPER TEST PROFILE: max level stays enabled until official launch.
 let homeLevel=1,playerLevel=165,playerXp=0,relationshipPoints=0,relationshipLevel=0,partnerType='',partnerFigure=null,partnerWelcomeActive=false,partnerHeart=null,partnerGreetingSprite=null,partnerWelcomeDone=false;
@@ -781,13 +780,13 @@ function buildHouse(){
   const rackBack=new THREE.Mesh(new THREE.PlaneGeometry(8.7,5.9),rackGlow);rackBack.position.set(0,3.55,-.12);weaponRack.add(rackBack);
   for(const x of [-4.42,4.42]){const rail=new THREE.Mesh(new THREE.BoxGeometry(.08,6,.12),rackFrame);rail.position.set(x,3.55,0);weaponRack.add(rail)}
   for(const y of [0.55,6.55]){const rail=new THREE.Mesh(new THREE.BoxGeometry(8.9,.08,.12),rackFrame);rail.position.set(0,y,0);weaponRack.add(rail)}
-  const holoGunMat=new THREE.MeshBasicMaterial({color:0x67eaff,transparent:true,opacity:.82,wireframe:true,depthWrite:false});
-  const holoGunCore=new THREE.MeshBasicMaterial({color:0x8ef5ff,transparent:true,opacity:.36,depthWrite:false});
+  const holoGunMat=new THREE.MeshStandardMaterial({color:0x4b5359,metalness:.78,roughness:.34});
+  const holoGunCore=new THREE.MeshStandardMaterial({color:0x242a2e,metalness:.58,roughness:.48});
   weaponBlueprints.forEach((weapon,index)=>{
     const col=index%5,row=Math.floor(index/5),x=-3.5+col*1.75,y=1.25+row*1.35;
     const model=new THREE.Group();model.position.set(x,y,.1);weaponRack.add(model);
     const part=(geo,mat,px,py,pz)=>{const mesh=new THREE.Mesh(geo,mat);mesh.position.set(px,py,pz);model.add(mesh);return mesh};
-    const length=weapon.type==='pistol'? .55:weapon.type==='machine'? .92:weapon.type==='automatic'?1.05:1.2;
+    const length=weapon.type==='pistol'?.55:weapon.type==='machine'?.78:weapon.type==='automatic'?1.05:1.2;
     if(weapon.type==='bazooka'){
       const tube=part(new THREE.CylinderGeometry(.12,.12,length,12),holoGunCore,0,.02,0);tube.rotation.z=Math.PI/2;
       const rim=part(new THREE.TorusGeometry(.12,.025,6,16),holoGunMat,length/2,.02,0);rim.rotation.y=Math.PI/2;
@@ -798,7 +797,7 @@ function buildHouse(){
       part(new THREE.BoxGeometry(weapon.type==='pistol'? .2:.34,.055,.07),holoGunMat,length*.5,.045,0);
       part(new THREE.BoxGeometry(.12,.23,.12),holoGunMat,-.02,-.14,0);
       if(weapon.type!=='pistol')part(new THREE.BoxGeometry(.18,.08,.1),holoGunMat,-length*.28,.15,0);
-      if(weapon.type==='automatic')part(new THREE.BoxGeometry(.24,.07,.08),holoGunMat,-length*.55,-.03,0);
+      if(weapon.type==='automatic'){part(new THREE.BoxGeometry(.24,.07,.08),holoGunMat,-length*.55,-.03,0);part(new THREE.BoxGeometry(.16,.3,.13),holoGunMat,-.02,-.19,0);part(new THREE.BoxGeometry(.22,.1,.15),holoGunMat,length*.43,.02,0)}else if(weapon.type==='machine'){part(new THREE.BoxGeometry(.16,.28,.13),holoGunMat,-.05,-.18,0);part(new THREE.BoxGeometry(.18,.1,.12),holoGunMat,length*.38,.1,0)}else if(weapon.type==='pistol'){part(new THREE.BoxGeometry(.12,.23,.12),holoGunMat,-.03,-.14,0);part(new THREE.BoxGeometry(.12,.05,.28),holoGunMat,.04,.1,0)}
     }
     const plaque=document.createElement('canvas');plaque.width=512;plaque.height=128;
     const ctx=plaque.getContext('2d');ctx.fillStyle='rgba(3,15,25,.92)';ctx.fillRect(0,0,512,128);
@@ -1305,7 +1304,7 @@ function returnFromCombatWorld(){
 function updateCombatActionPrompt(){if(!combatWorldMode)return;const near=player.position.distanceTo(combatReturnPoint)<3.2;actionBtn.textContent=near?'RETURN TO HOME BASE':'EXPLORE / FIGHT';objective.textContent=near?'HOME BASE TRANSPORTER · Step onto the glowing pad and return.':(activeCombatWorld==='mars'?'MARS · RED DUNES':activeCombatWorld==='neptune'?'NEPTUNE · FROZEN FRONTIER':activeCombatWorld==='homebase_boss'?'BOSS 1 ROOM':'ABANDONED WAREHOUSE')+' | Defeat enemies to earn RAM, money and XP. Return pad is near the entrance.';}
 
 function spawnEnemy(big=false){const g=new THREE.Group();const material=new THREE.MeshStandardMaterial({color:big?0x512b2b:0x493b32,roughness:1});const body=new THREE.Mesh(new THREE.CapsuleGeometry(big? .52:.32,big? .8:.45,4,8),material);body.position.y=big?1.25:1;body.castShadow=true;g.add(body);const head=sphere(big? .3:.2,mats.skin,0,big?2.1:1.75,0);g.add(head);const eye=sphere(.055,new THREE.MeshBasicMaterial({color:0xe14b2e}),-.09,big?2.15:1.8,-.18);g.add(eye);const eye2=eye.clone();eye2.position.x=.09;g.add(eye2);scene.add(g);g.position.set((Math.random()-.5)*(activeCombatWorld==='homebase_boss'?8:12),0,activeCombatWorld==='homebase_boss'?-22-Math.random()*2:-28-Math.random()*12);g.userData={hp:big?5:2,big,speed:big?1.15:1.8};enemies.push(g)}
-function shoot(){if(equippedCombatWeapon==='knife'){knifeStrike();return}if(ammo<=0){if(!reloadUntil)reloadUntil=performance.now()+1800;return}ammo--;updateHud();const origin=player.position.clone().add(new THREE.Vector3(0,1.4,0));const direction=new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw));const spread=equippedCombatWeapon==='machineGun'?.055:equippedCombatWeapon==='pistol'?.012:.025;direction.x+=(Math.random()-.5)*spread;direction.z+=(Math.random()-.5)*spread;direction.normalize();const mesh=sphere(equippedCombatWeapon==='machineGun'?.07:.09,new THREE.MeshBasicMaterial({color:equippedCombatWeapon==='pistol'?0xffe3a0:0xffd47b}),origin.x,origin.y,origin.z);scene.add(mesh);projectiles.push({mesh,velocity:direction.multiplyScalar(equippedCombatWeapon==='pistol'?24:equippedCombatWeapon==='machineGun'?29:27),life:2});if(equippedCombatWeapon==='machineGun')cameraPitch=THREE.MathUtils.clamp(cameraPitch+(Math.random()-.5)*.008,-.55,.55)}
+function shoot(){if(equippedCombatWeapon==='knife'){knifeStrike();return}if(ammo<=0){if(!reloadUntil){reloadUntil=performance.now()+1450;playSfx('reload')}return}ammo--;updateHud();playWeaponSfx(equippedCombatWeapon);const origin=player.position.clone().add(new THREE.Vector3(0,1.4,0));const direction=new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw));const spread=equippedCombatWeapon==='machineGun'?.032:equippedCombatWeapon==='pistol'?.006:.014;direction.x+=(Math.random()-.5)*spread;direction.z+=(Math.random()-.5)*spread;direction.normalize();const fast=equippedCombatWeapon==='pistol'?34:equippedCombatWeapon==='machineGun'?38:36;const mesh=new THREE.Mesh(new THREE.SphereGeometry(equippedCombatWeapon==='machineGun'?.055:.065,8,7),new THREE.MeshBasicMaterial({color:equippedCombatWeapon==='pistol'?0xffe7b2:0xffc86b}));mesh.position.copy(origin);scene.add(mesh);projectiles.push({mesh,velocity:direction.multiplyScalar(fast),life:1.65});const recoil=equippedCombatWeapon==='machineGun'?.026:equippedCombatWeapon==='pistol'?.018:.022;cameraPitch=THREE.MathUtils.clamp(cameraPitch+recoil,-.55,.55)}
 function knifeStrike(){const forward=new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw));let hit=null,best=2.35;for(const enemy of enemies){const delta=enemy.position.clone().sub(player.position);delta.y=0;const distance=delta.length();if(distance<best&&distance>0&&forward.dot(delta.normalize())>.15){best=distance;hit=enemy}}if(hit){hit.userData.hp-=2;if(hit.userData.hp<=0){scene.remove(hit);enemies.splice(enemies.indexOf(hit),1);kills++;coins+=10;ram+=5;scrap+=hit.userData.big?3:1;gainPlayerXp(25);toastMsg('KNIFE TAKEDOWN · +5 RAM · +$10')}else toastMsg('KNIFE HIT')}else toastMsg('KNIFE SWING');playUiTone(260);updateHud()}
 function toastMsg(s){toast.textContent=s;clearTimeout(toastMsg.t);toastMsg.t=setTimeout(()=>toast.textContent='',2300)}
 function refreshBikeUnlockSign(){
@@ -1395,7 +1394,7 @@ function movePerson(obj,dt){
   if(v.lengthSq()>1)v.normalize();
   const bikeBonus=bikeBuild.frame&&bikeBuild.engine&&bikeBuild.wheels?1.65:1;const speed=(combatWorldMode?4.4:3.2)*moveSpeedMultiplier*bikeBonus;energy=maxEnergy;
   const previousX=player.position.x,previousZ=player.position.z;
-  if(!seated){player.position.addScaledVector(v,speed*dt);if(dodgeVelocity.lengthSq()>.01){player.position.addScaledVector(dodgeVelocity,dt);dodgeVelocity.multiplyScalar(Math.exp(-dt*8))}else dodgeVelocity.set(0,0,0)}
+  if(!seated){player.position.addScaledVector(v,speed*dt);if(dodgeVelocity.lengthSq()>.01){player.position.addScaledVector(dodgeVelocity,dt);dodgeVelocity.multiplyScalar(Math.exp(-dt*10))}else dodgeVelocity.set(0,0,0);dodgeTime=Math.max(0,dodgeTime-dt)}
   if(inputAmount>.12){sfxStepTimer-=dt;if(sfxStepTimer<=0){playSfx('footstep');sfxStepTimer=.39}}else sfxStepTimer=0;
   // Solid furniture collision in the starting room. Resolve axes separately
   // so the player can slide along the edges of the desk and bed.
@@ -1501,6 +1500,8 @@ function movePerson(obj,dt){
     player.rotation.x*=1-settle;
     player.rotation.z*=1-settle;
   }
+  // A dodge has its own readable weight shift: hips, shoulders, knees and shoes sway together.
+  if(!seated&&dodgeTime>0){const progress=1-dodgeTime/dodgeDuration;const blend=Math.sin(Math.PI*THREE.MathUtils.clamp(progress,0,1));const side=dodgeSide;rig.leftLeg.rotation.z+=-side*.48*blend;rig.rightLeg.rotation.z+=-side*.2*blend;rig.leftLeg.rotation.x+=-.42*blend;rig.rightLeg.rotation.x+=.34*blend;rig.leftArm.rotation.z+=side*.28*blend;rig.rightArm.rotation.z+=side*.38*blend;rig.leftArm.rotation.x-=.18*blend;rig.rightArm.rotation.x-=.18*blend;player.rotation.z+=-side*.24*blend;player.position.y+=.075*blend;}
   // Layer jump height over the movement pose, then settle back onto the floor.
 }
 function enterOutside(){enterSkyDeck()}
@@ -1625,10 +1626,11 @@ function playUiTone(freq=520){
   if(audioVolume<=0)return;
   try{audioContext=audioContext||new (window.AudioContext||window.webkitAudioContext)();if(audioContext.state==='suspended')audioContext.resume();const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.frequency.value=freq;gain.gain.setValueAtTime(.045*audioVolume,audioContext.currentTime);gain.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+.12);osc.connect(gain);gain.connect(audioContext.destination);osc.start();osc.stop(audioContext.currentTime+.13)}catch(_){}
 }
+function playWeaponSfx(weapon='assaultRifle'){if(audioVolume<=0)return;try{audioContext=audioContext||new (window.AudioContext||window.webkitAudioContext)();if(audioContext.state==='suspended')audioContext.resume();const ctx=audioContext,now=ctx.currentTime;const profiles={assaultRifle:{low:78,high:1450,duration:.105,volume:.22},machineGun:{low:112,high:2100,duration:.072,volume:.18},pistol:{low:132,high:1750,duration:.095,volume:.2}};const p=profiles[weapon]||profiles.assaultRifle;const length=Math.max(1,Math.floor(ctx.sampleRate*p.duration));const buffer=ctx.createBuffer(1,length,ctx.sampleRate),data=buffer.getChannelData(0);for(let i=0;i<length;i++){const fade=1-i/length;data[i]=(Math.random()*2-1)*fade*fade}const noise=ctx.createBufferSource();noise.buffer=buffer;const filter=ctx.createBiquadFilter();filter.type='bandpass';filter.frequency.setValueAtTime(p.high,now);filter.Q.value=.72;const noiseGain=ctx.createGain();noiseGain.gain.setValueAtTime(p.volume*audioVolume,now);noiseGain.gain.exponentialRampToValueAtTime(.001,now+p.duration);noise.connect(filter);filter.connect(noiseGain);noiseGain.connect(ctx.destination);noise.start(now);noise.stop(now+p.duration);const body=ctx.createOscillator(),bodyGain=ctx.createGain();body.type='triangle';body.frequency.setValueAtTime(p.low,now);body.frequency.exponentialRampToValueAtTime(Math.max(38,p.low*.48),now+.085);bodyGain.gain.setValueAtTime(.13*audioVolume,now);bodyGain.gain.exponentialRampToValueAtTime(.001,now+.09);body.connect(bodyGain);bodyGain.connect(ctx.destination);body.start(now);body.stop(now+.1)}catch(_){}}
 function playSfx(kind='interact'){
   if(audioVolume<=0)return;
   try{audioContext=audioContext||new (window.AudioContext||window.webkitAudioContext)();if(audioContext.state==='suspended')audioContext.resume();const now=audioContext.currentTime;
-    const presets={footstep:[105,.045,'triangle',.018],interact:[540,.11,'sine',.045],reward:[880,.22,'sine',.055],travel:[310,.34,'sawtooth',.035],menu:[620,.075,'triangle',.025]};
+    const presets={footstep:[105,.045,'triangle',.018],dodge:[185,.16,'sawtooth',.035],reload:[720,.055,'square',.025],interact:[540,.11,'sine',.045],reward:[880,.22,'sine',.055],travel:[310,.34,'sawtooth',.035],menu:[620,.075,'triangle',.025]};
     const [frequency,duration,wave,volume]=presets[kind]||presets.interact;const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.type=wave;osc.frequency.setValueAtTime(frequency,now);if(kind==='travel')osc.frequency.exponentialRampToValueAtTime(920,now+duration);if(kind==='reward')osc.frequency.exponentialRampToValueAtTime(1320,now+duration);gain.gain.setValueAtTime(volume*audioVolume,now);gain.gain.exponentialRampToValueAtTime(.001,now+duration);osc.connect(gain);gain.connect(audioContext.destination);osc.start(now);osc.stop(now+duration+.015);
   }catch(_){}
 }
@@ -1817,9 +1819,9 @@ const manualData={
   ['HOW TO USE THIS GUIDE','Choose any category below to see what the current game build contains. Some entries describe working features; entries marked planned or preview are not yet fully playable.']
  ],
  'WEAPONS':[
-  ['ASSAULT RIFLE','Your primary automatic combat weapon. Select it with the weapon-switch control. Standard magazine: 30 rounds.'],
-  ['PISTOL','A lighter sidearm carried at the hip when not equipped. Standard magazine: 12 rounds.'],
-  ['MACHINE GUN','A heavier automatic weapon carried on the left side of the back when holstered. Standard magazine: 60 rounds.'],
+  ['AK','Your primary automatic combat weapon with a solid AK-inspired game model. Standard magazine: 30 rounds.'],
+  ['GLOCK 19','A compact sidearm carried at the hip when not equipped. Standard magazine: 15 rounds.'],
+  ['MAC-10','A compact automatic weapon carried on the left side of the back when holstered. Standard magazine: 32 rounds.']
   ['KNIFE','Close-range melee weapon. The SHOOT control changes to SLASH while it is equipped.'],
   ['WEAPON BLUEPRINT ARCHIVE','The home-base display contains 20 blueprint previews across Pistol, Machine Gun, Automatic and Bazooka families. The archive currently presents locked designs and their level/RAM requirements; these are previews, not all selectable combat weapons.']
  ],
