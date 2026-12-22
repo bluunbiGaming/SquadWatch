@@ -274,3 +274,13 @@ The recent three-world update was checked for JavaScript syntax and for the pres
 - Large camera swipe deltas are clamped to reduce accidental rapid spins after a finger slips.
 - Touch scrolling is prevented inside the game surface, and held movement/camera input is cleared when the page becomes hidden.
 - This update preserves the existing workstation, transporter, combat worlds, Drone Builder, and Gear Armor alignment.
+
+
+## 15. Master save and stability pass (2026-12-22)
+
+- Recovery branch: `master-save-2026-12-22`. This branch preserves the source state before the stability/performance pass. Do not force-push or delete it.
+- Stability work is being applied to `main` after the recovery branch was created.
+- Performance work includes adaptive mobile rendering quality, a lower mobile pixel-ratio cap, reduced mobile shadow workload on low-power devices, throttled animated TV canvas updates, no full-scene light scan per frame, reduced per-frame temporary vector allocations in combat/camera calculations, and explicit disposal of transient/world graphics resources.
+- Mobile city traffic/resident scenes use a smaller resident count to reduce draw calls on touch devices.
+- GitHub Actions now runs the JavaScript syntax check and an HTML smoke test for duplicate IDs, required game controls, and the versioned module script.
+- Static checks do not replace browser playtesting. Test the home base, menus, phone scrolling, all transporter destinations, combat firing/dodging, return travel, and iPhone orientation/resume behavior before calling the game fully verified.
