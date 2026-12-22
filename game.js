@@ -119,7 +119,7 @@ function makePerson(){
 }
 const player=makePerson(0x293a42);player.position.set(0,.12,5.0);player.rotation.y=0;player.visible=false;
 let equippedCombatWeapon='assaultRifle';
-const combatWeaponStats={assaultRifle:{label:'AK',ammo:30,rate:125},knife:{label:'KNIFE',ammo:1,rate:420},pistol:{label:'GLOCK 19',ammo:15,rate:330},machineGun:{label:'MAC-10',ammo:32,rate:92}};
+const combatWeaponStats={assaultRifle:{label:'AK',ammo:30,rate:125},knife:{label:'KNIFE',ammo:1,rate:420},pistol:{label:'GLOCK 19',ammo:15,rate:330},machineGun:{label:'MINI MAC',ammo:32,rate:92}};
 function applyCombatWeaponPose(){
  const rig=player.userData;if(!rig?.combatGuns)return;
  for(const [name,gun] of Object.entries(rig.combatGuns)){
@@ -1578,21 +1578,21 @@ const shopCatalog=[
 let shopCategory='All';
 const stationLevels={weapon:0,gear:0,pet:0};
 const weaponBlueprints=[
- {family:'PISTOL',name:'Sidekick',level:5,ram:100,type:'pistol'},
- {family:'PISTOL',name:'Viper',level:7,ram:175,type:'pistol'},
- {family:'PISTOL',name:'Magnum',level:9,ram:250,type:'pistol'},
- {family:'PISTOL',name:'Ranger',level:12,ram:350,type:'pistol'},
- {family:'PISTOL',name:'Phantom',level:16,ram:500,type:'pistol'},
- {family:'MACHINE GUN',name:'Buzzsaw',level:10,ram:600,type:'machine'},
- {family:'MACHINE GUN',name:'Rattler',level:15,ram:800,type:'machine'},
- {family:'MACHINE GUN',name:'Cyclone',level:20,ram:1000,type:'machine'},
- {family:'MACHINE GUN',name:'Bulldog',level:25,ram:1250,type:'machine'},
- {family:'MACHINE GUN',name:'Thunder',level:29,ram:1500,type:'machine'},
- {family:'AUTOMATIC',name:'AR-Scout',level:30,ram:1800,type:'automatic'},
- {family:'AUTOMATIC',name:'Striker',level:38,ram:2200,type:'automatic'},
- {family:'AUTOMATIC',name:'Vandal',level:46,ram:2600,type:'automatic'},
- {family:'AUTOMATIC',name:'Tempest',level:54,ram:3000,type:'automatic'},
- {family:'AUTOMATIC',name:'Dominion',level:59,ram:3500,type:'automatic'},
+ {family:'PISTOL',name:'Glock 19',level:5,ram:100,type:'pistol'},
+ {family:'PISTOL',name:'Glock 17',level:7,ram:175,type:'pistol'},
+ {family:'PISTOL',name:'Desert Eagle',level:9,ram:250,type:'pistol'},
+ {family:'PISTOL',name:'Beretta 92',level:12,ram:350,type:'pistol'},
+ {family:'PISTOL',name:'1911',level:16,ram:500,type:'pistol'},
+ {family:'MACHINE GUN',name:'Mini MAC',level:10,ram:600,type:'machine'},
+ {family:'MACHINE GUN',name:'MAC-10',level:15,ram:800,type:'machine'},
+ {family:'MACHINE GUN',name:'MP5',level:20,ram:1000,type:'machine'},
+ {family:'MACHINE GUN',name:'Uzi',level:25,ram:1250,type:'machine'},
+ {family:'MACHINE GUN',name:'Vector',level:29,ram:1500,type:'machine'},
+ {family:'AUTOMATIC',name:'AK-47',level:30,ram:1800,type:'automatic'},
+ {family:'AUTOMATIC',name:'M4A1',level:38,ram:2200,type:'automatic'},
+ {family:'AUTOMATIC',name:'AK-74',level:46,ram:2600,type:'automatic'},
+ {family:'AUTOMATIC',name:'SCAR-L',level:54,ram:3000,type:'automatic'},
+ {family:'AUTOMATIC',name:'FAMAS',level:59,ram:3500,type:'automatic'},
  {family:'BAZOOKA',name:'RPG-Scout',level:60,ram:4500,type:'bazooka'},
  {family:'BAZOOKA',name:'Warhead',level:85,ram:6000,type:'bazooka'},
  {family:'BAZOOKA',name:'Siegebreaker',level:110,ram:7500,type:'bazooka'},
@@ -1821,7 +1821,7 @@ const manualData={
  'WEAPONS':[
   ['AK','Your primary automatic combat weapon with a solid AK-inspired game model. Standard magazine: 30 rounds.'],
   ['GLOCK 19','A compact sidearm carried at the hip when not equipped. Standard magazine: 15 rounds.'],
-  ['MAC-10','A compact automatic weapon carried on the left side of the back when holstered. Standard magazine: 32 rounds.']
+  ['MINI MAC','A compact automatic weapon carried on the left side of the back when holstered. Standard magazine: 32 rounds.'],
   ['KNIFE','Close-range melee weapon. The SHOOT control changes to SLASH while it is equipped.'],
   ['WEAPON BLUEPRINT ARCHIVE','The home-base display contains 20 blueprint previews across Pistol, Machine Gun, Automatic and Bazooka families. The archive currently presents locked designs and their level/RAM requirements; these are previews, not all selectable combat weapons.']
  ],
@@ -2002,7 +2002,7 @@ function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-prev
     if(smoke){smoke.material.opacity=Math.max(0,smoke.material.opacity-dt*.12);smoke.scale.multiplyScalar(1+dt*.08)}
     combatWorldRoot.children.forEach(o=>{if(o.userData&&o.userData.blastVelocity){o.position.addScaledVector(o.userData.blastVelocity,dt);o.userData.blastVelocity.y-=18*dt;o.rotation.x+=dt*3;o.rotation.z+=dt*2}});
   }
-  if(reloadUntil&&now>=reloadUntil){ammo=maxAmmo;reloadUntil=0;toastMsg('AMMO RELOADED');updateHud()}if(transporterPulseLight){const pulse=1+Math.sin(now*.0024)*.16;transporterPulseLight.intensity=5.2*pulse;transporterPulseMaterials.forEach(mat=>mat.emissiveIntensity=1.75+Math.sin(now*.0024)*.42)}if(started){updateLivingWorldPreview(now);updateWorkshopVent(dt,now);if(!outside){yaw=THREE.MathUtils.euclideanModulo(yaw-cameraMoveX*dt*2.35*cameraSensitivity+Math.PI,Math.PI*2)-Math.PI;cameraPitch=THREE.MathUtils.clamp(cameraPitch-cameraMoveY*dt*1.25,-.55,.55)}gameTime+=dt;updateHouseDog(dt);updatePartnerWelcome(dt);if(cityWorldMode)updateEarthCity(dt);if(jumpingToMission){const t=Math.min(1,(now-jumpStartedAt)/1550);player.position.x=jumpOrigin.x;player.position.z=jumpOrigin.z-5.2*t;player.position.y=Math.sin(Math.PI*t)*5.8;if(t>=1)launchMissionWorld()}else{movePerson(player,dt);applyCombatWeaponPose();if(!outside&&!seated&&!layingDown&&player.position.z<=-17.15)enterOutside();else if(skyBaseMode&&!jumpingToMission&&player.position.z>-16.85)returnToHomeBase()}updateEnemies(dt);updateShots(dt);if(cityWorldMode)updateCityActionPrompt();else if(combatWorldMode)updateCombatActionPrompt();else if(!outside)updateRoomActionPrompt();else if(skyBaseMode)updateSkyActionPrompt();if(missionActive&&attackHeld&&now-lastShot>(combatWorldMode?combatWeaponStats[equippedCombatWeapon].rate:650)){shoot();lastShot=now}if(Math.floor(now/250)!==Math.floor((now-dt*1000)/250))updateHud();fireTime+=dt;fireLight.intensity=3.5+Math.sin(now*.012)*.45}
+  if(reloadUntil&&now>=reloadUntil){ammo=maxAmmo;reloadUntil=0;toastMsg('AMMO RELOADED');playSfx('reload');updateHud()}if(transporterPulseLight){const pulse=1+Math.sin(now*.0024)*.16;transporterPulseLight.intensity=5.2*pulse;transporterPulseMaterials.forEach(mat=>mat.emissiveIntensity=1.75+Math.sin(now*.0024)*.42)}if(started){updateLivingWorldPreview(now);updateWorkshopVent(dt,now);if(!outside){yaw=THREE.MathUtils.euclideanModulo(yaw-cameraMoveX*dt*2.35*cameraSensitivity+Math.PI,Math.PI*2)-Math.PI;cameraPitch=THREE.MathUtils.clamp(cameraPitch-cameraMoveY*dt*1.25,-.55,.55)}gameTime+=dt;updateHouseDog(dt);updatePartnerWelcome(dt);if(cityWorldMode)updateEarthCity(dt);if(jumpingToMission){const t=Math.min(1,(now-jumpStartedAt)/1550);player.position.x=jumpOrigin.x;player.position.z=jumpOrigin.z-5.2*t;player.position.y=Math.sin(Math.PI*t)*5.8;if(t>=1)launchMissionWorld()}else{movePerson(player,dt);applyCombatWeaponPose();if(!outside&&!seated&&!layingDown&&player.position.z<=-17.15)enterOutside();else if(skyBaseMode&&!jumpingToMission&&player.position.z>-16.85)returnToHomeBase()}updateEnemies(dt);updateShots(dt);if(cityWorldMode)updateCityActionPrompt();else if(combatWorldMode)updateCombatActionPrompt();else if(!outside)updateRoomActionPrompt();else if(skyBaseMode)updateSkyActionPrompt();if(missionActive&&attackHeld&&now-lastShot>(combatWorldMode?combatWeaponStats[equippedCombatWeapon].rate:650)){shoot();lastShot=now}if(Math.floor(now/250)!==Math.floor((now-dt*1000)/250))updateHud();fireTime+=dt;fireLight.intensity=3.5+Math.sin(now*.012)*.45}
   const camOffset=new THREE.Vector3(Math.sin(yaw)*5,3.2+cameraPitch*2.0,Math.cos(yaw)*5.5);const desired=player.position.clone().add(camOffset);
   // Keep the indoor follow camera inside the room instead of letting it pass through walls.
   if(!outside){desired.x=THREE.MathUtils.clamp(desired.x,-15.25,29.15);desired.z=THREE.MathUtils.clamp(desired.z,-17.25,17.25);}else if(skyBaseMode){desired.x=THREE.MathUtils.clamp(desired.x,-11,11);desired.z=THREE.MathUtils.clamp(desired.z,-29,-6);}
