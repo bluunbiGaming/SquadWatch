@@ -163,10 +163,12 @@ function refreshHomeLevelUnlocks(){
  if(tvLockPlaque)tvLockPlaque.visible=!unlocked;
  if(kitchenLockPlaque)kitchenLockPlaque.visible=!unlocked;
  if(bedCompanionFigure)bedCompanionFigure.visible=!!partnerType&&playerLevel<80;
+ if(bedCompanionOutfitMaterial)bedCompanionOutfitMaterial.color.setHex(partnerType==='boyfriend'?0x3d7198:0x9a5f9e);
+ if(bedCompanionHairMaterial)bedCompanionHairMaterial.color.setHex(partnerType==='boyfriend'?0x211a17:0x3b211c);
 }
 const playerLevelCeiling=165;
 const maxHealth=120;
-let homeTvGroup=null,partnerKitchenGroup=null,tvLockPlaque=null,kitchenLockPlaque=null,bedCompanionFigure=null;
+let homeTvGroup=null,partnerKitchenGroup=null,tvLockPlaque=null,kitchenLockPlaque=null,bedCompanionFigure=null,bedCompanionOutfitMaterial=null,bedCompanionHairMaterial=null;
 let scrap=0,bikeBuild={frame:false,engine:false,wheels:false},dirtbikeRig=null,bikeVisualParts={};
 const maxEnergy=100;
 const enemies=[],projectiles=[];const monitorScreens=[];let moveSpeedMultiplier=3,cameraSensitivity=1,audioVolume=.65,audioContext=null;let doorTarget=new THREE.Vector3(0,0,-7.5);
@@ -845,8 +847,8 @@ function buildHouse(){
   // A female home companion rests on the right side of the mattress.
   bedCompanionFigure=new THREE.Group();const bedGirl=bedCompanionFigure;
   const girlSkin=new THREE.MeshStandardMaterial({color:0xc98e70,roughness:.88});
-  const girlHair=new THREE.MeshStandardMaterial({color:0x3b211c,roughness:.92});
-  const girlTop=new THREE.MeshStandardMaterial({color:0x9a5f9e,roughness:.82});
+  bedCompanionHairMaterial=new THREE.MeshStandardMaterial({color:0x3b211c,roughness:.92});const girlHair=bedCompanionHairMaterial;
+  bedCompanionOutfitMaterial=new THREE.MeshStandardMaterial({color:0x9a5f9e,roughness:.82});const girlTop=bedCompanionOutfitMaterial;
   const girlPants=new THREE.MeshStandardMaterial({color:0x303b50,roughness:.9});
   const girlShoe=new THREE.MeshStandardMaterial({color:0x171c24,roughness:.8});
   function girlPart(geometry,material,x,y,z,rx=0,rz=0){
