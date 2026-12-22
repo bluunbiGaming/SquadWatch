@@ -1323,7 +1323,9 @@ function movePerson(obj,dt){
     }
   }else if(!outside&&!seated){
     player.position.x=THREE.MathUtils.clamp(player.position.x,-15.2,15.2);
-    player.position.z=THREE.MathUtils.clamp(player.position.z,-17.1,17.1);
+    player.position.z=Math.min(player.position.z,17.1);
+    // Preserve the centered home entrance so the player can still walk outside.
+    if(player.position.z<-17.1&&Math.abs(player.position.x)>5.15)player.position.z=previousZ;
   }
   // Keep the camera behind the character and make the entire character face
   // exactly where the camera is aimed, whether standing or seated. This turns
