@@ -126,18 +126,19 @@
 </style>
 <style>
 /* Compact progression readout: visible during play without covering the 3D view. */
-.progressHud{width:clamp(148px,25vw,220px);margin-top:2px;padding:8px 9px;border:1px solid #9bd9ef55;border-radius:8px;background:linear-gradient(135deg,#071521d9,#101d2bd9);box-shadow:0 5px 18px #0007;font:800 9px Arial,sans-serif;letter-spacing:.7px;color:#dff6ff}
+.progressHud{width:clamp(116px,17vw,156px);margin-top:1px;padding:5px 6px;border:1px solid #9bd9ef55;border-radius:7px;background:linear-gradient(135deg,#071521d9,#101d2bd9);box-shadow:0 3px 11px #0007;font:800 8px Arial,sans-serif;letter-spacing:.45px;color:#dff6ff}
 .progressTop,.progressBottom{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.progressTop strong{font-size:11px;color:#fff}
+.progressTop strong{font-size:9px;color:#fff}
 .progressTop span,.progressBottom span{color:#9fc8d8}
-.progressTrack{height:5px;margin:6px 0 7px;overflow:hidden;border-radius:6px;background:#07101b;border:1px solid #ffffff26}
+.progressTrack{height:4px;margin:4px 0 5px;overflow:hidden;border-radius:6px;background:#07101b;border:1px solid #ffffff26}
 .progressTrack i{display:block;width:0;height:100%;border-radius:6px;background:linear-gradient(90deg,#36a9dc,#9af2ff);transition:width .25s ease}
-.progressBottom strong{color:#9af2ff;font-size:9px}
-@media(max-width:480px){.progressHud{width:142px;padding:7px}.progressTop strong{font-size:10px}.progressBottom{font-size:8px}}
+.progressBottom strong{color:#9af2ff;font-size:7px}
+@media(max-width:480px){.progressHud{width:112px;padding:5px}.progressTop strong{font-size:9px}.progressBottom{font-size:7px}.progressTop,.progressBottom{gap:4px}}
 </style>
 
 <style>
 /* Combat HUD: compact, safe-area aware and fully visible on narrow phones. */
+#gameRoot.mission-hud .progressHud{display:none!important;}
 #gameRoot.mission-hud #combatWeaponSelector{
   display:flex;flex-direction:row;align-items:stretch;gap:5px;
   left:50%;right:auto;transform:translateX(-50%);
