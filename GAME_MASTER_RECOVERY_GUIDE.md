@@ -266,3 +266,11 @@ The recent three-world update was checked for JavaScript syntax and for the pres
 - The Gear Armor station is aligned to the same left-wall mounting line as the Companion Pod and Drone Builder.
 - Its sign is sized to match the other wall-machine signs and vertically aligned with the neighboring machines.
 - The existing Gear Armor walk-up interaction, upgrade panel, and floor marker remain in place.
+
+
+## 14. Mobile touch-control stability update (2026-12-22)
+- Movement joystick now captures one pointer at a time, prevents default touch gestures while dragging, and resets on pointer-up, pointer-cancel, or lost pointer capture.
+- Camera joystick resets consistently on all pointer-release paths.
+- Large camera swipe deltas are clamped to reduce accidental rapid spins after a finger slips.
+- Touch scrolling is prevented inside the game surface, and held movement/camera input is cleared when the page becomes hidden.
+- This update preserves the existing workstation, transporter, combat worlds, Drone Builder, and Gear Armor alignment.
