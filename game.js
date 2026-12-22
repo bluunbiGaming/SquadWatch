@@ -1157,17 +1157,17 @@ function buildPlayerHomeSpaceship(){
     const window=add(new THREE.BoxGeometry(.12,1.05,5.2),glass,side*4.88,4.45,-.7);
   }
   // Walkable interior: clear central aisle and cockpit at the far end.
-  add(new THREE.BoxGeometry(9.8,.18,16.5),dark,0,2.38,0);
+  add(new THREE.BoxGeometry(9.8,.18,16.5),dark,0,.08,0);
   for(const side of [-1,1]){
     for(let i=0;i<5;i++){const strip=add(new THREE.BoxGeometry(.07,.05,2.45),glow,side*4.35,2.52,-6.1+i*3.0);strip.rotation.y=0;}
-    const bench=add(new THREE.BoxGeometry(1.15,.7,3.2),hull,side*3.55,2.86,-2.3);
-    const seat=add(new THREE.BoxGeometry(.92,.22,2.75),lightHull,side*3.55,3.28,-2.3);
+    const bench=add(new THREE.BoxGeometry(1.15,.7,3.2),hull,side*3.55,.55,-2.3);
+    const seat=add(new THREE.BoxGeometry(.92,.22,2.75),lightHull,side*3.55,.97,-2.3);
   }
-  const cockpit=add(new THREE.BoxGeometry(7.4,1.1,1.15),dark,0,3.2,-6.55);
-  for(let i=0;i<3;i++){const screen=add(new THREE.BoxGeometry(1.55,.72,.08),glass,-2.25+i*2.25,4.15,-6.75);screen.rotation.x=-.12;}
+  const cockpit=add(new THREE.BoxGeometry(7.4,1.1,1.15),dark,0,1.2,-6.55);
+  for(let i=0;i<3;i++){const screen=add(new THREE.BoxGeometry(1.55,.72,.08),glass,-2.25+i*2.25,2.15,-6.75);screen.rotation.x=-.12;}
   // Open boarding threshold and illuminated ramp; no door blocks the player.
-  const ramp=add(new THREE.BoxGeometry(7.2,.18,4.3),lightHull,0,1.1,10.2);ramp.rotation.x=-.12;
-  for(const x of [-3.35,3.35])add(new THREE.BoxGeometry(.12,.12,4.1),glow,x,1.25,10.2);
+  const ramp=add(new THREE.BoxGeometry(7.2,.18,4.3),lightHull,0,.12,10.2);ramp.rotation.x=-.12;
+  for(const x of [-3.35,3.35])add(new THREE.BoxGeometry(.12,.12,4.1),glow,x,.25,10.2);
   const archTop=add(new THREE.BoxGeometry(8.2,.48,.55),lightHull,0,5.55,8.45);
   for(const x of [-4.05,4.05])add(new THREE.BoxGeometry(.48,3.6,.55),lightHull,x,3.7,8.45);
   const signCanvas=document.createElement('canvas');signCanvas.width=768;signCanvas.height=180;const c=signCanvas.getContext('2d');c.fillStyle='#071522';c.fillRect(0,0,768,180);c.fillStyle='#83edff';c.font='bold 58px Arial';c.textAlign='center';c.fillText('BLUUNBI STARSHIP',384,76);c.fillStyle='#fff';c.font='bold 28px Arial';c.fillText('BOARDING BAY · OPEN ACCESS',384,130);
