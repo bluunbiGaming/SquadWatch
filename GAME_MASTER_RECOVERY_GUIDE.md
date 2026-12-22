@@ -259,3 +259,10 @@ The recent three-world update was checked for JavaScript syntax and for the pres
 - The machine currently provides a visual fabrication bay and blueprint preview for Scout, Support, and Combat drones.
 - Drone crafting, RAM costs, deployment, and active drone behavior are not implemented yet; the panel clearly identifies these as future gameplay systems.
 - The machine is built in `buildHouse()` in `game.js`. The module cache version is updated in `index.html`.
+
+
+## 13. Gear Armor wall alignment update
+
+- The Gear Armor station is aligned to the same left-wall mounting line as the Companion Pod and Drone Builder.
+- Its sign is sized to match the other wall-machine signs and vertically aligned with the neighboring machines.
+- The existing Gear Armor walk-up interaction, upgrade panel, and floor marker remain in place.
