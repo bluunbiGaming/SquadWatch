@@ -1148,7 +1148,8 @@ function buildPlayerHomeSpaceship(){
   add(new THREE.BoxGeometry(.48,3.8,17.5),hull,5.15,3.75,0);
   add(new THREE.BoxGeometry(10.8,3.8,.5),hull,0,3.75,-8.5);
   // Angled nose and swept side fins make the ship read as a large spacecraft.
-  const nose=add(new THREE.ConeGeometry(5.35,5.2,4),lightHull,0,3.8,9.6);nose.rotation.x=Math.PI/2;nose.rotation.y=Math.PI/4;nose.scale.set(1,.78,1.45);
+  const nose=add(new THREE.ConeGeometry(5.35,5.2,4),lightHull,0,3.8,9.6);nose.visible=false;
+  const windshield=add(new THREE.BoxGeometry(7.4,1.15,.18),glass,0,4.72,7.92);windshield.rotation.x=-.08;
   for(const side of [-1,1]){
     const fin=add(new THREE.BoxGeometry(3.4,.24,5.6),lightHull,side*5.4,2.45,-4.6);fin.rotation.y=side*.28;fin.rotation.z=side*.12;
     const engine=add(new THREE.CylinderGeometry(.72,.95,1.1,20),dark,side*3.35,3.1,-9.05);engine.rotation.x=Math.PI/2;
@@ -1719,19 +1720,19 @@ let desktopTab=0;
 const ownedItems=[];
 const shopCatalog=[
 {name:'Field Jacket',price:35,description:'A rugged outfit for the road.',category:'Gear',machine:'gear',level:1,machineLevel:1},
-{name:'Explorer Boots',price:25,description:'Built for long journeys.',category:'Gear',machine:'gear',level:8,machineLevel:1},
-{name:'Silver Emblem',price:50,description:'A new look for your gear.',category:'Gear',machine:'gear',level:16,machineLevel:2},
-{name:'Luxury Gaming Chair',price:120,description:'A premium padded chair for your setup.',category:'Chairs',kind:'chair',machine:'home',level:24,machineLevel:2},
-{name:'Red Racing Chair',price:95,description:'A bold racing-style seat.',category:'Chairs',kind:'chair',machine:'home',level:32,machineLevel:3},
-{name:'Gold Executive Chair',price:160,description:'A high-end executive chair.',category:'Chairs',kind:'chair',machine:'home',level:40,machineLevel:3},
-{name:'Modern Sofa',price:140,description:'A comfortable sofa for your home base.',category:'Furniture',kind:'sofa',machine:'home',level:48,machineLevel:4},
-{name:'Coffee Table',price:65,description:'A stylish table for your room.',category:'Furniture',kind:'table',machine:'home',level:56,machineLevel:4},
-{name:'Designer Floor Lamp',price:55,description:'Warm lighting for your space.',category:'Furniture',kind:'lamp',machine:'home',level:64,machineLevel:5},
-{name:'Indoor Plant',price:40,description:'Add a little greenery to the room.',category:'Furniture',kind:'plant',machine:'home',level:72,machineLevel:5},
-{name:'Friendly Dog',price:180,description:'A loyal companion for your base.',category:'Pets',kind:'dog',machine:'pet',level:80,machineLevel:6},
-{name:'Playful Cat',price:150,description:'A curious companion for your room.',category:'Pets',kind:'cat',machine:'pet',level:88,machineLevel:6},
-{name:'Pet Rabbit',price:110,description:'A small, fluffy friend for your room.',category:'Pets',kind:'rabbit',machine:'pet',level:96,machineLevel:7},
-{name:'Cozy Bedroom Bed',price:190,description:'A comfortable bed you can lie down on.',category:'Furniture',kind:'bed',machine:'home',level:104,machineLevel:7}
+{name:'Explorer Boots',price:25,description:'Built for long journeys.',category:'Gear',machine:'gear',level:13,machineLevel:1},
+{name:'Silver Emblem',price:50,description:'A new look for your gear.',category:'Gear',machine:'gear',level:26,machineLevel:2},
+{name:'Luxury Gaming Chair',price:120,description:'A premium padded chair for your setup.',category:'Chairs',kind:'chair',machine:'home',level:38,machineLevel:3},
+{name:'Red Racing Chair',price:95,description:'A bold racing-style seat.',category:'Chairs',kind:'chair',machine:'home',level:51,machineLevel:4},
+{name:'Gold Executive Chair',price:160,description:'A high-end executive chair.',category:'Chairs',kind:'chair',machine:'home',level:63,machineLevel:5},
+{name:'Modern Sofa',price:140,description:'A comfortable sofa for your home base.',category:'Furniture',kind:'sofa',machine:'home',level:76,machineLevel:6},
+{name:'Coffee Table',price:65,description:'A stylish table for your room.',category:'Furniture',kind:'table',machine:'home',level:88,machineLevel:6},
+{name:'Designer Floor Lamp',price:55,description:'Warm lighting for your space.',category:'Furniture',kind:'lamp',machine:'home',level:101,machineLevel:7},
+{name:'Indoor Plant',price:40,description:'Add a little greenery to the room.',category:'Furniture',kind:'plant',machine:'home',level:114,machineLevel:8},
+{name:'Friendly Dog',price:180,description:'A loyal companion for your base.',category:'Pets',kind:'dog',machine:'pet',level:126,machineLevel:9},
+{name:'Playful Cat',price:150,description:'A curious companion for your room.',category:'Pets',kind:'cat',machine:'pet',level:139,machineLevel:10},
+{name:'Pet Rabbit',price:110,description:'A small, fluffy friend for your room.',category:'Pets',kind:'rabbit',machine:'pet',level:151,machineLevel:11},
+{name:'Cozy Bedroom Bed',price:190,description:'A comfortable bed you can lie down on.',category:'Furniture',kind:'bed',machine:'home',level:165,machineLevel:11}
 ];
 let shopCategory='All';
 const stationLevels={weapon:0,gear:0,pet:0,home:0};
