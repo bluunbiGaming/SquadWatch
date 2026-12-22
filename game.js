@@ -1404,9 +1404,11 @@ function startGame(){
     gameRoot.classList.remove('prestart','mission-hud');
     document.getElementById('startScreen').classList.add('hidden');
     controls.classList.remove('hidden');
-    getUpBtn.style.display='none';
-    actionBtn.style.display='inline-block';
-    objective.textContent='Your sky home is your world. Decorate, upgrade, collect, and build your life here.';
+    getUpBtn.textContent='GET UP';
+    getUpBtn.style.display='inline-block';
+    actionBtn.style.display='none';
+    updateRoomActionPrompt();
+    objective.textContent='You are seated at your computer. Tap a monitor to open it, or GET UP to explore your home.';
     if(startButton)startButton.disabled=true;
     toastMsg('WELCOME HOME TO BLUUNBI ROOM');
   }catch(error){
