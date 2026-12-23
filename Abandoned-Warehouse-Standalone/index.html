@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#090d0c">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<title>BLUUNBI — Abandoned Warehouse Combat</title>
+<style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;min-height:100%;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;background:#080b0a;color:#f0eadb;font-family:Georgia,serif;touch-action:none}#gameRoot{position:fixed;inset:0;overflow:hidden;background:#080b0a;touch-action:none;overscroll-behavior:none; -webkit-user-select:none;user-select:none}#scene{position:absolute;inset:0}#scene canvas{display:block;width:100%;height:100%;outline:0;touch-action:none;-webkit-user-select:none;user-select:none}.topHud{position:absolute;top:0;left:0;right:0;padding:calc(13px + env(safe-area-inset-top)) 20px 13px;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(#050807d9,transparent);font:700 11px Arial,sans-serif;letter-spacing:1.5px;pointer-events:none;text-shadow:0 2px 5px #000}.brand{color:#e6d5b2}.brand span{color:#9e9a8a;font-weight:400}.topHud #stats{color:#d6c8a7}#objective{position:absolute;top:58px;left:50%;transform:translateX(-50%);font:12px Arial,sans-serif;color:#e6d8ba;text-shadow:0 2px 6px #000;text-align:center;max-width:90%;pointer-events:none}.screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(ellipse at center,rgba(5,8,7,.28),rgba(0,0,0,.72));transition:opacity .5s}.screen.hide{opacity:0;pointer-events:none}.eyebrow{font:10px Arial,sans-serif;letter-spacing:4px;color:#c4a978;margin-bottom:14px}.screen h1{font-size:clamp(34px,7vw,76px);line-height:.95;letter-spacing:3px;margin:0;color:#e5d8bd;text-shadow:0 4px 20px #000}.screen p{font-size:clamp(12px,2vw,17px);color:#c5bda9;margin:20px 0 25px}.screen button,.rightControls button{border:1px solid #a58a5b;background:linear-gradient(#5c4930,#2b241b);color:#f2e4c5;padding:15px 30px;font:bold 12px Arial,sans-serif;letter-spacing:2px;cursor:pointer;box-shadow:0 5px 22px #0008}.screen small{font:9px Arial,sans-serif;letter-spacing:1.5px;color:#aaa18e;margin-top:17px}#controls{position:absolute;inset:0;pointer-events:none}.hidden{display:none!important}#stickArea{position:absolute;left:max(22px,env(safe-area-inset-left));bottom:max(22px,env(safe-area-inset-bottom));width:126px;height:126px;border:1px solid #e4d4b34a;border-radius:50%;background:#090b0980;pointer-events:auto;touch-action:none}#stick{position:absolute;width:52px;height:52px;left:36px;top:36px;border-radius:50%;background:#c7b58c99;border:1px solid #e6d7b5;box-shadow:0 2px 12px #0008}
+#cameraStickArea{position:absolute;right:max(22px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));width:126px;height:126px;border:1px solid #8bd5ff66;border-radius:50%;background:#07111c88;pointer-events:auto;touch-action:none;display:block}
+#cameraStick{position:absolute;width:52px;height:52px;left:36px;top:36px;border-radius:50%;background:#70c9e899;border:1px solid #a8eaff;box-shadow:0 2px 12px #0009}
+#controls.outside-mode #cameraStickArea{display:none}
+.rightControls{left:50%;right:auto;transform:translateX(50%);bottom:max(22px,env(safe-area-inset-bottom))}
+.rightControls{position:absolute;right:max(22px,env(safe-area-inset-right));bottom:max(25px,env(safe-area-inset-bottom));display:flex;gap:12px;align-items:end;pointer-events:auto}.rightControls button{padding:14px 18px;min-width:100px;border-radius:3px}.rightControls #attack{background:linear-gradient(#6c302b,#301815);border-color:#a45b4c}.rightControls #attack{display:none}#controls.outside-mode #attack{display:inline-block}#toast{position:absolute;left:50%;bottom:18%;transform:translateX(-50%);font:12px Arial,sans-serif;letter-spacing:1px;color:#e8d8b4;text-shadow:0 2px 6px #000;pointer-events:none;text-align:center}button,#attack,#stickArea,.rightControls{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}#attack{overscroll-behavior:contain}#gameRoot.prestart .topHud,#gameRoot.prestart #objective,#gameRoot.prestart #toast{display:none!important}#gameRoot.prestart #stickArea,#gameRoot.prestart #attack{display:none!important}#gameRoot.prestart .rightControls{position:absolute;inset:0;display:flex;justify-content:center;align-items:center;pointer-events:none}#gameRoot.prestart #action{pointer-events:auto;min-width:210px;padding:20px 34px;font-size:15px}#getUp{background:linear-gradient(#526b61,#1d3029)!important;border-color:#9ab7a5!important}#startScreen{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.34);z-index:10}#startScreen button{min-width:190px;padding:20px 34px;border:1px solid #c4a978;background:linear-gradient(#5c4930,#2b241b);color:#f2e4c5;font:bold 15px Arial,sans-serif;letter-spacing:3px;box-shadow:0 6px 28px #000b;touch-action:manipulation}#gameRoot.mission-hud .rightControls{display:flex;gap:7px;align-items:center;bottom:max(18px,env(safe-area-inset-bottom));right:max(10px,env(safe-area-inset-right));left:auto;transform:none}#gameRoot.mission-hud .rightControls #attack{display:inline-block;min-width:86px;min-height:58px;border-radius:14px;background:linear-gradient(160deg,#c84b3e,#641d20);border:2px solid #ffb09a;font-weight:900;letter-spacing:1px}#dodgeLeft,#dodgeRight{display:none;min-width:66px!important;min-height:54px;padding:8px!important;border-radius:13px!important;background:linear-gradient(160deg,#235d7b,#102c45)!important;border:1px solid #80dfff!important;color:#eafaff;font:900 9px Arial!important}#gameRoot.mission-hud #dodgeLeft,#gameRoot.mission-hud #dodgeRight{display:inline-block}@media(max-width:650px){#gameRoot.mission-hud .rightControls{right:8px;bottom:max(12px,env(safe-area-inset-bottom));gap:5px}#gameRoot.mission-hud .rightControls #attack{min-width:72px;min-height:54px;padding:10px}#dodgeLeft,#dodgeRight{min-width:57px!important;min-height:50px;font-size:8px!important}#combatWeaponSelector{bottom:88px;right:8px;width:min(164px,42vw);padding:6px}#combatWeaponSelector button{padding:7px;font-size:9px}}
+<style>
+#manualView{margin-top:12px}
+.manualBack{width:100%;padding:10px;margin:0 0 10px;border:1px solid #8b79aa;border-radius:10px;background:#201a2e;color:#eee7ff;font-weight:800;text-align:left}
+.manualCover{padding:17px 14px;border:1px solid #9c82c8;border-radius:15px;background:linear-gradient(145deg,#33264b,#111321 70%);box-shadow:inset 0 0 24px #9b72c522}
+.manualEyebrow{font-size:9px;letter-spacing:2px;color:#a9eaff;font-weight:800}
+.manualCover h3{font-size:29px;line-height:.95;letter-spacing:2px;margin:14px 0 9px;color:#fff}
+.manualCover p{font-size:9px;letter-spacing:1px;line-height:1.5;color:#d4c9e6;margin:0 0 12px}
+.manualCover span{font-size:8px;color:#8bdcf0;letter-spacing:1px}
+.manualChoose{font-size:10px;letter-spacing:1.5px;color:#c8b9e0;font-weight:900;margin:15px 2px 8px}
+#manualCategories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.manualCategory{padding:10px 7px;border:1px solid #66547f;border-radius:10px;background:#211a30;color:#eee7ff;font-size:10px;font-weight:800;text-align:left}
+.manualCategory.active{border-color:#70dcf7;background:linear-gradient(110deg,#174458,#29203b);color:#fff;box-shadow:0 0 12px #48c9f333}
+.manualEntry{padding:11px;margin:8px 0;border:1px solid #55466e;border-radius:11px;background:#1a1725}
+.manualEntry strong{display:block;color:#9ce9ff;font-size:11px;letter-spacing:.5px;margin-bottom:5px}
+.manualEntry p{font-size:10px;line-height:1.5;color:#e0d8eb;margin:0}
+.manualEntry small{display:block;color:#b9a9ce;font-size:9px;line-height:1.4;margin-top:6px}
+.manualNote{font-size:9px;line-height:1.45;color:#b8a9ca;margin:12px 3px}
+#unlockFilters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0}.unlockFilter{padding:8px 4px;border:1px solid #66547f;border-radius:9px;background:#211a30;color:#d8cde8;font-size:9px;font-weight:800}.unlockFilter.active{border-color:#72e7ff;background:#174458;color:#fff}.unlockProgressTrack{height:8px;border-radius:99px;background:#080a12;border:1px solid #55466e;overflow:hidden;margin:10px 0}#unlockProgressFill{height:100%;width:0;background:linear-gradient(90deg,#4bbfe9,#c59cff);box-shadow:0 0 12px #6deaff}.unlockLegend{display:flex;justify-content:space-between;color:#b9a9ce;font-size:8px;font-weight:900;letter-spacing:.7px;margin:10px 2px}#unlockGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding-bottom:12px}
+#unlockGrid{max-height:none;overflow:visible}
+#unlockPanel,#unlocksView,#manualView,.phoneScrollable,.contentScrollable{min-height:0;max-height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.unlockCard{position:relative;min-width:0;min-height:132px;padding:9px;border:1px solid #6b5a82;border-radius:12px;background:linear-gradient(145deg,#252035,#15131f);overflow:hidden}.unlockCard.unlocked{border-color:#62dff5;background:linear-gradient(145deg,#174153,#22203a);box-shadow:inset 0 0 18px #55dfff19}.unlockCard.locked{filter:saturate(.25);background:linear-gradient(145deg,#11111a,#191722);border-color:#393343}.unlockArt{height:64px;border-radius:8px;display:grid;place-items:center;font-size:35px;background:radial-gradient(circle at 50% 30%,#5d4a80,#171827 72%);margin-bottom:7px}.unlockCard.unlocked .unlockArt{background:radial-gradient(circle at 50% 30%,#267d98,#19243a 72%)}.unlockCard.locked .unlockArt{background:linear-gradient(145deg,#25232b,#17161d);color:#625d68}.unlockLevel{position:absolute;top:14px;left:14px;padding:3px 6px;border-radius:6px;background:#090b14d9;color:#d5f8ff;font-size:8px;font-weight:900}.unlockState{position:absolute;top:14px;right:14px;color:#8bf0ff;font-size:9px;font-weight:900}.unlockCard.locked .unlockState{color:#827c89}.unlockName{font-size:10px;font-weight:900;line-height:1.25;color:#fff;margin:3px 0}.unlockMeta{font-size:8px;line-height:1.35;color:#c4b8d6}.unlockCard.locked .unlockName,.unlockCard.locked .unlockMeta{color:#89838f}.unlockEmpty{grid-column:1/-1;color:#c4b8d6;font-size:10px;text-align:center;padding:18px}@media(max-width:360px){#unlockGrid{gap:6px}.unlockCard{padding:7px;min-height:125px}.unlockArt{height:58px}}</style></style>
+<style>
+@media(max-height:560px){
+ #worldSelector{padding:6px;align-items:flex-start;overflow-y:auto}
+ #worldSelectorCard{width:min(520px,96vw);max-height:calc(100dvh - 12px);padding:12px;overflow-y:auto;overscroll-behavior:contain}
+ #worldSelectorCard h2{font-size:clamp(18px,4vh,25px);margin:5px 0 6px}
+ #worldSelectorCard p{margin:0 0 8px;font-size:10px}
+ #travelEarthCity,#travelMars,#travelNeptune,#travelWarehouse,#travelHomeBaseBoss{padding:9px 11px;margin-bottom:6px;gap:3px}
+ #travelEarthCity strong,#travelMars strong,#travelNeptune strong,#travelWarehouse strong,#travelHomeBaseBoss strong{font-size:12px}
+ #travelEarthCity span,#travelMars span,#travelNeptune span,#travelWarehouse span,#travelHomeBaseBoss span{font-size:10px}
+ #worldSelectorClose{padding:9px}
+}
+@media(max-width:420px){#worldSelectorCard{width:96vw;padding:10px}}
+</style><style>#bossRoomTimer{display:none;position:absolute;z-index:8;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);padding:8px 16px;border:1px solid #ff9c66;border-radius:9px;background:linear-gradient(180deg,#30130fdc,#090d16ed);box-shadow:0 0 24px #ff4a2438;color:#ffd5b6;font:900 11px Arial,sans-serif;letter-spacing:1.7px;text-align:center;white-space:nowrap;text-shadow:0 2px 5px #000}#bossRoomTimer strong{display:block;margin-top:3px;color:#fff;font-size:clamp(25px,6vw,36px);letter-spacing:3px;font-variant-numeric:tabular-nums}#bossRoomTimer.breach{border-color:#ff4b32;color:#ffb6a0;animation:breachPulse .28s infinite alternate}@keyframes breachPulse{to{box-shadow:0 0 32px #ff321f;background:#57150f}}#gameRoot.mission-hud #bossRoomTimer{display:block}</style>
+<style>
+.topHud{z-index:5;align-items:flex-start;gap:14px;padding:calc(10px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 12px max(14px,env(safe-area-inset-left));font-family:Arial,sans-serif;letter-spacing:.6px}
+.hudLeft{display:flex;flex-direction:column;gap:8px;min-width:148px}.hudLeft .brand{font-size:10px;letter-spacing:1.3px}
+.statusMeters{display:flex;flex-direction:column;gap:5px;width:clamp(132px,25vw,205px)}
+.meterLabel{display:flex;justify-content:space-between;align-items:center;color:#f2f3ef;font-size:9px;font-weight:800;text-shadow:0 1px 4px #000}
+.meterLabel b{font-size:9px;color:#fff}.meterTrack{height:6px;background:#101820d9;border:1px solid #ffffff66;border-radius:2px;overflow:hidden;box-shadow:0 1px 5px #0009}
+.meterTrack i{display:block;height:100%;width:100%;transition:width .18s ease}.healthFill{background:linear-gradient(90deg,#b72e32,#f16a60)}.energyFill{background:linear-gradient(90deg,#bd8c25,#f1d36d)}.ammoFill{background:linear-gradient(90deg,#267ab7,#76c8f5)}
+.hudRight{display:flex;flex-direction:column;align-items:flex-end;gap:7px;padding-top:2px;text-shadow:0 2px 5px #000}
+.walletLine{display:flex;align-items:baseline;gap:9px;justify-content:flex-end;white-space:nowrap}
+.walletLine span{font-size:9px;letter-spacing:1.5px;color:#e2d8c2;font-weight:800}
+.walletLine strong{font-size:clamp(15px,3.3vw,21px);letter-spacing:.5px;color:#fff;font-weight:900;font-variant-numeric:tabular-nums}
+.walletLine:last-of-type strong{color:#70e2f0}
+#objective{z-index:4}
+@media(max-width:480px){.topHud{padding-left:10px;padding-right:10px}.hudLeft .brand{font-size:8px}.statusMeters{width:128px}.meterLabel,.meterLabel b,.walletLine span{font-size:8px}.walletLine strong{font-size:15px}}
+#gameRoot.prestart #controls{display:none!important}
+#startScreen{position:absolute;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:24px;background:#050706;color:#f2e4c5;text-align:center}
+#startScreen.hidden{display:none!important}
+#startScreen .startTitle{font:900 clamp(28px,7vw,54px)/1 Arial,sans-serif;letter-spacing:5px;color:#f0e5ce;text-shadow:0 4px 24px #000}
+#startGameButton{width:min(82vw,440px);min-height:104px;padding:28px 34px;border:2px solid #d2b77f;border-radius:8px;background:linear-gradient(180deg,#82643b,#382819);color:#fff0d0;font:900 clamp(22px,5vw,32px) Arial,sans-serif;letter-spacing:4px;box-shadow:0 10px 38px #000c,inset 0 1px #fff5;touch-action:manipulation}
+#startGameButton:active{transform:scale(.98);background:linear-gradient(180deg,#9a7748,#493421)}
+
+#phoneButton{position:absolute;z-index:14;right:max(18px,env(safe-area-inset-right));bottom:max(165px,calc(env(safe-area-inset-bottom) + 145px));width:66px;height:66px;border:2px solid #a98bdb;border-radius:20px;background:linear-gradient(145deg,#35234e,#11101b);color:#f3eaff;box-shadow:0 8px 25px #000b,inset 0 1px #ffffff33;font:900 10px Arial,sans-serif;letter-spacing:1px;display:none;align-items:center;justify-content:center;flex-direction:column;gap:3px;pointer-events:auto;touch-action:manipulation}
+#phoneButton .phoneGlyph{font-size:25px;line-height:1}
+#phoneButton.combat-settings{position:relative;inset:auto;width:100%;height:34px;min-height:34px;margin-top:2px;border:1px solid #78dff5;border-radius:8px;background:linear-gradient(135deg,#17394b,#101d2b);color:#e8fbff;box-shadow:0 3px 12px #0008;font-size:9px;letter-spacing:1.3px;display:flex;flex-direction:row;gap:7px;justify-content:center;align-items:center;}
+#phoneButton.combat-settings .phoneGlyph{font-size:15px;}
+#phoneButton:active{transform:scale(.96)}
+#gameRoot.started #phoneButton{display:flex}
+#phonePanel{position:absolute;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:14px;background:#02030acc;font-family:Arial,sans-serif;touch-action:pan-y}
+#phonePanel{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#phoneDevice{display:flex;flex-direction:column;min-height:0;max-height:calc(100dvh - 28px)}
+#phoneScreen{min-height:0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+#manualView{max-height:none;overflow:visible}
+#manualView *{max-width:100%;overflow-wrap:anywhere}
+
+#phonePanel.open{display:flex}
+#phoneDevice{width:min(330px,88vw);height:min(650px,82vh);min-height:270px;padding:10px;border:3px solid #a18bbd;border-radius:34px;background:linear-gradient(145deg,#292333,#09090f);box-shadow:0 22px 80px #000e,inset 0 0 0 1px #ffffff30}
+#phoneScreen{height:100%;overflow:auto;border-radius:24px;padding:18px 15px;background:radial-gradient(ellipse at 50% 0,#40305d,#11101a 58%);color:#f4efff}
+#phoneStatus{display:flex;justify-content:space-between;color:#c7b7e2;font-size:10px;letter-spacing:1px;margin-bottom:18px}
+#phoneTitle{font-size:20px;font-weight:900;letter-spacing:2px;margin:0 0 5px}
+#phoneSubtitle{font-size:11px;color:#bdb1d0;line-height:1.45;margin:0 0 17px}
+.phoneApp{width:100%;display:flex;align-items:center;gap:12px;margin:9px 0;padding:13px;border:1px solid #9279b6;border-radius:13px;background:linear-gradient(110deg,#342648,#1b1827);color:#f5edff;text-align:left;font-weight:800;font-size:12px;letter-spacing:.7px;touch-action:manipulation}
+.phoneApp .appIcon{width:37px;height:37px;display:grid;place-items:center;border-radius:10px;background:#a17bd833;font-size:21px}
+.phoneApp small{display:block;margin-top:4px;color:#c5b6da;font-size:10px;font-weight:400;letter-spacing:0}
+#phoneRecover{border-color:#d2a16b;background:linear-gradient(110deg,#563b2b,#2b1d1a)}
+#phoneClose{width:100%;margin-top:10px;padding:12px;border:1px solid #77658f;border-radius:12px;background:#171522;color:#eee5ff;font-weight:800;touch-action:manipulation}
+#phoneSafeNote{margin:12px 3px 0;color:#b9adc9;font-size:10px;line-height:1.45;text-align:center}
+#gameRoot.prestart #phoneButton,#gameRoot.prestart #phonePanel{display:none!important}
+
+#startScreen{overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at center,#172033 0%,#090d18 54%,#03050a 100%)}
+#startScreen:before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(0deg,transparent 0 3px,#ffffff08 4px,transparent 5px),linear-gradient(135deg,#18263c88,#080b1488);pointer-events:none}
+.comment-wall{position:absolute;inset:0;z-index:0;display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));grid-auto-rows:minmax(100px,1fr);gap:12px;padding:62px 22px 28px;overflow:hidden;opacity:.86;transform:rotate(-1deg) scale(1.035);pointer-events:none}
+.comment-topbar{position:absolute;top:0;left:0;right:0;height:42px;z-index:1;display:flex;align-items:center;gap:16px;padding:0 18px;background:#070a12eF;border-bottom:1px solid #8db9df55;color:#b9cce0;font:800 10px Arial,sans-serif;letter-spacing:1.5px}
+.comment-topbar .live{color:#ff6e79}.comment-topbar .live:before{content:"●";margin-right:6px}
+.comment-card{align-self:stretch;min-height:90px;padding:11px 12px;border:1px solid #8ba5c455;border-radius:10px;background:linear-gradient(145deg,#19283ae8,#0d1422ed);box-shadow:0 7px 22px #0009;color:#e7edf7;font:11px/1.35 Arial,sans-serif;transform:rotate(var(--tilt,0deg))}
+.comment-card:nth-child(3n){border-color:#b88aff66}.comment-card:nth-child(4n){border-color:#ff8c7a66}
+.comment-user{display:flex;justify-content:space-between;gap:8px;margin-bottom:7px;color:#8fc9ff;font-size:9px;font-weight:900;letter-spacing:.7px}
+.comment-user span:last-child{color:#8292a8;font-weight:500}
+.comment-copy{font-size:clamp(10px,1.15vw,13px);font-weight:700;color:#f2f4fa}
+.comment-reactions{margin-top:8px;color:#a9b9ce;font-size:9px}
+.start-center{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;gap:18px;padding:30px 24px;border:1px solid #a8c8e066;border-radius:18px;background:linear-gradient(145deg,#0c1425dd,#080b14eF);box-shadow:0 20px 70px #000d,0 0 50px #5a8fc422;backdrop-filter:blur(10px);max-width:min(560px,92vw)}
+#startScreen .startTitle{font:900 clamp(28px,7vw,54px)/1 Arial,sans-serif;letter-spacing:5px;color:#f3f6ff;text-shadow:0 0 22px #7fc6ff66,0 4px 20px #000}
+#startGameButton{position:relative;z-index:4;width:min(82vw,440px);min-height:104px;padding:28px 34px;border:2px solid #8bd5ff;border-radius:10px;background:linear-gradient(180deg,#267bb0,#14304e);color:#fff;font:900 clamp(22px,5vw,32px) Arial,sans-serif;letter-spacing:4px;box-shadow:0 10px 38px #000c,0 0 28px #51baff55,inset 0 1px #fff8;touch-action:manipulation;cursor:pointer}
+#startGameButton:active{transform:scale(.98);background:linear-gradient(180deg,#389bd3,#1b4269)}
+#startGameButton:disabled{opacity:.75}
+@media(max-width:650px){.comment-wall{grid-template-columns:repeat(2,minmax(130px,1fr));grid-auto-rows:minmax(85px,1fr);gap:8px;padding:52px 9px 14px}.comment-card{padding:8px;font-size:10px}.comment-card:nth-child(n+9){display:none}.comment-topbar{height:34px;padding:0 10px;font-size:8px;gap:9px}.start-center{padding:22px 12px;gap:14px;background:#080d18ee}#startScreen .startTitle{letter-spacing:3px}}
+/* Health, energy and ammo are mission-only HUD elements; keep home-base HUD clean. */
+.statusMeters{display:none!important}
+#gameRoot.mission-hud .statusMeters{display:flex!important}
+#combatWeaponSelector{display:none;position:absolute;right:12px;bottom:92px;z-index:18;width:min(190px,43vw);padding:8px;border:1px solid #6eddf5;border-radius:10px;background:#071522ef;box-shadow:0 4px 20px #0009;color:#e9faff;font:800 10px Arial;gap:5px}
+#gameRoot.mission-hud #combatWeaponSelector{display:grid}
+#combatWeaponSelector .weaponSelectTitle{font-size:9px;letter-spacing:1.4px;color:#78eaff;padding:2px 4px 4px}
+#combatWeaponSelector button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:8px 9px;border:1px solid #3e6476;border-radius:7px;background:#102638;color:#eafaff;font:800 10px Arial;text-align:left;touch-action:manipulation}
+#combatWeaponSelector button small{font-size:8px;color:#9ebbc9}
+#combatWeaponSelector button.selected{border-color:#8fffd2;background:#17433e;box-shadow:inset 0 0 0 1px #8fffd244}
+@media(max-width:650px){#combatWeaponSelector{bottom:88px;right:8px;width:min(164px,42vw);padding:6px}#combatWeaponSelector button{padding:7px;font-size:9px}}
+
+#worldSelector{position:absolute;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:16px;background:#020711d9;font-family:Arial,sans-serif;touch-action:pan-y}#worldSelector.open{display:flex}#worldSelectorCard{width:min(440px,94vw);max-height:88vh;overflow:auto;padding:22px;border:1px solid #6eddf5;border-radius:16px;background:linear-gradient(145deg,#14283b,#080e19);box-shadow:0 18px 70px #000d,0 0 36px #36c9ed33;color:#eefaff;text-align:left}#worldSelectorCard h2{margin:8px 0 10px;font-size:clamp(22px,5vw,30px);letter-spacing:1px}#worldSelectorCard p{font-size:12px;line-height:1.5;color:#b8cbd7;margin:0 0 18px}.worldEyebrow{font-size:9px;font-weight:900;letter-spacing:2px;color:#74e6ff}#travelEarthCity,#travelMars,#travelNeptune,#travelWarehouse,#travelHomeBaseBoss{display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%;margin:0 0 9px;padding:16px;border:1px solid #75e5fa;border-radius:10px;background:linear-gradient(120deg,#174a62,#10263b);color:#fff;text-align:left;touch-action:manipulation}#travelEarthCity strong,#travelMars strong,#travelNeptune strong,#travelWarehouse strong,#travelHomeBaseBoss strong{font-size:14px;letter-spacing:.8px}#travelEarthCity span,#travelMars span,#travelNeptune span,#travelWarehouse span,#travelHomeBaseBoss span{font-size:11px;color:#bfe5ef}#travelEarthCity em,#travelMars em,#travelNeptune em,#travelWarehouse em,#travelHomeBaseBoss em{align-self:flex-end;font-style:normal;font-size:10px;font-weight:900;letter-spacing:1.4px;color:#8df0ff}#travelEarthCity{display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%;padding:16px;border:1px solid #75e5fa;border-radius:10px;background:linear-gradient(120deg,#174a62,#10263b);color:#fff;text-align:left;touch-action:manipulation}#travelEarthCity strong{font-size:14px;letter-spacing:.8px}#travelEarthCity span{font-size:11px;color:#bfe5ef}#travelEarthCity em{align-self:flex-end;font-style:normal;font-size:10px;font-weight:900;letter-spacing:1.4px;color:#8df0ff}.worldComingSoon{margin:15px 0;color:#8197a7;font-size:9px;font-weight:800;letter-spacing:1.4px}#worldSelectorClose{width:100%;padding:12px;border:1px solid #526b7b;border-radius:8px;background:#0d1722;color:#dceaf0;font-weight:800;touch-action:manipulation}
+</style>
+<style>
+/* Compact progression readout: visible during play without covering the 3D view. */
+.progressHud{width:clamp(116px,17vw,156px);margin-top:1px;padding:5px 6px;border:1px solid #9bd9ef55;border-radius:7px;background:linear-gradient(135deg,#071521d9,#101d2bd9);box-shadow:0 3px 11px #0007;font:800 8px Arial,sans-serif;letter-spacing:.45px;color:#dff6ff}
+.progressTop,.progressBottom{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.progressTop strong{font-size:9px;color:#fff}
+.progressTop span,.progressBottom span{color:#9fc8d8}
+.progressTrack{height:4px;margin:4px 0 5px;overflow:hidden;border-radius:6px;background:#07101b;border:1px solid #ffffff26}
+.progressTrack i{display:block;width:0;height:100%;border-radius:6px;background:linear-gradient(90deg,#36a9dc,#9af2ff);transition:width .25s ease}
+.progressBottom strong{color:#9af2ff;font-size:7px}
+@media(max-width:480px){.progressHud{width:112px;padding:5px}.progressTop strong{font-size:9px}.progressBottom{font-size:7px}.progressTop,.progressBottom{gap:4px}}
+</style>
+
+<style>
+/* Combat HUD: compact, safe-area aware and fully visible on narrow phones. */
+#gameRoot.mission-hud .progressHud{display:none!important;}
+#gameRoot.mission-hud #combatWeaponSelector{
+  display:flex;flex-direction:row;align-items:stretch;gap:5px;
+  left:50%;right:auto;transform:translateX(-50%);
+  bottom:calc(82px + env(safe-area-inset-bottom));
+  width:min(390px,calc(100vw - 20px));max-width:calc(100vw - 20px);
+  overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
+  padding:6px;border-radius:12px;touch-action:pan-x;
+}
+#combatWeaponSelector::-webkit-scrollbar{display:none}
+#combatWeaponSelector .weaponSelectTitle{
+  display:none;
+}
+#combatWeaponSelector button{
+  flex:1 0 0;min-width:0;min-height:42px;white-space:nowrap;
+  align-items:center;justify-content:center;text-align:center;
+  padding:6px 5px;font-size:clamp(8px,2.2vw,10px);
+}
+#combatWeaponSelector button small{font-size:7px}
+#gameRoot.mission-hud .rightControls{
+  left:auto;right:max(8px,env(safe-area-inset-right));
+  bottom:max(10px,env(safe-area-inset-bottom));
+  gap:5px;max-width:calc(100vw - 16px);
+}
+#gameRoot.mission-hud .rightControls #attack{
+  min-width:clamp(64px,18vw,82px);min-height:50px;padding:8px 6px;
+  font-size:clamp(9px,2.5vw,11px);
+}
+#gameRoot.mission-hud #dodgeLeft,#gameRoot.mission-hud #dodgeRight{
+  min-width:clamp(52px,15vw,62px)!important;min-height:48px;
+  padding:6px 3px!important;font-size:clamp(7px,2vw,9px)!important;
+}
+#gameRoot.mission-hud #cameraStickArea{
+  right:auto;left:50%;transform:translateX(-50%);
+  bottom:calc(140px + env(safe-area-inset-bottom));
+  width:92px;height:92px;opacity:.52;
+}
+#gameRoot.mission-hud #cameraStick{width:38px;height:38px;left:26px;top:26px}
+@media(max-height:430px){
+  #gameRoot.mission-hud #combatWeaponSelector{bottom:calc(65px + env(safe-area-inset-bottom));padding:4px}
+  #gameRoot.mission-hud #combatWeaponSelector button{min-height:34px;padding:4px}
+  #gameRoot.mission-hud .rightControls{bottom:max(5px,env(safe-area-inset-bottom))}
+  #gameRoot.mission-hud .rightControls #attack,#gameRoot.mission-hud #dodgeLeft,#gameRoot.mission-hud #dodgeRight{min-height:42px!important}
+}
+</style>
+
+<style>
+#weaponSwitchBtn{display:none;position:absolute;right:calc(clamp(52px,15vw,62px) + 5px + (clamp(64px,18vw,82px) - 38px)/2);bottom:58px;z-index:2;width:38px;height:32px;min-width:38px!important;min-height:32px!important;padding:0!important;border:1px solid #8bd5ff!important;border-radius:9px!important;background:linear-gradient(145deg,#174b68,#0b2236)!important;color:#e8faff!important;font:900 22px Arial,sans-serif!important;line-height:1;box-shadow:0 3px 12px #000b}
+#gameRoot.mission-hud #weaponSwitchBtn{display:grid;place-items:center}
+#weaponSwitchBtn:active{transform:scale(.94)}
+</style>
+<style>
+/* Reliable touch scrolling for every in-game menu and long content panel. */
+#desktopUI{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;align-items:center;justify-content:center;padding:12px;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+#desktopPanel{width:min(680px,96vw);height:min(90dvh,980px);max-height:calc(100dvh - 24px);min-height:0;display:flex;flex-direction:column;overflow:hidden;flex:0 0 auto}
+#desktopTop,#desktopTabs{flex:0 0 auto}
+#desktopContent{display:block;flex:1 1 0;height:0;min-height:0;max-height:none;overflow-y:scroll!important;overflow-x:hidden!important;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y!important;scrollbar-gutter:stable;padding-bottom:28px}
+#desktopContent *{touch-action:pan-y}
+#desktopContent button,#desktopContent input{touch-action:manipulation}
+#phonePanel{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;align-items:center;justify-content:center;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+#phoneDevice{max-height:calc(100dvh - 24px);min-height:0}
+#phoneScreen{height:100%;max-height:calc(100dvh - 48px);min-height:0;overflow-y:auto!important;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y!important;padding-bottom:32px}
+#manualView,#unlocksView{max-height:none!important;overflow:visible!important}
+#worldSelector{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;align-items:flex-start;justify-content:center;padding:12px;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+#worldSelectorCard{width:min(520px,96vw);max-height:none;height:auto;min-height:0;overflow:visible}
+#desktopContent .weaponFamily{overflow:visible}
+#desktopContent .weaponArchiveRow{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(95px,.8fr) minmax(86px,.7fr);align-items:center;gap:9px;min-height:104px;padding:12px 0;border-top:1px solid #ffffff20}
+#desktopContent .weaponArt{min-width:0;padding:7px 3px;border-radius:9px;background:radial-gradient(ellipse at center,#31576a 0%,#172733 62%,#101922 100%);box-shadow:inset 0 0 18px #36c8ed22}
+#desktopContent .weaponRender{display:block;width:100%;height:auto;min-height:58px;overflow:visible;filter:drop-shadow(0 4px 4px #0009)}
+#desktopContent .weaponDetails{display:flex;min-width:0;flex-direction:column;gap:5px;overflow-wrap:anywhere}
+#desktopContent .weaponDetails strong{font-size:13px;color:#f2fbff}
+#desktopContent .weaponDetails span{font-size:10px;color:#a9c7d2}
+#desktopContent .weaponPrice{font-size:clamp(9px,2.5vw,12px);text-align:right;color:#c9eaff;overflow-wrap:anywhere}
+@media(max-width:430px){
+ #desktopUI{padding:8px}
+ #desktopPanel{width:96vw;height:calc(100dvh - 16px);max-height:calc(100dvh - 16px);padding:14px}
+ #desktopTop h2{font-size:clamp(15px,4.2vw,19px);letter-spacing:1px}
+ #desktopContent{font-size:13px}
+ #desktopContent .weaponArchiveRow{grid-template-columns:minmax(0,1fr) minmax(74px,.72fr);gap:7px;min-height:94px}
+ #desktopContent .weaponArt{grid-column:1/-1;max-height:84px;overflow:hidden}
+ #desktopContent .weaponRender{height:72px;min-height:72px}
+ #desktopContent .weaponPrice{font-size:10px}
+}
+@media(max-height:560px){
+ #desktopPanel{height:calc(100dvh - 12px);max-height:calc(100dvh - 12px)}
+ #phonePanel{align-items:flex-start}
+ #phoneDevice{max-height:none}
+ #phoneScreen{max-height:none}
+}
+</style>
+<style>
+/* Landscape/mobile menu scrolling: keep the complete panel reachable on short screens. */
+#gameRoot.menu-scroll-open{touch-action:pan-y!important}
+#phonePanel.open{display:flex;position:fixed;inset:0;align-items:center;justify-content:center;overflow-y:auto;overflow-x:hidden;padding:12px;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y!important}
+#phoneDevice{box-sizing:border-box;display:flex;flex:0 0 auto;flex-direction:column;width:min(560px,94vw);height:min(650px,calc(100dvh - 24px));max-height:calc(100dvh - 24px);min-height:0;overflow:hidden}
+#phoneScreen{box-sizing:border-box;display:block;flex:1 1 auto;width:100%;height:auto;min-height:0;max-height:none;overflow-y:auto!important;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y!important;scrollbar-width:thin;padding-bottom:36px}
+#manualView,#unlocksView{max-height:none!important;overflow:visible!important}
+#desktopUI.open{align-items:flex-start;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y!important}
+#desktopPanel{max-height:calc(100dvh - 20px);min-height:0}
+#desktopContent{overflow-y:auto!important;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y!important}
+#worldSelector.open{align-items:flex-start;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y!important}
+#worldSelectorCard{box-sizing:border-box;width:min(620px,96vw);max-height:calc(100dvh - 24px);overflow-y:auto!important;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y!important}
+#phonePanel,#phonePanel *,#desktopUI,#desktopUI *,#worldSelector,#worldSelector *{overscroll-behavior-y:contain}
+@media(max-height:560px){
+ #phonePanel.open{align-items:flex-start;padding:8px}
+ #phoneDevice{width:min(560px,96vw);height:calc(100dvh - 16px);max-height:calc(100dvh - 16px);min-height:0;border-radius:22px}
+ #phoneScreen{padding:12px 14px 30px}
+ #phoneStatus{margin-bottom:10px}
+ #phoneTitle{font-size:clamp(16px,4vh,20px)}
+ #phoneSubtitle{margin-bottom:10px}
+ .phoneApp{margin:6px 0;padding:9px}
+ #phoneClose{margin-top:6px;padding:9px}
+ #desktopPanel{height:calc(100dvh - 12px);max-height:calc(100dvh - 12px)}
+ #worldSelector{padding:6px}
+ #worldSelectorCard{max-height:calc(100dvh - 12px)}
+}
+</style>
+<style>/* Standalone build: keep the full shared systems, but expose only the warehouse destination. */#travelPlayerHome,#travelEarthCity,#travelMars,#travelNeptune,#travelHomeBaseBoss{display:none!important}#worldSelectorCard p{display:none}</style></head>
+<body>
+<div id="gameRoot">
+  <div id="scene"></div>
+  <div class="topHud"><div class="hudLeft"><div class="brand">BLUUNBI WAREHOUSE COMBAT <span>· SKY BASE</span></div><div class="statusMeters">
+<div class="meter"><div class="meterLabel"><span>HEALTH</span><b id="healthValue">100</b></div><div class="meterTrack"><i id="healthFill" class="healthFill"></i></div></div>
+<div class="meter"><div class="meterLabel"><span>AMMO</span><b id="ammoValue">30/30</b></div><div class="meterTrack"><i id="ammoFill" class="ammoFill"></i></div></div>
+</div><div class="progressHud"><div class="progressTop"><span>PLAYER LEVEL</span><strong id="levelValue">LVL 1</strong></div><div class="progressTrack"><i id="xpFill"></i></div><div class="progressBottom"><span id="xpValue">0 / 100 XP</span><strong id="unlockValue">0% LEVEL TRACK</strong></div></div></div><div class="hudRight"><div class="walletLine"><span>MONEY</span><strong id="moneyValue">$0</strong></div><div class="walletLine"><span>RAM</span><strong id="ramValue">0</strong></div><div id="stats" style="display:none">KILLS 0 · MONEY 0 · RAM 0</div></div></div>
+  <div id="bossRoomTimer" aria-live="polite">WALL BREACH IN <strong>01:00</strong></div><div id="objective">You awaken in a forgotten refuge.</div>
+  <div id="controls">
+    <div id="stickArea"><div id="stick"></div></div><div id="cameraStickArea" aria-label="Camera look control"><div id="cameraStick"></div></div>
+
+    <div class="rightControls"><button id="getUp" type="button" style="display:none">GET UP</button><button id="action">START GAME</button><button id="weaponSwitchBtn" type="button" aria-label="Switch weapon" title="Switch weapon">⇄</button><button id="attack" type="button">SHOOT</button><button id="dodgeLeft" type="button" aria-label="Dodge left">◀ DODGE</button><button id="dodgeRight" type="button" aria-label="Dodge right">DODGE ▶</button></div>
+  </div>
+
+  <button id="phoneButton" type="button" aria-label="Open player phone"><span class="phoneGlyph">▣</span><span>PHONE</span></button>
+  <div id="phonePanel" aria-label="Player phone">
+    <div id="phoneDevice"><div id="phoneScreen">
+      <div id="phoneStatus"><span>BLUUNBI MOBILE</span><span>● ● ●</span></div>
+      <h2 id="phoneTitle">PLAYER PHONE</h2>
+      <p id="phoneSubtitle">Your home-base companion. Open your settings, track your development, or recover from a camera-control glitch.</p>
+      <button class="phoneApp" id="phoneDevelopment" type="button"><span class="appIcon">◈</span><span>PLAYER DEVELOPMENT<small>Level, progress, collection and home growth</small></span></button>
+      <button class="phoneApp" id="phoneManual" type="button"><span class="appIcon">▤</span><span>BLUUNBI'S MANUAL<small>Field guide · weapons · machines · companions · worlds</small></span></button>
+      <section id="manualView" hidden>
+        <button id="manualBack" type="button" class="manualBack">← PHONE HOME</button>
+        <div class="manualCover"><div class="manualEyebrow">BLUUNBI ROOM · FIELD REFERENCE</div><h3>BLUUNBI'S<br>MANUAL</h3><p>THE PLAYER'S GUIDE TO EQUIPMENT, SYSTEMS & WORLDS</p><span>EDITION 01 · IN-GAME GUIDE</span></div>
+        <p class="manualChoose">SELECT A CATEGORY</p>
+        <nav id="manualCategories" aria-label="Manual categories"></nav>
+        <div id="manualEntries" aria-live="polite"></div>
+      </section>
+      <button class="phoneApp" id="phoneUnlocks" type="button"><span class="appIcon">🔓</span><span>UNLOCKS<small>Level-by-level rewards · 0–165</small></span></button>
+      <section id="unlocksView" hidden><button id="unlocksBack" type="button" class="manualBack">← PHONE HOME</button>
+      <div class="manualCover"><div class="manualEyebrow">BLUUNBI ROOM · PROGRESSION DATABASE</div><h3>UNLOCK<br>ARCHIVE</h3><p>EVERY LEVEL. EVERY REWARD. YOUR NEXT TARGET.</p><span id="unlockProgressText">LEVEL 0 / 165</span></div>
+      <div class="unlockProgressTrack"><div id="unlockProgressFill"></div></div><div class="unlockLegend"><span>BRIGHT = UNLOCKED</span><span>SHADED = LOCKED</span></div>
+      <nav id="unlockFilters" aria-label="Filter unlock categories"></nav><div id="unlockGrid" aria-live="polite"></div></section>
+      <button class="phoneApp" id="phoneSettings" type="button"><span class="appIcon">⚙</span><span>SETTINGS<small>Camera sensitivity, audio and movement</small></span></button>
+      <button class="phoneApp" id="phoneRecover" type="button"><span class="appIcon">↶</span><span>RECOVER GAME<small>Return to your recent safe position</small></span></button>
+      <p id="phoneSafeNote">Recovery uses a rolling checkpoint from about 5 seconds earlier. Your current RAM, money, level and collection remain untouched.</p>
+      <button id="phoneClose" type="button">CLOSE PHONE</button>
+    </div></div>
+  </div>
+  <div id="worldSelector" aria-label="Select a world" role="dialog" aria-modal="true"><div id="worldSelectorCard"><div class="worldEyebrow">SECTOR TRANSPORTER · DESTINATION SELECT</div><h2>CHOOSE YOUR WORLD</h2><p>Choose a destination. Player Home is the outdoor starting area for regular gameplay; this room remains the machine-testing space.</p><button id="travelPlayerHome" type="button"><strong>PLAYER HOME</strong><span>Open grass clearing · surrounding trees · player spawn</span><em>TRAVEL</em></button><button id="travelEarthCity" type="button"><strong>EARTH · CITY DISTRICT</strong><span>Street life · traffic · residents</span><em>TRAVEL</em></button><button id="travelMars" type="button"><strong>MARS · RED DUNES</strong><span>Rocky desert · mining outposts · enemy waves</span><em>DEPLOY</em></button><button id="travelNeptune" type="button"><strong>NEPTUNE · FROZEN FRONTIER</strong><span>Ice fields · frozen towers · crystals</span><em>DEPLOY</em></button><button id="travelWarehouse" type="button"><strong>ABANDONED WAREHOUSE</strong><span>Industrial halls · cargo stacks · close combat</span><em>DEPLOY</em></button><button id="travelHomeBaseBoss" type="button"><strong>BOSS 1 ROOM</strong><span>Home-base arena · one-minute wall breach countdown</span><em>DEPLOY</em></button><button id="worldSelectorClose" type="button">CLOSE</button></div></div>
+  <div id="toast"></div>
+  <div id="startScreen" aria-label="Start game screen">
+    <div class="comment-topbar"><span>BLUUNBI FEED</span><span>GAMER CHAT / LIVE</span><span class="live">LIVE</span><span>TOP CLIPS · HOT TAKES · CHAOS</span></div><div class="comment-wall" aria-hidden="true"><div class="comment-card" style="--tilt:-1.1deg"><div class="comment-user"><span>@NO_SCOPE_NICK</span><span>NOW</span></div><div class="comment-copy">BRO SHOT THE WALL AND THE WALL TOOK COVER</div><div class="comment-reactions">😂 2.4K  ·  Reply</div></div><div class="comment-card" style="--tilt:0deg"><div class="comment-user"><span>@LagWizard</span><span>2m</span></div><div class="comment-copy">MY PING HAS ITS OWN ZIP CODE</div><div class="comment-reactions">💀 1.8K  ·  Reply</div></div><div class="comment-card" style="--tilt:1.1deg"><div class="comment-user"><span>@CAMPING_CHAIR</span><span>NOW</span></div><div class="comment-copy">I'M NOT CAMPING. I'M DECORATING THIS CORNER.</div><div class="comment-reactions">🤣 934  ·  Reply</div></div><div class="comment-card" style="--tilt:-1.1deg"><div class="comment-user"><span>@RESPAWN_TAX</span><span>2m</span></div><div class="comment-copy">BRO RESPAWNED WITH A LOADING SCREEN</div><div class="comment-reactions">🔥 1.2K  ·  Reply</div></div><div class="comment-card" style="--tilt:0deg"><div class="comment-user"><span>@AIMLESS_PRO</span><span>NOW</span></div><div class="comment-copy">MY CROSSHAIR IS JUST HERE FOR EMOTIONAL SUPPORT</div><div class="comment-reactions">😂 3.1K  ·  Reply</div></div><div class="comment-card" style="--tilt:1.1deg"><div class="comment-user"><span>@PATCH_NOTES</span><span>2m</span></div><div class="comment-copy">PATCH NOTES: PLAYER STILL CAN'T FIND THE DOOR</div><div class="comment-reactions">💀 876  ·  Reply</div></div><div class="comment-card" style="--tilt:-1.1deg"><div class="comment-user"><span>@ONE_HP_HERO</span><span>NOW</span></div><div class="comment-copy">ONE HP LEFT. 100% CONFIDENCE. 0% PLAN.</div><div class="comment-reactions">🤣 1.6K  ·  Reply</div></div><div class="comment-card" style="--tilt:0deg"><div class="comment-user"><span>@KEYBOARD_GOBLIN</span><span>2m</span></div><div class="comment-copy">WHO UNPLUGGED MY SKILL ISSUE</div><div class="comment-reactions">😂 740  ·  Reply</div></div><div class="comment-card" style="--tilt:1.1deg"><div class="comment-user"><span>@LOOT_GOBLIN</span><span>NOW</span></div><div class="comment-copy">I CAME FOR ONE ITEM. LEFT WITH THE WHOLE ROOM.</div><div class="comment-reactions">🔥 1.1K  ·  Reply</div></div><div class="comment-card" style="--tilt:-1.1deg"><div class="comment-user"><span>@BOSS_MUSIC</span><span>2m</span></div><div class="comment-copy">THE BOSS HEARD ME TALKING AND GOT LOUDER</div><div class="comment-reactions">💀 2.0K  ·  Reply</div></div><div class="comment-card" style="--tilt:0deg"><div class="comment-user"><span>@FRAME_DROP</span><span>NOW</span></div><div class="comment-copy">MY FPS IS PLAYING HIDE AND SEEK</div><div class="comment-reactions">🤣 689  ·  Reply</div></div><div class="comment-card" style="--tilt:1.1deg"><div class="comment-user"><span>@TACTICAL_TOAST</span><span>2m</span></div><div class="comment-copy">THAT WASN'T A MISCLICK. IT WAS ADVANCED STRATEGY.</div><div class="comment-reactions">😂 1.4K  ·  Reply</div></div></div><div class="start-center"><div class="startTitle">ABANDONED WAREHOUSE</div><button id="startGameButton" type="button">START GAME</button></div>
+  </div>
+</div>
+<script>
+window.addEventListener('error',function(e){
+  var title=document.querySelector('#startScreen .startTitle');
+  if(title)title.textContent='GAME SCRIPT ERROR';
+  var panel=document.getElementById('moduleErrorDetail');
+  if(!panel){panel=document.createElement('pre');panel.id='moduleErrorDetail';panel.style.cssText='position:absolute;z-index:100;left:4vw;right:4vw;bottom:4vh;max-height:32vh;overflow:auto;padding:12px;background:#260b10;color:#ffe4e4;border:1px solid #ff7777;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.4 monospace';document.getElementById('startScreen')?.appendChild(panel)}
+  panel.textContent='SCRIPT LOAD ERROR\\n'+(e.message||e.type||'Unknown script error')+'\\n'+(e.filename||'')+':'+(e.lineno||'');
+});
+window.addEventListener('unhandledrejection',function(e){
+  var panel=document.getElementById('moduleErrorDetail');
+  if(!panel){panel=document.createElement('pre');panel.id='moduleErrorDetail';panel.style.cssText='position:absolute;z-index:100;left:4vw;right:4vw;bottom:4vh;max-height:32vh;overflow:auto;padding:12px;background:#260b10;color:#ffe4e4;border:1px solid #ff7777;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.4 monospace';document.getElementById('startScreen')?.appendChild(panel)}
+  panel.textContent='SCRIPT PROMISE ERROR\\n'+String(e.reason?.stack||e.reason||'Unknown promise error');
+});
+</script>
+<script type="module" src="game.js?v=warehouse-standalone-20261223-1"></script>
+</body>
+</html>
