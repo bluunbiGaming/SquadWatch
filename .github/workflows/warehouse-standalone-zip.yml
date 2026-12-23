@@ -1,0 +1,24 @@
+name: Build Abandoned Warehouse ZIP
+on:
+  push:
+    branches:
+      - "standalone/abandoned-warehouse"
+    paths:
+      - "Abandoned-Warehouse-Standalone/**"
+      - ".github/workflows/warehouse-standalone-zip.yml"
+  workflow_dispatch:
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create distributable ZIP
+        run: |
+          cd Abandoned-Warehouse-Standalone
+          zip -r ../BLUUNBI-Abandoned-Warehouse-Standalone.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BLUUNBI-Abandoned-Warehouse-Standalone
+          path: BLUUNBI-Abandoned-Warehouse-Standalone.zip
+          if-no-files-found: error
+          retention-days: 30
