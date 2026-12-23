@@ -2,6 +2,7 @@ name: Build Abandoned Warehouse ZIP
 on:
   push:
     branches:
+      - main
       - "standalone/abandoned-warehouse"
     paths:
       - "Abandoned-Warehouse-Standalone/**"
