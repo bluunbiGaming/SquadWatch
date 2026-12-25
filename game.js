@@ -2386,7 +2386,27 @@ window.addEventListener('blur',()=>{
 document.getElementById('gameRoot').addEventListener('touchmove',e=>{if(!e.target.closest('#phoneScreen,#desktopContent,#worldSelectorCard,[data-scrollable-menu]'))e.preventDefault()},{passive:false});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){endCameraDrag({});attackHeld=false;resetStick();resetCameraStick()}});
 window.addEventListener('keydown',e=>{if(e.key==='w'||e.key==='ArrowUp')moveY=-1;if(e.key==='s'||e.key==='ArrowDown')moveY=1;if(e.key==='a'||e.key==='ArrowLeft')moveX=-1;if(e.key==='d'||e.key==='ArrowRight')moveX=1;if(e.key===' ')attackHeld=true});window.addEventListener('keyup',e=>{if(['w','s','ArrowUp','ArrowDown'].includes(e.key))moveY=0;if(['a','d','ArrowLeft','ArrowRight'].includes(e.key))moveX=0;if(e.key===' ')attackHeld=false});
-window.addEventListener('resize',()=>runtimeSystems.graphicsManager.resize(camera));
+// Ignore small mobile browser-chrome height changes; resize only for a real viewport/orientation change.
+let stableGameViewport={width:Math.round(document.documentElement.clientWidth||window.innerWidth),height:Math.round(document.documentElement.clientHeight||window.innerHeight)};
+let gameViewportResizeTimer=0;
+function syncGameViewport(force=false){
+  const width=Math.round(document.documentElement.clientWidth||window.innerWidth);
+  const height=Math.round(document.documentElement.clientHeight||window.innerHeight);
+  if(width<1||height<1)return;
+  const widthChange=Math.abs(width-stableGameViewport.width)/Math.max(1,stableGameViewport.width);
+  const oldAspect=stableGameViewport.width/Math.max(1,stableGameViewport.height);
+  const newAspect=width/height;
+  const aspectChange=Math.abs(newAspect-oldAspect)/Math.max(.01,oldAspect);
+  // Browser address-bar expansion/collapse usually changes height only; preserve the game viewport.
+  if(!force&&widthChange<.08&&aspectChange<.12)return;
+  stableGameViewport={width,height};
+  runtimeSystems.graphicsManager.resize(camera,width,height);
+}
+window.addEventListener('resize',()=>{
+  window.clearTimeout(gameViewportResizeTimer);
+  gameViewportResizeTimer=window.setTimeout(()=>syncGameViewport(false),180);
+},{passive:true});
+window.addEventListener('orientationchange',()=>window.setTimeout(()=>syncGameViewport(true),350),{passive:true});
 const restoredState=runtimeSystems.saveSystem.restore();
 if(restoredState){
   if(!DEVELOPER_TEST_MODE&&Number.isFinite(restoredState.playerLevel))playerLevel=THREE.MathUtils.clamp(restoredState.playerLevel,1,playerLevelCeiling);
