@@ -439,6 +439,20 @@ function buildHouse(){
     const monitorNeck=box(.24,.38,.22,mats.iron,mx,1.58,1.83);
     const monitorFoot=box(.76,.08,.46,mats.iron,mx,1.37,2.18);
   }
+  // Permanent workstation chair: the player begins here, facing the three live monitors.
+  const workstationChairFabric=new THREE.MeshStandardMaterial({color:0x17212b,metalness:.32,roughness:.48});
+  const workstationChairTrim=new THREE.MeshStandardMaterial({color:0x9b8052,metalness:.78,roughness:.28});
+  box(.98,.18,.92,workstationChairFabric,0,.66,4.45);
+  box(.98,.92,.18,workstationChairFabric,0,1.18,4.88);
+  box(.12,.12,.72,workstationChairTrim,-.43,.79,4.43);
+  box(.12,.12,.72,workstationChairTrim,.43,.79,4.43);
+  cylinder(.075,.11,.48,workstationChairTrim,0,.35,4.45,16);
+  box(.62,.07,.12,workstationChairTrim,0,.12,4.45);
+  for(const side of [-1,1]){
+    box(.58,.07,.12,workstationChairTrim,side*.24,.12,4.45);
+    box(.12,.07,.58,workstationChairTrim,side*.24,.12,4.45);
+  }
+  registerRestFurniture('Workstation Chair','chair',new THREE.Vector3(0,0,4.45),0);
   box(.68,.07,.34,mats.iron,0,1.34,2.6);
   box(.13,.045,.18,mats.gold,.62,1.34,2.59);
   // Geek-desk accessories: removable storage, memory modules, discs and a handheld GPS.
@@ -1578,17 +1592,18 @@ function startGame(){
     if(!worldBuilt){buildHouse();worldBuilt=true;}
     grantLevelUnlocks(playerLevel,false);restoreUnlockedHomeItems();
     player.visible=true;
-    seated=false;layingDown=false;
-    restingFurniture=null;
-    // Start on foot facing the three workstation monitors.
-    player.position.set(0,.12,6.0);player.rotation.set(0,0,0);yaw=0;
+    // Begin seated at the permanent workstation chair, directly facing the three monitors.
+    restingFurniture=restFurniture.find(item=>item.name==='Workstation Chair')||null;
+    seated=Boolean(restingFurniture);layingDown=false;
+    player.position.set(restingFurniture?.position.x??0,.12,restingFurniture?.position.z??6.0);
+    player.rotation.set(0,0,0);yaw=0;
     started=true;
     gameRoot.classList.add('started');
     gameRoot.classList.remove('prestart','mission-hud');
     document.getElementById('startScreen').classList.add('hidden');
     controls.classList.remove('hidden');
-    getUpBtn.style.display='none';
-    actionBtn.style.display='inline-block';
+    getUpBtn.style.display=seated?'inline-block':'none';
+    actionBtn.style.display=seated?'none':'inline-block';
     updateRoomActionPrompt();
     objective.textContent='TEST ROOM · This room is your machine-testing space. Use the transporter to visit Player Home for regular gameplay.';
     if(startButton)startButton.disabled=true;
@@ -1680,7 +1695,7 @@ function movePerson(obj,dt){
   const rig=player.userData;
   if(seated){
     setSeatedPose();
-    if(restingFurniture){player.position.x=restingFurniture.position.x;player.position.z=restingFurniture.position.z;player.rotation.y=restingFurniture.rotation;}
+    if(restingFurniture){player.position.x=restingFurniture.position.x;player.position.z=restingFurniture.position.z;}
     player.position.y=.12;
   }else if(layingDown){
     setLyingPose();
