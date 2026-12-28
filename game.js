@@ -2289,7 +2289,7 @@ function animate(now){requestAnimationFrame(animate);if(playerHomeMode&&playerHo
   if(!outside){desired.x=THREE.MathUtils.clamp(desired.x,-15.25,29.15);desired.z=THREE.MathUtils.clamp(desired.z,-17.25,17.25);}else if(skyBaseMode){desired.x=THREE.MathUtils.clamp(desired.x,-11,11);desired.z=THREE.MathUtils.clamp(desired.z,-29,-6);}
   camera.position.lerp(desired,1-Math.exp(-dt*8.5));
   if(!outside){camera.position.x=THREE.MathUtils.clamp(camera.position.x,-15.25,29.15);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-17.25,17.25);}else if(skyBaseMode){camera.position.x=THREE.MathUtils.clamp(camera.position.x,-11,11);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-29,-6);}
-  cameraLookScratch.set(-Math.sin(yaw)*2,1.35+cameraPitch*2.2,-Math.cos(yaw)*2).add(player.position);camera.lookAt(cameraLookScratch);captureRecoverySnapshot(now);renderer.render(scene,camera)}
+  const cameraLookHeight=seated?1.72:1.35;cameraLookScratch.set(-Math.sin(yaw)*2,cameraLookHeight+cameraPitch*2.2,-Math.cos(yaw)*2).add(player.position);camera.lookAt(cameraLookScratch);captureRecoverySnapshot(now);renderer.render(scene,camera)}
 // Skip the unreliable start overlay and enter the home base automatically.
 gameRoot.classList.remove('prestart');
 controls.classList.remove('hidden');
