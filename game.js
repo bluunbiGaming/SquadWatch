@@ -33,7 +33,8 @@ function makePerson(){
   const characterDetailSegments=isTouchDevice?14:20;
   const mat=(color,roughness=.85,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
   const skin=mat(0x87543a),skinLight=mat(0xa66b4d),shirt=mat(0x8d292b),pants=mat(0x20252b),shoe=mat(0x111316),cap=mat(0x101316),capText=mat(0xe6e5df),gold=mat(0xf2c21c,.55),glass=mat(0x111820,.35,.25),white=mat(0xd8e2e8,.25),hair=mat(0x171311),beard=mat(0x211814);
-  function part(geo,material,x,y,z,rz=0){const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.rotation.z=rz;m.castShadow=true;m.receiveShadow=true;g.add(m);return m}
+  let activePartParent=g,activePartYOffset=0;
+  function part(geo,material,x,y,z,rz=0){const m=new THREE.Mesh(geo,material);m.position.set(x,y-activePartYOffset,z);m.rotation.z=rz;m.castShadow=true;m.receiveShadow=true;activePartParent.add(m);return m}
   // Hip pivots let the legs swing naturally while walking.
   const leftLeg=new THREE.Group();leftLeg.position.set(-.13,.79,0);g.add(leftLeg);
   const rightLeg=new THREE.Group();rightLeg.position.set(.13,.79,0);g.add(rightLeg);
@@ -60,6 +61,8 @@ function makePerson(){
   // Large yellow circular shirt emblem
   const emblemOuter=part(new THREE.CylinderGeometry(.205,.205,.035,32),gold,0,1.17,-.302);emblemOuter.rotation.x=Math.PI/2;
   const emblemInner=part(new THREE.CylinderGeometry(.155,.155,.04,32),mat(0xe8b71b,.65),0,1.17,-.329);emblemInner.rotation.x=Math.PI/2;
+  // A separate head pivot keeps facial details together while allowing subtle camera-pitch tracking.
+  const headPivot=new THREE.Group();headPivot.name='BLUUNBI_HEAD_LOOK_PIVOT';headPivot.position.set(0,1.62,0);g.add(headPivot);activePartParent=headPivot;activePartYOffset=1.62;
   // Neck and head
   part(new THREE.CylinderGeometry(.105,.12,.19,characterDetailSegments),skin,0,1.61,0);
   part(new THREE.SphereGeometry(.235,20,16),skin,0,1.88,-.015);
@@ -121,7 +124,7 @@ function makePerson(){
   };
   const pistol=makeCombatGun('glock19',.9),assaultRifle=combatWeapon,machineGun=makeCombatGun('mac10',1);
   const knife=new THREE.Group();const knifeBlade=new THREE.Mesh(new THREE.BoxGeometry(.075,.045,.48),mat(0xb9c8d2,.22,.85));knifeBlade.position.set(0,.035,-.22);knife.add(knifeBlade);const knifeHandle=new THREE.Mesh(new THREE.BoxGeometry(.09,.075,.2),mat(0x20252b,.72,.1));knifeHandle.position.set(0,-.015,.1);knife.add(knifeHandle);knifeBlade.castShadow=knifeHandle.castShadow=true;
-  g.userData={mascot:true,leftLeg,rightLeg,leftArm,rightArm,walkPhase:0,combatWeapon,combatGuns:{pistol,assaultRifle,machineGun,knife}};
+  g.userData={mascot:true,leftLeg,rightLeg,leftArm,rightArm,headPivot,walkPhase:0,combatWeapon,combatGuns:{pistol,assaultRifle,machineGun,knife}};
   for(const gun of [pistol,assaultRifle,machineGun,knife]){gun.visible=false;g.add(gun)}
   scene.add(g);return g;
 }
@@ -1693,6 +1696,7 @@ function movePerson(obj,dt){
   
   if(skyBaseMode){player.position.x=THREE.MathUtils.clamp(player.position.x,-10.5,10.5);player.position.z=THREE.MathUtils.clamp(player.position.z,-27.4,-7.8)}else if(playerHomeMode){player.position.x=THREE.MathUtils.clamp(player.position.x,-26,26);player.position.z=THREE.MathUtils.clamp(player.position.z,-26,26)}else if(!outside){player.position.x=THREE.MathUtils.clamp(player.position.x,-15.25,29.15);player.position.z=THREE.MathUtils.clamp(player.position.z,-17.25,17.25)}else{player.position.z=Math.min(5,player.position.z+0);if(player.position.z<-65)player.position.z=-65}
   const rig=player.userData;
+  if(rig.headPivot){const headPitchTarget=THREE.MathUtils.clamp(cameraPitch*.42,-.24,.24);rig.headPivot.rotation.x+=(headPitchTarget-rig.headPivot.rotation.x)*Math.min(1,dt*9);}
   if(seated){
     setSeatedPose();
     if(restingFurniture){player.position.x=restingFurniture.position.x;player.position.z=restingFurniture.position.z;}
